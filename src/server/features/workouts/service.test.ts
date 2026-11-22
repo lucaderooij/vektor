@@ -206,6 +206,13 @@ describe('sets', () => {
     expect((await updateSet(db, owner, s.id, { weightKg: 85 })).weightKg).toBe(85);
   });
 
+  it('keeps weights to 4 decimals, so a weight entered in pounds shows the same again', async () => {
+    const { weId } = await workoutWithExercise();
+    const s = set(20.4117, 10);
+    expect((await addSet(db, owner, weId, s)).set.weightKg).toBe(20.4117);
+    expect((await updateSet(db, owner, s.id, { weightKg: 22.6796 })).weightKg).toBe(22.6796);
+  });
+
   it('deletes a set', async () => {
     const { workoutId, weId } = await workoutWithExercise();
     const s = set(80, 8);

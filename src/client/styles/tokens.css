@@ -1,5 +1,6 @@
 /*
- * Vektor design tokens: Night (version 1). One source of truth; Tailwind 4 turns every
+ * Vektor design tokens: Night (the default) and Day (the light theme, Future 2). One source of
+ * truth; Tailwind 4 turns every
  * --color-*, --radius-* and --font-* here into utilities (bg-ground, text-mute, rounded-md...).
  * Contrast of every text/background pair is checked by tokens.test.ts.
  */
@@ -29,4 +30,28 @@
 
   --radius-sm: 4px;
   --radius-md: 6px;
+}
+
+/*
+ * Day: the same catalogue printed on paper. A pale violet-cast ground, white for what is lifted,
+ * and both accents deepened so they read as text on paper (violet as ink, orange as a burnt
+ * signal with white on it). Only colours change; structure, type and spacing are shared.
+ */
+:root[data-theme='light'] {
+  --color-ground: #f7f5fa;
+  --color-raised: #ffffff;
+  --color-line: #d0c8db;
+  --color-control: #857c92;
+
+  --color-ink: #17121f;
+  --color-mute: #5b5368;
+  --color-faint: #6a6277;
+
+  --color-violet: #6544cf;
+  --color-violet-soft: #ebe5fa;
+  --color-orange: #c03f0a;
+  --color-orange-soft: #fcede3;
+  --color-on-orange: #ffffff;
+
+  --color-danger: #c0262e;
 }

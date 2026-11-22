@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { settingsPatchSchema } from '../../shared/settings.ts';
 import { rirSchema, setInputSchema, updateSetSchema } from '../../shared/workouts.ts';
 
 const id = z.uuid();
@@ -38,6 +39,7 @@ export const opBodySchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('updateSet'), workoutId: id, setId: id, patch: updateSetSchema }),
   z.object({ type: z.literal('deleteSet'), workoutId: id, setId: id }),
+  z.object({ type: z.literal('updateSettings'), patch: settingsPatchSchema }),
 ]);
 
 const opMetaSchema = z.object({

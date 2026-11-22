@@ -16,7 +16,8 @@ import {
   useRemoveWorkoutExercise,
 } from './api.ts';
 import { EditSetDialog } from './EditSetDialog.tsx';
-import { exerciseLetter, topSet } from './format.ts';
+import { useDisplay } from '../settings/useDisplay.ts';
+import { exerciseLetter } from './format.ts';
 import { OpenExercise } from './OpenExercise.tsx';
 
 /** Minutes since the start, refreshed every 30 seconds. */
@@ -95,6 +96,7 @@ function WorkoutBody({
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
+  const display = useDisplay();
   const finish = useFinishWorkout();
   const discard = useDiscardWorkout();
   const removeExercise = useRemoveWorkoutExercise();
@@ -149,7 +151,7 @@ function WorkoutBody({
               </li>
             );
           }
-          const top = topSet(exercise.sets);
+          const top = display.topSet(exercise.sets);
           return (
             <li key={exercise.id} className="border-t border-line">
               <button

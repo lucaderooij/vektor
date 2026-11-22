@@ -6,7 +6,8 @@ import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
 import { useLogSet } from './api.ts';
-import { formatReps, formatRir, formatWeight } from './format.ts';
+import { useDisplay } from '../settings/useDisplay.ts';
+import { formatReps } from './format.ts';
 import { SetFields, type SetDraft } from './SetFields.tsx';
 
 // A first set starts empty-handed: bodyweight, a common rep target, effort not recorded.
@@ -35,8 +36,13 @@ export function SetCell({
   onEdit: (el: HTMLElement) => void;
 }) {
   const { t } = useTranslation();
+  const display = useDisplay();
   const effort =
-    set.rir === null ? t('workout.noRir') : t('workout.rirValue', { rir: formatRir(set.rir) });
+    set.rir === null
+      ? t(display.effortUnit === 'rpe' ? 'workout.noRpe' : 'workout.noRir')
+      : t(display.effortUnit === 'rpe' ? 'workout.rpeValue' : 'workout.rirValue', {
+          value: display.effort(set.rir),
+        });
   return (
     <button
       type="button"
@@ -50,7 +56,7 @@ export function SetCell({
       <span className="label">{t('workout.setLabel', { n: index + 1 })}</span>
       <span className="sr-only">: </span>
       <span className="mt-1 text-[21px] leading-none font-light tracking-[-0.03em]">
-        {formatWeight(set.weightKg)}{' '}
+        {display.weight(set.weightKg)}{' '}
         <span className="text-xs font-normal tracking-normal text-mute">
           × {formatReps(set.reps)}
         </span>
@@ -76,6 +82,7 @@ export function OpenExercise({
   onLogged,
 }: Props) {
   const { t } = useTranslation();
+  const display = useDisplay();
   const logSet = useLogSet();
   const last = exercise.sets.at(-1);
   const [draft, setDraft] = useState<SetDraft>(
@@ -128,7 +135,7 @@ export function OpenExercise({
         >
           <span className="label text-orange">{t('workout.now')}</span>
           <span className="mt-1 text-[21px] leading-none font-light tracking-[-0.03em]">
-            {formatWeight(draft.weightKg)}{' '}
+            {display.weight(draft.weightKg)}{' '}
             <span className="text-xs font-normal tracking-normal text-mute">
               × {formatReps(draft.reps)}
             </span>

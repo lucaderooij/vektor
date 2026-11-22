@@ -5,7 +5,8 @@
   "nav": {
     "label": "Main",
     "workouts": "Workouts",
-    "exercises": "Exercises"
+    "exercises": "Exercises",
+    "settings": "Settings"
   },
   "workouts": {
     "title": "Workouts",
@@ -37,8 +38,7 @@
   },
   "fields": {
     "weight": {
-      "label": "Weight (kg)",
-      "short": "kg",
+      "label": "Weight ({{unit}})",
       "name": "weight"
     },
     "reps": {
@@ -50,7 +50,16 @@
       "label": "RIR (reps in reserve)",
       "short": "RIR",
       "name": "RIR"
+    },
+    "rpe": {
+      "label": "RPE (rate of perceived exertion)",
+      "short": "RPE",
+      "name": "RPE"
     }
+  },
+  "units": {
+    "kg": "kg",
+    "lb": "lb"
   },
   "common": {
     "done": "Done",
@@ -131,8 +140,10 @@
     "discard": "Discard workout",
     "now": "Now",
     "setLabel": "Set {{n}}",
-    "rirValue": "RIR {{rir}}",
+    "rirValue": "RIR {{value}}",
     "noRir": "no RIR",
+    "rpeValue": "RPE {{value}}",
+    "noRpe": "no RPE",
     "logSet": "Log set {{n}}",
     "remove": "Remove {{name}}",
     "removeTitle": "Remove {{name}}?",
@@ -167,5 +178,20 @@
     "deleteBody": "Its exercises and sets are deleted. This can't be undone.",
     "notFound": "This workout doesn't exist.",
     "back": "Back to Workouts"
+  },
+  "settings": {
+    "title": "Settings",
+    "units": "Units",
+    "metric": "Metric (kg)",
+    "imperial": "Imperial (lb)",
+    "effort": "Effort",
+    "effortNote": "RIR counts the reps you had left; RPE rates effort from 1 to 10. RPE 10 means no reps left, so RIR = 10 − RPE.",
+    "effortSource": "Zourdos et al. (2016), J Strength Cond Res 30(1):267–275.",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "language": "Language",
+    "english": "English",
+    "dutch": "Nederlands"
   }
 }

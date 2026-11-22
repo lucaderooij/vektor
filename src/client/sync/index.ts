@@ -19,9 +19,9 @@ const store: OpStore = {
 
 export const outbox = new Outbox(store);
 
-const SYNCED_KEYS = new Set(['workouts', 'exercises']);
+const SYNCED_KEYS = new Set(['workouts', 'exercises', 'settings']);
 
-/** Refetches every workout and exercise query; true when all of them now hold fresh data. */
+/** Refetches every workout, exercise and settings query; true when all of them now hold fresh data. */
 async function refetchAll(): Promise<boolean> {
   const start = Date.now();
   const synced = {

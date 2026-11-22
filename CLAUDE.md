@@ -13,7 +13,7 @@ TypeScript 6 · Node 24 · React 19 + Vite · TanStack Router + Query · Tailwin
 tokens · vite-plugin-pwa · Hono API (serves the app too, one origin) · Zod schemas shared by UI
 and API · PostgreSQL 18 + Drizzle · Vitest + PGlite · Playwright (iPhone/WebKit,
 Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, `backup`,
-`tailscale`). Later: better-auth, i18next Dutch.
+`tailscale`). Later: better-auth.
 
 ## Owner's rules
 
@@ -24,7 +24,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - Remote access is Tailscale only, also after accounts exist, until the owner says otherwise.
   Do not use Cloudflare Tunnel. Public access on an own domain is a later decision.
 - Weights are stored in metric (kg). The user can show them in metric or imperial (a setting,
-  decided 2026-11-22). English UI for now; every user-facing string goes through i18n.
+  decided 2026-11-22). The UI is English or Dutch (a setting); every user-facing string goes
+  through i18n, and every feature adds its Dutch strings too (`nl.json`, checked by a test).
 - The device timezone is detected quietly on every app load and saved when it changes
   (decided 2026-11-22).
 - Backups go to `D:\vektor-backup`.

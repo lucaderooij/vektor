@@ -60,6 +60,8 @@ export function toRequest(op: Op): Request {
       return { method: 'PATCH', path: `/sets/${op.setId}`, body: op.patch };
     case 'deleteSet':
       return { method: 'DELETE', path: `/sets/${op.setId}` };
+    case 'updateSettings':
+      return { method: 'PATCH', path: '/settings', body: op.patch };
   }
 }
 

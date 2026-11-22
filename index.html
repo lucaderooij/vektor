@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#0d0a12" />
@@ -12,6 +12,28 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Vektor</title>
+    <script>
+      // The first frame shows the theme and language saved on this device, before the app
+      // loads. Same key and colours as src/client/features/settings/mirror.ts and theme.ts.
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('vektor-settings') || 'null');
+          if (!saved) return;
+          var light = saved.theme === 'light';
+          var root = document.documentElement;
+          root.dataset.theme = light ? 'light' : 'dark';
+          if (saved.language === 'nl') root.lang = 'nl';
+          var set = function (name, value) {
+            document.querySelector('meta[name="' + name + '"]').content = value;
+          };
+          set('theme-color', light ? '#f7f5fa' : '#0d0a12');
+          set('color-scheme', light ? 'light' : 'dark');
+          set('apple-mobile-web-app-status-bar-style', light ? 'default' : 'black-translucent');
+        } catch (e) {
+          // No saved settings readable: Night and English.
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -4,6 +4,7 @@ import { OWNER_USER_ID } from '../shared/owner.ts';
 import { mountClient } from './client.ts';
 import type { Db } from './db/types.ts';
 import { exerciseRoutes } from './features/exercises/routes.ts';
+import { settingsRoutes } from './features/settings/routes.ts';
 import { setRoutes, workoutExerciseRoutes, workoutRoutes } from './features/workouts/routes.ts';
 import { mountHealth } from './health.ts';
 import type { ApiEnv } from './http.ts';
@@ -33,6 +34,7 @@ function createApi(db: Db): Hono<ApiEnv> {
   api.route('/workouts', workoutRoutes(db));
   api.route('/workout-exercises', workoutExerciseRoutes(db));
   api.route('/sets', setRoutes(db));
+  api.route('/settings', settingsRoutes(db));
 
   api.all('*', (c) => c.json(notFound(), 404));
 

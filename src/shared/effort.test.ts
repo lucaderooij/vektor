@@ -29,15 +29,16 @@ describe('setInputSchema', () => {
     expect(setInputSchema.parse({ ...valid, rir: 0 }).rir).toBe(0);
   });
 
-  it('accepts bodyweight (0 kg) and 1.25 kg plates', () => {
+  it('accepts bodyweight (0 kg), 1.25 kg plates and pounds kept to 4 decimals', () => {
     expect(setInputSchema.parse({ ...valid, weightKg: 0 }).weightKg).toBe(0);
     expect(setInputSchema.parse({ ...valid, weightKg: 61.25 }).weightKg).toBe(61.25);
+    expect(setInputSchema.parse({ ...valid, weightKg: 20.4117 }).weightKg).toBe(20.4117);
   });
 
   it.each([
     ['negative weight', { weightKg: -2.5 }],
     ['weight over 999.75', { weightKg: 1000 }],
-    ['more than 2 decimals', { weightKg: 82.555 }],
+    ['more than 4 decimals', { weightKg: 20.41166 }],
     ['negative reps', { reps: -1 }],
     ['fractional reps', { reps: 6.5 }],
     ['RIR above 9', { rir: 9.5 }],

@@ -106,8 +106,8 @@ export const sets = pgTable(
     userId: uuid('user_id').notNull(),
     workoutExerciseId: uuid('workout_exercise_id').notNull(),
     position: integer('position').notNull(),
-    // Added load in kg; 0 = bodyweight only. Up to 2 decimals (1.25 kg plates).
-    weightKg: numeric('weight_kg', { precision: 6, scale: 2 }).notNull(),
+    // Added load in kg; 0 = bodyweight only. 4 decimals, so pounds survive (shared/units.ts).
+    weightKg: numeric('weight_kg', { precision: 8, scale: 4 }).notNull(),
     reps: integer('reps').notNull(),
     // RIR-based RPE (RIR = 10 − RPE), Zourdos et al. 2016, J Strength Cond Res 30(1):267–275.
     rpe: numeric('rpe', { precision: 3, scale: 1 }),
@@ -127,5 +127,34 @@ export const sets = pgTable(
       'sets_rpe_valid',
       sql`${t.rpe} is null or (${t.rpe} between 1 and 10 and ${t.rpe} * 2 = trunc(${t.rpe} * 2))`,
     ),
+  ],
+);
+
+// Per-user display choices (Future 2). No row means the defaults in shared/settings.ts.
+export const userSettings = pgTable(
+  'user_settings',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    weightUnit: text('weight_unit', { enum: ['kg', 'lb'] })
+      .notNull()
+      .default('kg'),
+    effortUnit: text('effort_unit', { enum: ['rir', 'rpe'] })
+      .notNull()
+      .default('rir'),
+    theme: text('theme', { enum: ['dark', 'light'] })
+      .notNull()
+      .default('dark'),
+    language: text('language', { enum: ['en', 'nl'] })
+      .notNull()
+      .default('en'),
+    ...timestamps,
+  },
+  (t) => [
+    check('user_settings_weight_unit_valid', sql`${t.weightUnit} in ('kg', 'lb')`),
+    check('user_settings_effort_unit_valid', sql`${t.effortUnit} in ('rir', 'rpe')`),
+    check('user_settings_theme_valid', sql`${t.theme} in ('dark', 'light')`),
+    check('user_settings_language_valid', sql`${t.language} in ('en', 'nl')`),
   ],
 );

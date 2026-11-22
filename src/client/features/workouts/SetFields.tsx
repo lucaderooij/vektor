@@ -1,14 +1,18 @@
 import { useTranslation } from 'react-i18next';
+import { fromKg, toKg } from '../../../shared/units.ts';
 import { NumberStepper } from '../../components/NumberStepper.tsx';
-import { repsOptions, RIR_START, rirOptions, weightOptions } from './steppers.ts';
+import { useDisplay } from '../settings/useDisplay.ts';
+import { effortToRir, effortValue } from './format.ts';
+import { effortOptions, repsOptions, weightOptions } from './steppers.ts';
 
+/** Always in storage units (kg, RIR); the steppers convert to the user's units at their edge. */
 export interface SetDraft {
   weightKg: number;
   reps: number;
   rir: number | null;
 }
 
-/** The kg, reps and RIR steppers side by side. */
+/** The weight, reps and effort steppers side by side. */
 export function SetFields({
   value,
   onChange,
@@ -19,27 +23,32 @@ export function SetFields({
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  const labels = (key: 'weight' | 'reps' | 'rir') => ({
-    label: t(`fields.${key}.label`),
-    shortLabel: t(`fields.${key}.short`),
-    increaseLabel: t('common.increase', { name: t(`fields.${key}.name`) }),
-    decreaseLabel: t('common.decrease', { name: t(`fields.${key}.name`) }),
+  const { weightUnit, effortUnit } = useDisplay();
+  const effort = effortOptions(effortUnit);
+  const accessible = (name: string) => ({
+    increaseLabel: t('common.increase', { name }),
+    decreaseLabel: t('common.decrease', { name }),
   });
+  const unit = t(`units.${weightUnit}`);
 
   return (
     <div className="grid grid-cols-3 gap-2">
       <NumberStepper
-        {...labels('weight')}
-        value={value.weightKg}
-        onChange={(weightKg) => {
-          onChange({ ...value, weightKg: weightKg ?? 0 });
+        label={t('fields.weight.label', { unit })}
+        shortLabel={unit}
+        {...accessible(t('fields.weight.name'))}
+        value={fromKg(value.weightKg, weightUnit)}
+        onChange={(weight) => {
+          onChange({ ...value, weightKg: toKg(weight ?? 0, weightUnit) });
         }}
-        options={weightOptions}
+        options={weightOptions(weightUnit)}
         inputMode="decimal"
         disabled={disabled}
       />
       <NumberStepper
-        {...labels('reps')}
+        label={t('fields.reps.label')}
+        shortLabel={t('fields.reps.short')}
+        {...accessible(t('fields.reps.name'))}
         value={value.reps}
         onChange={(reps) => {
           onChange({ ...value, reps: reps ?? 0 });
@@ -49,14 +58,16 @@ export function SetFields({
         disabled={disabled}
       />
       <NumberStepper
-        {...labels('rir')}
-        value={value.rir}
-        onChange={(rir) => {
-          onChange({ ...value, rir });
+        label={t(`fields.${effortUnit}.label`)}
+        shortLabel={t(`fields.${effortUnit}.short`)}
+        {...accessible(t(`fields.${effortUnit}.name`))}
+        value={value.rir === null ? null : effortValue(value.rir, effortUnit)}
+        onChange={(shown) => {
+          onChange({ ...value, rir: shown === null ? null : effortToRir(shown, effortUnit) });
         }}
-        options={rirOptions}
+        options={effort.options}
         inputMode="decimal"
-        nullable={{ startAt: RIR_START }}
+        nullable={{ startAt: effort.startAt }}
         disabled={disabled}
       />
     </div>

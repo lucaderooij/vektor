@@ -292,6 +292,7 @@ describe('toRequest', () => {
       { reps: 10 },
     ],
     [{ type: 'deleteSet', workoutId: W, setId: S1 }, `DELETE /sets/${S1}`, undefined],
+    [{ type: 'updateSettings', patch: { theme: 'light' } }, 'PATCH /settings', { theme: 'light' }],
   ];
 
   it('maps every op type to its endpoint and body', () => {

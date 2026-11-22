@@ -1,5 +1,6 @@
 import { Link, Outlet, createRootRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { SettingsEffects } from '../features/settings/SettingsEffects.tsx';
 import { AppShell, ScreenHeader } from '../shell/AppShell.tsx';
 
 export const Route = createRootRoute({
@@ -10,6 +11,7 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <AppShell>
+      <SettingsEffects />
       <Outlet />
     </AppShell>
   );

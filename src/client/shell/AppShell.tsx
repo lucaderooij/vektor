@@ -1,21 +1,22 @@
 import { Link, useLocation } from '@tanstack/react-router';
-import { ClipboardList, Dumbbell, type LucideIcon } from 'lucide-react';
+import { ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
-  to: '/workouts' | '/exercises';
+  to: '/workouts' | '/exercises' | '/settings';
   /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
   also?: string[];
-  labelKey: 'nav.workouts' | 'nav.exercises';
+  labelKey: 'nav.workouts' | 'nav.exercises' | 'nav.settings';
   Icon: LucideIcon;
 }
 
-// Later tabs (Home, Routines, Progress, Knowledge, Settings) slot into this list.
+// Later tabs (Home, Routines, Progress, Knowledge) slot into this list, before Settings.
 const tabs: Tab[] = [
   { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
+  { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];
 
 /**
