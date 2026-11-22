@@ -2,16 +2,55 @@
   "app": {
     "name": "Vektor"
   },
-  "placeholder": {
-    "tagline": "Strength-training log. Under construction.",
-    "server": {
-      "checking": "Server: checking…",
-      "ok": "Server: online",
-      "unreachable": "Server: unreachable"
-    }
+  "nav": {
+    "label": "Main",
+    "workouts": "Workouts",
+    "exercises": "Exercises"
+  },
+  "workouts": {
+    "title": "Workouts",
+    "emptyTitle": "No workouts yet",
+    "emptyBody": "Completed workouts are listed here, newest first."
+  },
+  "exercises": {
+    "title": "Exercises",
+    "emptyTitle": "No exercises yet",
+    "emptyBody": "Exercises you add are listed here."
+  },
+  "fields": {
+    "weight": { "label": "Weight (kg)", "short": "kg", "name": "weight" },
+    "reps": { "label": "Reps", "short": "Reps", "name": "reps" },
+    "rir": { "label": "RIR (reps in reserve)", "short": "RIR", "name": "RIR" }
+  },
+  "common": {
+    "done": "Done",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "increase": "Increase {{name}}",
+    "decrease": "Decrease {{name}}"
+  },
+  "design": {
+    "title": "Components",
+    "buttons": "Buttons",
+    "primary": "Log set",
+    "secondary": "Finish workout",
+    "ghost": "Add exercise",
+    "danger": "Delete workout",
+    "disabled": "Unavailable",
+    "rows": "List rows",
+    "rowDoneTitle": "Bench press",
+    "rowDoneSubtitle": "3 sets · top 82.5 × 6",
+    "rowOpenTitle": "Overhead press",
+    "rowOpenSubtitle": "4 × 8 planned",
+    "rowPlainTitle": "Lateral raise",
+    "rowPlainSubtitle": "3 × 15 planned",
+    "steppers": "Steppers",
+    "dialog": "Dialog",
+    "dialogTitle": "Delete this workout?",
+    "dialogBody": "Its exercises and sets are deleted too. This can't be undone."
   },
   "notFound": {
     "title": "Page not found",
-    "home": "Go to the start page"
+    "home": "Go to Workouts"
   }
 }

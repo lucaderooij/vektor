@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-22T00:00:00Z",
+  "title": "Design System: Vektor",
+  "extensions": {
+    "colorMeta": {
+      "orange": { "role": "primary", "displayName": "Signal Orange", "canonical": "#ff6b1a", "tonalRamp": ["#3f1f0e", "#733411", "#ad470f", "#ed5908", "#fb7932", "#f59f70", "#f4c7ae", "#faf0ea"] },
+      "orange-soft": { "role": "primary", "displayName": "Ember Tint", "canonical": "#2a160f", "tonalRamp": ["#32211b", "#5a372b", "#844c39", "#b16044", "#c67f67", "#d2a393", "#e2c9c1", "#f6f0ee"] },
+      "on-orange": { "role": "primary", "displayName": "Night Ink-Black", "canonical": "#0d0a12", "tonalRamp": ["#251f2d", "#3f3450", "#594875", "#725a9b", "#8f7ab3", "#aea0c5", "#cfc7db", "#f2f0f5"] },
+      "violet": { "role": "secondary", "displayName": "Catalogue Violet", "canonical": "#a78bfa", "tonalRamp": ["#1b103d", "#2c156f", "#3a16a7", "#4611e4", "#693af3", "#9476ef", "#c1b1f1", "#efebfa"] },
+      "violet-soft": { "role": "secondary", "displayName": "Violet Dusk", "canonical": "#2b1f45", "tonalRamp": ["#231d30", "#3b3055", "#53407c", "#6a4fa6", "#8870bd", "#a999cc", "#ccc4de", "#f1eff5"] },
+      "ground": { "role": "neutral", "displayName": "Night Ground", "canonical": "#0d0a12", "tonalRamp": ["#251f2d", "#3f3450", "#594875", "#725a9b", "#8f7ab3", "#aea0c5", "#cfc7db", "#f2f0f5"] },
+      "raised": { "role": "neutral", "displayName": "Raised Plum", "canonical": "#1a1326", "tonalRamp": ["#241e2e", "#3e3253", "#574479", "#7054a1", "#8e75b8", "#ad9cc9", "#cec6dd", "#f2f0f5"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#352c40", "tonalRamp": ["#26222b", "#41394b", "#5d506d", "#786590", "#9584a9", "#b1a6bf", "#d0cbd8", "#f2f1f4"] },
+      "control": { "role": "neutral", "displayName": "Control Edge", "canonical": "#6b6378", "tonalRamp": ["#262429", "#413e47", "#5d5766", "#786f85", "#948da0", "#b1acb9", "#d0ced4", "#f2f1f3"] },
+      "ink": { "role": "neutral", "displayName": "Night Ink", "canonical": "#f3f0f7", "tonalRamp": ["#251f2e", "#403351", "#5b4676", "#75579d", "#9278b5", "#b09ec7", "#d0c7dc", "#f2f0f5"] },
+      "mute": { "role": "neutral", "displayName": "Mist", "canonical": "#a39baf", "tonalRamp": ["#262429", "#413d48", "#5d5667", "#786e87", "#948ba2", "#b1abba", "#d0cdd5", "#f2f1f3"] },
+      "faint": { "role": "neutral", "displayName": "Ash", "canonical": "#8e869b", "tonalRamp": ["#262429", "#413e47", "#5d5766", "#787085", "#948da0", "#b1acb9", "#d0ced4", "#f2f1f3"] },
+      "danger": { "role": "destructive", "displayName": "Alarm Rose", "canonical": "#ff7b7b", "tonalRamp": ["#3f0e0e", "#731111", "#ad0f0f", "#ed0808", "#fb3232", "#f57070", "#f4aeae", "#faeaea"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Logged numbers: stepper values for kg, reps and RIR." },
+      "headline": { "displayName": "Headline", "purpose": "The screen title (h1)." },
+      "title": { "displayName": "Title", "purpose": "Dialog titles." },
+      "row-title": { "displayName": "Row title", "purpose": "List row titles and empty-state headings." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, empty-state copy, button labels." },
+      "meta": { "displayName": "Meta", "purpose": "Row subtitles in Mist." },
+      "label": { "displayName": "Label", "purpose": "Uppercase tracked units, header metadata, section labels." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "VEKTOR at the top of the desktop rail only." }
+    },
+    "shadows": [],
+    "focus": [
+      { "name": "focus-ring", "value": "outline: 2px solid var(--color-violet); outline-offset: 2px", "purpose": "Global :focus-visible on every interactive element." },
+      { "name": "stepper-focus", "value": "border-color: var(--color-violet); box-shadow: 0 0 0 1px var(--color-violet)", "purpose": "Number stepper well while its input has focus." }
+    ],
+    "overlays": [
+      { "name": "dialog-backdrop", "value": "rgb(5 3 8 / 0.72)", "purpose": "Native dialog backdrop." },
+      { "name": "selection", "value": "background: var(--color-violet-soft); color: var(--color-ink)", "purpose": "Text selection." }
+    ],
+    "motion": [
+      { "name": "button-state", "value": "background-color, filter 150ms ease-out", "purpose": "Button hover and pressed transitions." },
+      { "name": "primary-hover", "value": "filter: brightness(1.1)", "purpose": "Primary button hover; brightness(0.95) when pressed." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px", "purpose": "Bottom tab bar becomes the 224 px left rail; content centres at max 672 px." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one orange action on a screen, e.g. Log set.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Log set</button>",
+      "css": ".ds-btn { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-md, 6px); padding: 0 20px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; border: 1px solid transparent; background: transparent; cursor: pointer; transition: background-color 150ms ease-out, filter 150ms ease-out; } .ds-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-btn-primary { background: var(--color-orange, #ff6b1a); color: var(--color-on-orange, #0d0a12); width: 100%; } .ds-btn-primary:hover { filter: brightness(1.1); } .ds-btn-primary:active { filter: brightness(0.95); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral actions such as Finish workout or Cancel.",
+      "html": "<button class=\"ds-btn-secondary\">Finish workout</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; border-radius: 6px; padding: 0 20px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; background: transparent; color: var(--color-ink, #f3f0f7); border: 1px solid var(--color-control, #6b6378); cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-secondary:hover { background: var(--color-raised, #1a1326); } .ds-btn-secondary:active { background: var(--color-line, #352c40); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-btn-secondary:disabled { opacity: 0.4; pointer-events: none; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Additive violet action, e.g. Add exercise at the bottom of the list.",
+      "html": "<button class=\"ds-btn-ghost\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add exercise</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; padding: 0 20px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; background: transparent; border: none; color: var(--color-violet, #a78bfa); cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-ghost:hover { background: var(--color-raised, #1a1326); } .ds-btn-ghost:active { background: var(--color-line, #352c40); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions only; always confirmed in a dialog.",
+      "html": "<button class=\"ds-btn-danger\">Delete</button>",
+      "css": ".ds-btn-danger { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; border-radius: 6px; padding: 0 20px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; background: transparent; color: var(--color-danger, #ff7b7b); border: 1px solid rgb(255 123 123 / 0.7); cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-danger:hover { background: rgb(255 123 123 / 0.1); } .ds-btn-danger:active { background: rgb(255 123 123 / 0.15); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; }"
+    },
+    {
+      "name": "List Rows",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Hairline-separated rows with a violet letter chip, title, subtitle and a trailing done tick or chevron.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-chip\">A</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Bench press</span><span class=\"ds-row-sub\">3 sets · top 82.5 × 6</span></span><span class=\"ds-tick\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span></li><li><button class=\"ds-row ds-row-btn\"><span class=\"ds-chip\">B</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Overhead press</span><span class=\"ds-row-sub\">4 × 8 planned</span></span><svg class=\"ds-chev\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; background: var(--color-ground, #0d0a12); font-family: var(--font-sans); font-feature-settings: 'tnum'; } .ds-rows > li { border-top: 1px solid var(--color-line, #352c40); } .ds-row { display: flex; min-height: 58px; width: 100%; align-items: center; gap: 14px; padding: 0 20px; text-align: left; } .ds-row-btn { background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; } .ds-row-btn:hover { background: var(--color-raised, #1a1326); } .ds-row-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-chip { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 4px; background: var(--color-violet-soft, #2b1f45); color: var(--color-violet, #a78bfa); font-size: 12px; font-weight: 600; } .ds-row-text { display: flex; min-width: 0; flex: 1; flex-direction: column; } .ds-row-title { font-size: 16px; font-weight: 500; color: var(--color-ink, #f3f0f7); } .ds-row-sub { font-size: 13px; color: var(--color-mute, #a39baf); } .ds-tick { display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-orange, #ff6b1a); color: var(--color-on-orange, #0d0a12); } .ds-chev { color: var(--color-mute, #a39baf); }"
+    },
+    {
+      "name": "Number Stepper",
+      "kind": "input",
+      "refersTo": "number-stepper",
+      "description": "A big light typable number with violet minus and plus signs below it, for kg, reps and RIR.",
+      "html": "<div class=\"ds-stepper\"><span class=\"ds-stepper-unit\">KG</span><input class=\"ds-stepper-input\" inputmode=\"decimal\" value=\"42.5\" aria-label=\"Weight (kg)\"><div class=\"ds-stepper-signs\"><button aria-label=\"Decrease weight\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button aria-label=\"Increase weight\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button></div></div>",
+      "css": ".ds-stepper { display: flex; flex-direction: column; overflow: hidden; width: 120px; border-radius: 6px; border: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); font-feature-settings: 'tnum'; } .ds-stepper:focus-within { border-color: var(--color-violet, #a78bfa); box-shadow: 0 0 0 1px var(--color-violet, #a78bfa); } .ds-stepper-unit { padding-top: 8px; text-align: center; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute, #a39baf); } .ds-stepper-input { width: 100%; box-sizing: border-box; background: transparent; border: none; padding: 0 4px 4px; text-align: center; font-family: inherit; font-size: 36px; line-height: 1.15; font-weight: 300; letter-spacing: -0.04em; color: var(--color-ink, #f3f0f7); caret-color: var(--color-orange, #ff6b1a); } .ds-stepper-input:focus { outline: none; } .ds-stepper-signs { display: flex; border-top: 1px solid var(--color-line, #352c40); } .ds-stepper-signs button { display: flex; min-height: 44px; flex: 1; align-items: center; justify-content: center; background: transparent; border: none; color: var(--color-violet, #a78bfa); cursor: pointer; } .ds-stepper-signs button + button { border-left: 1px solid var(--color-line, #352c40); } .ds-stepper-signs button:hover { background: var(--color-raised, #1a1326); } .ds-stepper-signs button:active { background: var(--color-line, #352c40); } .ds-stepper-signs button:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: -2px; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar-item",
+      "description": "Phone navigation under 768 px; the active tab turns Ink with a violet icon and a 1 px violet top hairline.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab is-active\" aria-current=\"page\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/></svg>Workouts</a><a class=\"ds-tab\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 7v10\"/><path d=\"M18 7v10\"/><path d=\"M3 10v4\"/><path d=\"M21 10v4\"/><path d=\"M6 12h12\"/></svg>Exercises</a></nav>",
+      "css": ".ds-tabs { display: flex; border-top: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); } .ds-tab { display: flex; flex: 1; min-height: 56px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--color-mute, #a39baf); text-decoration: none; } .ds-tab:hover { color: var(--color-ink, #f3f0f7); } .ds-tab:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: -2px; } .ds-tab.is-active { color: var(--color-ink, #f3f0f7); box-shadow: inset 0 1px 0 var(--color-violet, #a78bfa); } .ds-tab.is-active svg { color: var(--color-violet, #a78bfa); }"
+    },
+    {
+      "name": "Rail Item",
+      "kind": "nav",
+      "refersTo": "rail-item-active",
+      "description": "Desktop navigation from 768 px; the active item gets a violet border and a Violet Dusk tint.",
+      "html": "<nav class=\"ds-rail\"><p class=\"ds-wordmark\">VEKTOR</p><a class=\"ds-rail-item is-active\" aria-current=\"page\" href=\"#\">Workouts</a><a class=\"ds-rail-item\" href=\"#\">Exercises</a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 4px; width: 224px; padding: 24px 12px; border-right: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); } .ds-wordmark { margin: 0; padding: 0 12px 32px; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; color: var(--color-ink, #f3f0f7); } .ds-rail-item { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--color-mute, #a39baf); text-decoration: none; } .ds-rail-item:hover { color: var(--color-ink, #f3f0f7); } .ds-rail-item:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-rail-item.is-active { color: var(--color-ink, #f3f0f7); border-color: rgb(167 139 250 / 0.6); background: rgb(43 31 69 / 0.4); }"
+    },
+    {
+      "name": "Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Native modal for confirmations; safe choice focused first.",
+      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dt\"><div class=\"ds-dialog-body\"><h2 id=\"ds-dt\">Delete this workout?</h2><p>This cannot be undone.</p></div><div class=\"ds-dialog-actions\"><button class=\"ds-d-btn\">Cancel</button><button class=\"ds-d-btn ds-d-danger\">Delete</button></div></div>",
+      "css": ".ds-dialog { width: min(100% - 32px, 400px); border-radius: 6px; border: 1px solid var(--color-line, #352c40); background: var(--color-raised, #1a1326); color: var(--color-ink, #f3f0f7); font-family: var(--font-sans); } .ds-dialog-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 0; } .ds-dialog-body h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; } .ds-dialog-body p { margin: 0; font-size: 15px; color: var(--color-mute, #a39baf); } .ds-dialog-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--color-line, #352c40); padding: 12px; } .ds-d-btn { min-height: 48px; padding: 0 20px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; background: transparent; color: var(--color-ink, #f3f0f7); border: 1px solid var(--color-control, #6b6378); cursor: pointer; } .ds-d-btn:hover { background: var(--color-line, #352c40); } .ds-d-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-d-danger { color: var(--color-danger, #ff7b7b); border-color: rgb(255 123 123 / 0.7); } .ds-d-danger:hover { background: rgb(255 123 123 / 0.1); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Catalogue",
+    "overview": "Vektor borrows the structure of a doujin event circle catalogue (lettered entries, numbered cells, one item ringed as the one that matters now) and renders it as a minimal, modern, high-end night object. The ground is near-black with a violet cast; structure comes from hairline rules, not cards; type is Geist with large light tabular figures and small tracked uppercase labels. Two accents carry all meaning: violet names things and marks what you can touch, orange marks the single thing that is happening now.\n\nThe density is that of a well-set index: rows of fixed height on a 20 px gutter, quiet until something is Now. The whole surface is tuned for one-handed glances between sets on an iPhone in a gym, so every target is at least 44 px and every figure is legible at arm's length. Luxury here means restraint: few colours, precise marks, generous space, nothing decorative.\n\nNight is the only theme in version 1 (a light/dark setting comes later). The world explicitly rejects the category default of stacked rounded white cards with a blue button, and any hand-drawn or sketched mark: the catalogue lends only its structure, never its pen.",
+    "keyCharacteristics": [
+      "Near-black violet ground, flat, with hairline rules instead of cards.",
+      "Violet for identity (letter chips), control signs and active navigation.",
+      "Orange only for Now, the one primary action, progress and the done tick.",
+      "Geist throughout; tabular figures everywhere; big light numerals, small tracked uppercase labels.",
+      "Radii of 4 to 6 px only.",
+      "Self-hosted fonts and bundled icons; every string through i18n."
+    ],
+    "rules": [
+      { "name": "The One Now Rule", "body": "Orange appears only for Now, the single primary action on a screen, progress and the done tick. If two unrelated things are orange, one of them is wrong.", "section": "colors" },
+      { "name": "The Violet Hand Rule", "body": "Violet names things and marks what you can operate: letter chips, control signs, active navigation, focus. It is never used for status or emphasis of prose.", "section": "colors" },
+      { "name": "The Danger Is Rare Rule", "body": "Alarm Rose appears only on actions that destroy data, and those always confirm in a dialog.", "section": "colors" },
+      { "name": "The Tested Pair Rule", "body": "Every text/background pair meets WCAG AA 4.5:1, enforced by `src/client/styles/tokens.test.ts`; hairlines keep at least 1.4:1 and control borders 3:1 against the ground. A new pair is added to that test before it ships.", "section": "colors" },
+      { "name": "The Light Figures Rule", "body": "The numbers the owner logs are the largest type on the screen and the lightest weight. Weight goes to names, not numerals.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "Tabular figures (`tnum`) everywhere, so weights and reps align across rows.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest.", "section": "elevation" },
+      { "name": "The Six Pixel Ceiling", "body": "Radii are 4 or 6 px. Pills and large rounded cards do not belong to this world; the only circle is the done tick.", "section": "shapes" }
+    ],
+    "dos": [
+      "**Do** take every colour, radius and font from `src/client/styles/tokens.css`; it is the single token source.",
+      "**Do** keep orange for Now, the one primary action, progress and the done tick, and violet for letter chips, control signs, active navigation and focus.",
+      "**Do** separate content with 1 px Hairline rules on Night Ground.",
+      "**Do** keep touch targets at least 44 px (buttons 48 px, rows 58 px, tab items 56 px) and inputs at least 16 px.",
+      "**Do** respect iOS safe areas at the top of the header and the bottom of the tab bar.",
+      "**Do** add every new text/background pair to `tokens.test.ts` and keep it at WCAG AA.",
+      "**Do** self-host fonts (Geist via @fontsource-variable) and use bundled lucide-react icons at 1.75 stroke.",
+      "**Do** send every user-facing string through i18n, and give icon-only controls a spoken label."
+    ],
+    "donts": [
+      "**Don't** use cards, drop shadows or filled panels behind content at rest.",
+      "**Don't** use radii other than 4 or 6 px (the done tick's circle is the only exception).",
+      "**Don't** put one-sided coloured stripes on rows, cells or panels; the active tab's full-width top hairline is the only edge accent.",
+      "**Don't** use hand-drawn or sketched marks, pen circles or scribbles.",
+      "**Don't** use orange for decoration, headings or a second action, or violet for status.",
+      "**Don't** use Alarm Rose for anything but destructive actions.",
+      "**Don't** add a light theme yet; Night is the only theme in version 1.",
+      "**Don't** load fonts or icons from a CDN at runtime."
+    ]
+  }
+}

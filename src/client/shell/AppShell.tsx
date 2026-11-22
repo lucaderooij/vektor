@@ -1,0 +1,79 @@
+import { Link } from '@tanstack/react-router';
+import { ClipboardList, Dumbbell, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+interface Tab {
+  to: '/workouts' | '/exercises';
+  labelKey: 'nav.workouts' | 'nav.exercises';
+  Icon: LucideIcon;
+}
+
+// Later tabs (Home, Routines, Progress, Knowledge, Settings) slot into this list.
+const tabs: Tab[] = [
+  { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList },
+  { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
+];
+
+/**
+ * Phones: content above a full-width bottom tab bar that clears the home indicator.
+ * From 768 px: a left rail with the wordmark, content in a centred column.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="min-h-dvh md:pl-56">
+      <nav
+        aria-label={t('nav.label')}
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:left-0 md:w-56 md:border-t-0 md:border-r md:pt-[max(env(safe-area-inset-top),24px)] md:pb-6"
+      >
+        <p className="hidden px-6 pb-8 text-[13px] font-semibold tracking-[0.32em] text-ink md:block">
+          {t('app.name').toUpperCase()}
+        </p>
+        <ul className="flex md:flex-col md:gap-1 md:px-3">
+          {tabs.map(({ to, labelKey, Icon }) => (
+            <li key={to} className="flex-1 md:flex-none">
+              <Link
+                to={to}
+                activeProps={{ 'aria-current': 'page', className: 'is-active' }}
+                className="group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink [&.is-active]:shadow-[inset_0_1px_0_var(--color-violet)] md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 md:[&.is-active]:shadow-none"
+              >
+                <Icon
+                  size={20}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="group-[.is-active]:text-violet"
+                />
+                {t(labelKey)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <main className="mx-auto max-w-2xl pb-[calc(57px+env(safe-area-inset-bottom))] md:pb-12">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+/** The screen's title (the page's h1) with optional metadata on the right. */
+export function ScreenHeader({ title, meta }: { title: string; meta?: ReactNode }) {
+  return (
+    <header className="flex items-baseline justify-between gap-4 px-5 pt-[max(env(safe-area-inset-top),20px)] pb-4 md:pt-10">
+      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h1>
+      {meta !== undefined && <span className="label">{meta}</span>}
+    </header>
+  );
+}
+
+/** What a list shows before it has anything in it. */
+export function EmptyState({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="border-t border-line px-5 pt-10 pb-12">
+      <h2 className="text-base font-medium text-ink">{title}</h2>
+      <p className="mt-1 max-w-[42ch] text-[15px] text-mute">{body}</p>
+    </section>
+  );
+}

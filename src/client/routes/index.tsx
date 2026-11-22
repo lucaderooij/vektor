@@ -1,29 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
-import { healthQuery } from '../api/health.ts';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
+// Workouts is the start screen in version 1 (a Home tab arrives later).
 export const Route = createFileRoute('/')({
-  component: Placeholder,
+  beforeLoad: () => {
+    // TanStack Router's documented redirect pattern throws the redirect object.
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    throw redirect({ to: '/workouts', replace: true });
+  },
 });
-
-function Placeholder() {
-  const { t } = useTranslation();
-  const health = useQuery(healthQuery);
-
-  const status = health.isPending
-    ? t('placeholder.server.checking')
-    : health.isSuccess
-      ? t('placeholder.server.ok')
-      : t('placeholder.server.unreachable');
-
-  return (
-    <main className="mx-auto flex max-w-md flex-col gap-3 p-6">
-      <h1 className="text-4xl font-bold tracking-tight">{t('app.name')}</h1>
-      <p className="text-lg text-neutral-700">{t('placeholder.tagline')}</p>
-      <p role="status" className="text-base text-neutral-700">
-        {status}
-      </p>
-    </main>
-  );
-}
