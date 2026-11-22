@@ -203,213 +203,30 @@ components:
 
 # Design System: Vektor
 
-## Overview
-
-**Creative North Star: "The Night Catalogue"**
-
-Vektor borrows the structure of a doujin event circle catalogue (lettered entries, numbered cells, one item ringed as the one that matters now) and renders it as a minimal, modern, high-end night object. The ground is near-black with a violet cast; structure comes from hairline rules, not cards; type is Geist with large light tabular figures and small tracked uppercase labels. Two accents carry all meaning: violet names things and marks what you can touch, orange marks the single thing that is happening now.
-
-The density is that of a well-set index: rows of fixed height on a 20 px gutter, quiet until something is Now. The whole surface is tuned for one-handed glances between sets on an iPhone in a gym, so every target is at least 44 px and every figure is legible at arm's length. Luxury here means restraint: few colours, precise marks, generous space, nothing decorative.
-
-Night is the default theme; **Day** (the light theme, chosen in Settings) prints the same catalogue on paper: only the colours change. The world explicitly rejects the category default of stacked rounded white cards with a blue button, and any hand-drawn or sketched mark: the catalogue lends only its structure, never its pen.
-
-**Key Characteristics:**
-- Near-black violet ground, flat, with hairline rules instead of cards.
-- Violet for identity (letter chips), control signs and active navigation.
-- Orange only for Now, the one primary action, progress and the done tick.
-- Geist throughout; tabular figures everywhere; big light numerals, small tracked uppercase labels.
-- Radii of 4 to 6 px only.
-- Self-hosted fonts and bundled icons; every string through i18n.
-
-## Colors
-
-A dark, violet-cast neutral field with two disciplined accents: a soft lavender violet and a hot signal orange.
-
-### Primary
-- **Signal Orange** (orange): the Now colour. The primary action (one per screen, e.g. Log set), the current set, progress fill and the done tick. Text on it is Night Ink-Black (on-orange).
-- **Ember Tint** (orange-soft): the ground of the Now cell on the workout screen, and nothing else. Signal Orange, Night Ink and Mist on it are tested pairs.
-
-### Secondary
-- **Catalogue Violet** (violet): identity and control. Letter chips, stepper minus and plus signs, ghost buttons, back and text links, active-tab hairline and icon, focus ring.
-- **Violet Dusk** (violet-soft): chip ground, text selection (pages and inputs alike), the active rail item's tint (at 40 %) and the open exercise's tint (at 25 %). Night Ink and Mist on it are tested pairs.
-
-### Neutral
-- **Night Ground** (ground): the page, the tab bar, the rail, stepper wells.
-- **Raised Plum** (raised): dialogs, hover/pressed surfaces and the full-width notice band above the screen. Never a card behind content at rest.
-- **Hairline** (line): every rule and divider; also the pressed state of quiet buttons.
-- **Control Edge** (control): the border of secondary buttons; 3:1 against the ground (WCAG 1.4.11).
-- **Night Ink** (ink): primary text.
-- **Mist** (mute): secondary text, subtitles, labels, inactive navigation.
-- **Ash** (faint): the quietest legible text; disabled stepper signs at 50 %.
-- **Night Ink-Black** (on-orange): text and the tick on orange.
-
-### Destructive
-- **Alarm Rose** (danger): destructive actions (delete, remove, discard), as text with a 70 % border, or as text alone in the quiet variant; hover tints at 10 %, pressed at 15 %. The hover colour of the remove-exercise icon. Also the colour of inline validation and refusal messages (13 px text) and of an invalid field's border.
-
-### Day (the light theme)
-The same roles on paper, set by `data-theme="light"` on `<html>` (tokens.css overrides the colour tokens; nothing else changes): Paper Ground `#f7f5fa` (ground), white (raised), Hairline `#d0c8db` (line), Control Edge `#857c92` (control), Ink `#17121f`, Mist `#5b5368`, Ash `#6a6277`, Ink Violet `#6544cf` (violet), Violet Wash `#ebe5fa` (violet-soft), Burnt Signal `#c03f0a` (orange) with white text on it (on-orange), Ember Wash `#fcede3` (orange-soft), Alarm Rose `#c0262e` (danger). Both accents are deepened so they read as text on paper; every tested pair holds in both palettes. Native controls follow (`color-scheme`), and the browser and iPhone status bar take the theme's ground (`theme-color`; status bar `default` on Day, `black-translucent` on Night). An inline script in `index.html` applies the theme saved on the device before the first frame. The dialog backdrop dims to `rgb(5 3 8 / 0.72)` on Night and `rgb(23 18 31 / 0.4)` on Day. The app icon and install splash stay Night.
-
-### Named Rules
-**The One Now Rule.** Orange appears only for Now, the single primary action on a screen, progress and the done tick. If two unrelated things are orange, one of them is wrong.
-
-**The Violet Hand Rule.** Violet names things and marks what you can operate: letter chips, control signs, active navigation, focus. It is never used for status or emphasis of prose.
-
-**The Danger Is Rare Rule.** Alarm Rose appears only where something is destroyed or refused: actions that destroy data (which always confirm in a dialog), inline validation and refusal messages, and the border of an invalid field. Never for emphasis or decoration.
-
-**The Tested Pair Rule.** Every text/background pair meets WCAG AA 4.5:1 in both Night and Day, enforced by `src/client/styles/tokens.test.ts`; hairlines keep at least 1.4:1 and control borders 3:1 against the ground. A new pair is added to that test before it ships.
-
-## Typography
-
-**Display Font:** Geist Variable (with ui-sans-serif, system-ui, sans-serif), self-hosted via @fontsource-variable.
-**Body Font:** the same.
-
-**Character:** one precise grotesque at several weights. Heavy-ish headings with tight tracking, light oversized numerals, and a small tracked uppercase label do all the hierarchy work; tabular figures are on globally so numbers line up in columns.
-
-### Hierarchy
-- **Display** (300, 36px, 1.15, -0.04em): the numbers you log: stepper values for kg, reps and RIR.
-- **Headline** (600, 22px, -0.02em): the screen title (the page's h1).
-- **Headline** also names the open exercise on the workout screen (its h2), so the exercise being trained reads at screen-title weight; on the workout detail the Headline is the workout's date.
-- **Title** (600, 18px, -0.01em): dialog titles. Row titles are 500 at 16px (exercise names, history dates, exercise names on the workout detail); empty-state headings 500 at 16px.
-- **Cell figure** (300, 21px, line-height 1, -0.03em): the weight inside a set cell: a small echo of the Display numeral.
-- **Cell reps** (400, 12px, Mist, normal tracking): the "× reps" that follows the cell figure on the same baseline.
-- **Cell note** (400, 11px, Mist, sentence case): the bottom line of a set cell ("RIR 2", "no RIR", or "Set 3" in the Now cell). Unlike Label it is not uppercase or tracked.
-- **Body** (400, 15px): descriptions and empty-state copy in Mist, capped near 42ch.
-- **Meta** (400, 13px): row subtitles in Mist (sets, top set, planned; start time, exercises, sets and duration on history rows).
-- **Label** (500, 11px/16px, 0.08em, uppercase, Mist): units above stepper values, header metadata (e.g. the workout's elapsed minutes, or "16:04 · 58 min" on the detail), set-cell labels ("Set 1"; "Now" in Signal Orange), section labels such as History, and field labels.
-- **Wordmark** (600, 13px, 0.32em, uppercase, Ink): "VEKTOR" at the top of the desktop rail only.
-
-### Named Rules
-**The Light Figures Rule.** The numbers the owner logs are the largest type on the screen and the lightest weight. Weight goes to names, not numerals.
-
-**The Tabular Rule.** Tabular figures (`tnum`) everywhere, so weights and reps align across rows.
-
-## Layout
-
-Mobile first. Under 768 px: content in a single column with a 20 px side gutter, above a full-width bottom tab bar (56 px items) that clears the iOS home indicator via `env(safe-area-inset-bottom)`; main content pads its bottom by 57 px plus the safe area. The screen header respects the top safe area (at least 20 px).
-
-From 768 px: the same tabs become a 224 px left rail with the wordmark, and content sits in a centred column at most 672 px wide; the header gains 40 px top padding.
-
-Rhythm: rows are at least 58 px with a 14 px gap between chip, text and trailing mark; sections open with a hairline, 16 px above their label and 32 px below their content; stacked controls use 8 to 12 px gaps.
-
-The letter column: every letter chip in a list sits on the 20 px gutter, including inside the open exercise, which is inset 8 px from each side with a 1 px border and 11 px of side padding (8 + 1 + 11 = 20). Set cells are a 4-column grid with 6 px gaps; the weight, reps and effort steppers are a 3-column grid with 8 px gaps. Screen-closing actions sit in a column below the list, 24 px under its last hairline, 12 px apart. Navigation has Workouts, Exercises and Settings, and leaves room for Home, Routines, Progress and Knowledge before Settings.
-
-## Elevation & Depth
-
-Flat. There are no shadows. Depth is tonal and linear: hairline rules separate rows and sections, Raised Plum lifts only dialogs, hover/pressed states and app notices, and the native dialog backdrop dims the page to near-black at 72 %. The one framed area is the open exercise on the workout screen: a faint Violet Dusk tint inside a violet hairline, marking the exercise in hand; it replaces the row hairlines above and below it rather than adding to them.
-
-### Named Rules
-**The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices above the screen are full-width Raised Plum bands closed by a hairline, never boxed panels.
-
-### Motion
-One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out). Nothing else animates.
-
-## Shapes
-
-Restrained corners: 4 px (sm) for small marks such as letter chips and set cells, 6 px (md) for the open exercise frame, buttons, steppers, dialogs and the active rail item. Nothing else is rounded, except the done tick, which is a full circle (the catalogue's ringed item). Borders are 1 px; the Now cell's 1.5 px Signal Orange border is the only heavier one. The app icon is a single mitred V, violet on the left half and orange on the right, on Night Ground.
-
-### Named Rules
-**The Six Pixel Ceiling.** Radii are 4 or 6 px. Pills and large rounded cards do not belong to this world; the only circle is the done tick.
-
-## Components
-
-### Buttons
-Quiet, confident, 48 px tall.
-- **Shape:** 6 px corners, 0 20px padding, 15 px semibold label; icons 18 px at 1.75 stroke with an 8 px gap.
-- **Primary:** Signal Orange with Night Ink-Black text; at most one per screen. Hover brightens (110 %), pressed dims (95 %); 150 ms ease-out on background and filter.
-- **Secondary:** transparent with a Control Edge border and Ink text; Raised Plum on hover, Hairline when pressed.
-- **Ghost:** Violet text, no border; Raised Plum on hover. Used for small additive or follow-up actions (e.g. in notices).
-- **Danger:** Alarm Rose text and a 70 % Alarm Rose border; destructive only. The confirm button in destructive dialogs, and Delete in the edit-set dialog.
-- **Danger quiet:** Alarm Rose text, no border; 10 % Alarm Rose hover, 15 % pressed. A rare destructive action placed beside a main one on a screen (Discard workout under Finish workout); it always opens a confirmation whose confirm button is the bordered Danger.
-- **Block:** any variant can stretch to the full width (Log set, Finish workout, Discard workout, Start or Resume workout).
-- **Disabled:** 40 % opacity, no pointer events.
-- **Focus:** a 2 px violet outline offset 2 px (global).
-
-### Chips
-- **Letter chip:** 24 px square, 4 px corners, Violet Dusk ground, Violet 12 px semibold letter; decorative (aria-hidden), naming an exercise by its catalogue letter (A, B, C).
-- **Add chip:** the same 24 px Violet Dusk square holding a 14 px Violet plus; it leads an "Add …" row so the action sits on the letter column like the entries it adds to.
-
-### Lists
-- **List row:** a 58 px row on a top hairline: optional letter chip, title (16 px medium Ink) over subtitle (13 px Mist), optional trailing mark. Rows that open are buttons with Raised Plum hover and a Mist chevron (18 px).
-- **Done tick:** a 22 px Signal Orange circle with a Night Ink-Black check (13 px, 2.5 stroke) and a screen-reader label. No "done" text.
-
-### Inputs / Fields
-- **Number stepper:** a 6 px bordered well on Night Ground: Label unit on top, the Display numeral (typable, selected on focus, decimal or numeric keyboard, comma accepted), then a hairline and two 44 px sign buttons (minus, plus) in Violet split by a hairline. Focus turns the border violet with a 1 px violet ring. Values step and clamp without float noise, in the units chosen in Settings: weight 2.5 kg or 5 lb steps to two decimals, reps whole numbers, effort in 0.5 steps (RIR 0 to 9, or RPE 1 to 10). Signs disable at the range ends (Ash at 50 %). A stepper may allow an empty value (effort not recorded): it shows "–" as a Mist placeholder; minus below the minimum empties it, plus from empty starts at RIR 2 (RPE 8, the same effort), and clearing the typed field empties it. Selected text in the field uses Violet Dusk. Known WebKit limit: Safari on iPhone ignores selection colours inside input fields and draws its own highlight there; the styling still applies elsewhere, and nothing is done to work around it.
-- **Text field:** a Label-style label above a 48 px field: 6 px corners, Control Edge border, Night Ground, 16 px Ink text, 12 px side padding, Ash placeholder, Violet Dusk selection. Focus turns the border Violet with a 1 px Violet ring. An error shows as 13 px Alarm Rose text under the field (announced as an alert) and an Alarm Rose border; the field is marked invalid.
-- **Inline add:** a text field with its primary button beside it, the button top-aligned with the field (22 px below the label row). The button stays enabled while saving is possible; submitting an empty field focuses the field instead of adding.
-- **Status line:** 13 px Mist text under a form when an action is unavailable for a reason the owner can't see, e.g. "Saving is off while Vektor can't be reached."
-- **Segmented choice:** a hairline-topped section (16 px above, 32 px below, like any section) with a Label legend, then a 6 px bordered well (Hairline, 4 px inner padding) holding two or more equal options side by side: 44 px tall, 4 px corners, 15 px medium Mist text. The chosen option looks like the active rail item: a 60 % Violet border on Violet Dusk with Ink text. Native radios underneath, so arrow keys and screen readers work; keyboard focus draws the global violet outline around the option. An optional 13 px Mist note (and a Ash source line, for cited knowledge) sits 12 px under the well.
-- Inputs are at least 16 px; the caret is orange.
-
-### Navigation
-- **Tab bar (under 768 px):** full width, top hairline, equal items (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Workouts is also active on the workout in progress (/workout).
-- **Rail (from 768 px):** 224 px, right hairline, wordmark, 44 px items with icon and 14 px label; the active item gets a 60 % Violet border and a 40 % Violet Dusk tint with 6 px corners.
-- **Back link:** on screens below a tab (an installed iPhone app has no browser back): an 18 px chevron-left and the parent's name in 14 px medium Violet, 44 px tall, sitting just above the screen header on the letter column.
-- **Text link:** a 44 px tall Violet underlined link (4 px underline offset) under an empty state, e.g. back to Workouts when a workout is missing or none is in progress.
-- Icons are lucide-react, bundled, at 1.75 stroke.
-
-### Notices
-App-wide notices sit above the screen inside the main column: connection lost (offline or Vektor unreachable), an update ready after a deploy, and the iPhone install hint. Each is a full-width Raised Plum band with a bottom hairline, 12 px by 20 px padding and 15 px text: an 18 px leading icon, a semibold Ink lead followed by a Mist sentence, and its actions inline (Later as ghost, Reload as secondary; the install hint has a 44 px Mist dismiss cross, Ink on hover). Connection notices are a polite live region. An update never reloads by itself, so a workout is never interrupted.
-
-### Dialog
-The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface, no focus outline on the dialog itself. Title, optional Mist description and an optional body (a form) over a hairline-topped action row; body and actions share the 20 px inset.
-- **Placement:** on phones the dialog sits near the top (16 px or the safe area), so its actions stay above the on-screen keyboard; from 768 px it is centred.
-- **Focus:** a confirmation focuses the safe choice (Cancel) first; a form dialog focuses its field first. Focus returns to the opener on close, including on WebKit.
-- **Actions:** right-aligned; a destructive action in a form dialog sits on the left, apart from Cancel and the primary action. After a refusal (e.g. an exercise used in a workout) that action stays disabled for the rest of the dialog, with the refusal message shown in the body.
-
-### Screen header and empty state
-- **Screen header:** Headline title left, optional Label metadata right, baseline-aligned.
-- **Empty state:** a hairline-topped block with a 16 px medium heading and a 15 px Mist sentence.
-
-### Settings screen
-At /settings, the last tab (gear icon). Screen header "Settings", then four segmented choices in this order: Units (Metric (kg) / Imperial (lb)), Effort (RIR / RPE, with a note on the scale and its citation, Zourdos et al. 2016), Theme (Dark / Light), Language (English / Nederlands). A choice applies at once, on the device first, and syncs; there is no save button.
-
-### Workout screen
-The workout in progress, at /workout. Header: Headline "Workout" with the elapsed time as Label metadata ("42 min", hours and minutes past an hour).
-- **Stacked exercises:** the exercises are 58 px list rows stacked on hairlines, each with its letter chip, the name (16 px medium Ink) and a Mist subtitle: "N sets · top W × R", or "No sets yet". A collapsed exercise with at least one set carries the orange done tick. Tapping a collapsed row opens it (it is a button with aria-expanded).
-- **One open exercise:** exactly one is open: the one last tapped, else the most recently added. It is an inset frame (8 px in from each side, 6 px corners) with a faint Violet Dusk tint (25 %) inside a violet hairline (1 px, Violet at 50 %), 16 px top and bottom padding and 11 px side padding, so its chip stays on the 20 px letter column. Its own border is its rule: no row hairline above or below it. Its head is the letter chip, the exercise name in Headline (22 px semibold) and a 44 px remove icon button (18 px trash, Mist, Raised Plum and Alarm Rose on hover) that confirms in a dialog.
-- **Set cells:** a 4-column grid of 84 px cells, 6 px apart, 4 px corners, Hairline border on Night Ground (Control Edge border on hover), 8 px padding. A logged cell reads top to bottom: Label "Set N", the weight (in the chosen unit, without a unit mark) as Cell figure followed by "× reps" as Cell reps, and at the bottom a Cell note "RIR 2" or "no RIR" ("RPE 8" or "no RPE" with RPE chosen). A logged cell is a button that opens the edit-set dialog; its spoken name reads "Set 1: 80 × 8, RIR 2".
-- **The Now cell:** exactly one, after the logged cells, for the set being worked on: a 1.5 px Signal Orange border on Ember Tint, the Label "Now" in Signal Orange, the draft weight × reps, and "Set N" as its Cell note. It mirrors the steppers live and is hidden from assistive technology (the steppers and Log set carry the meaning). It is pre-filled from the previous set; a first set starts at 0 kg, 8 reps and no RIR.
-- **Steppers and Log set:** kg, reps and RIR steppers in three equal columns under the cells, then the full-width orange "Log set N" primary button, 12 px below. Errors show as 13 px Alarm Rose text under it.
-- **Edit set dialog:** title "Edit set N", the same three steppers as its body; actions are Delete (bordered Danger, on the left), Cancel and Save (primary).
-- **Add exercise:** the last row of the list, 58 px, an add chip and the "Add exercise" text in 16 px medium Violet; Raised Plum on hover. It opens a picker dialog: a search text field over a scrollable list (at most 40 % of the viewport height) of 48 px hairline-topped rows; when the typed name has no exact match, the first row offers "Create …" in Violet with an 18 px plus. The added exercise opens.
-- **Closing actions:** below the list, Finish workout (secondary, full width) and, 20 px below it, Discard workout (danger quiet, full width). Discard confirms in a dialog. Finishing a workout with no logged sets opens a confirmation that offers to discard it instead.
-- **Not yet built:** routines. Planned set cells (planned weight × reps, muted, marked Planned, visibly not filled in) and a subtle segmented progress bar at the top (one segment per planned exercise, filling in orange per logged set) arrive with routines.
-
-### Workouts screen
-Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it.
-
-- **History:** a "History" section label (the section's h2, Label style), then completed workouts newest first as list rows: title is the date in the workout's own timezone ("Sun 22 Nov"; the year is added when it is not this year: "Sat, 22 Nov 2025"); Meta reads start time, exercises, sets and duration ("16:04 · 2 exercises · 5 sets · 58 min"); a Mist chevron; no letter chip. Rows link to the detail and the list closes with a bottom hairline. 20 per page; "Show older workouts" (ghost, not full width) 16 px under the list loads the next page. Empty: one 15 px Mist sentence on a top hairline, capped near 42ch; a load failure is a Mist sentence on a top hairline.
-- Dates and times use British English conventions for English (22 Nov, 16:04).
-
-### Workout detail screen
-- **Header:** the "‹ Workouts" Back link above the Headline, the date as the Headline, and Label meta with the start time and duration ("16:04 · 58 min").
-- **Exercises:** each on a top hairline with 16 px vertical padding: letter chip on the 20 px column, the name (16 px medium, h2), and a 44 px Mist trash button (Alarm Rose on hover) that removes the exercise after a confirmation. Under it the set cells (as on the workout screen, without a Now cell); tapping a cell opens the edit-set dialog (Save, Cancel, Delete). An exercise without sets says "No sets yet" in 13 px Mist; a workout without exercises shows it as an empty state.
-- **Closing action:** Delete workout (danger-quiet, full width) on a top hairline, confirming with Cancel focused; afterwards the screen returns to Workouts. No orange appears on this screen.
-- **Missing workout:** the header reads "Workout", an empty state says "This workout doesn't exist.", and a Text link "Back to Workouts" follows.
-
-## Do's and Don'ts
-
-### Do:
-- **Do** take every colour, radius and font from `src/client/styles/tokens.css`; it is the single token source.
-- **Do** keep orange for Now, the one primary action, progress and the done tick, and violet for letter chips, control signs, active navigation and focus.
-- **Do** separate content with 1 px Hairline rules on the ground.
-- **Do** keep touch targets at least 44 px (buttons 48 px, rows 58 px, tab items 56 px) and inputs at least 16 px.
-- **Do** respect iOS safe areas at the top of the header and the bottom of the tab bar.
-- **Do** add every new text/background pair to `tokens.test.ts` and keep it at WCAG AA.
-- **Do** self-host fonts (Geist via @fontsource-variable) and use bundled lucide-react icons at 1.75 stroke.
-- **Do** send every user-facing string through i18n, and give icon-only controls a spoken label.
-- **Do** keep every letter chip on the 20 px column, including inside an inset frame (8 px inset + 1 px border + 11 px padding).
-- **Do** confirm every destructive action in a dialog that focuses Cancel first.
-- **Do** turn the logged-set entrance off under reduced motion; it is the only authored animation.
-
-### Don't:
-- **Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception within a screen, and only one is open at a time (app notices are full-width bands, not panels).
-- **Don't** mark more than one set cell as Now, or use Ember Tint anywhere but the Now cell.
-- **Don't** use radii other than 4 or 6 px (the done tick's circle is the only exception).
-- **Don't** put one-sided coloured stripes on rows, cells or panels; the active tab's full-width top hairline is the only edge accent.
-- **Don't** use hand-drawn or sketched marks, pen circles or scribbles.
-- **Don't** use orange for decoration, headings or a second action, or violet for status.
-- **Don't** use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.
-- **Don't** hard-code a colour in a component; a value that differs between Night and Day must be a token in both palettes.
-- **Don't** load fonts or icons from a CDN at runtime.
-- **Don't** animate anything beyond the logged-set entrance and button state transitions.
+<!-- impeccable:design-map -->
+Name: Vektor
+Colors: primary: orange #ff6b1a; secondary: violet #a78bfa; neutral: ground #0d0a12; destructive: danger #ff7b7b; primary: orange-soft #2a160f; primary: on-orange #0d0a12 (+7 more in the sidecar)
+Fonts: Geist Variable (display, headline, title, row-title, body, meta, label, cell-figure, cell-reps, cell-note, wordmark)
+Spacing: gutter 20px, row-gap 14px, stack-sm 8px, stack-md 12px, section-top 16px, section-bottom 32px, open-inset 8px, open-padding 11px, cell-gap 6px, cell-height 84px, rail 224px, column 672px
+Radius: sm 4px, md 6px
+North Star: "The Night Catalogue"
+Rules:
+- The One Now Rule. Orange appears only for Now, the single primary action on a screen, progress and the done tick.
+- The Violet Hand Rule. Violet names things and marks what you can operate: letter chips, control signs, active navigation, focus.
+- The Danger Is Rare Rule. Alarm Rose appears only where something is destroyed or refused: actions that destroy data (which always confirm in a dialog), inline validation and refusal messages, and the border of an invalid field.
+- (+4 more)
+Don't:
+- Don't use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception within a screen, and only one is open at a time (app notices are full-width bands, not panels).
+- Don't mark more than one set cell as Now, or use Ember Tint anywhere but the Now cell.
+- Don't use radii other than 4 or 6 px (the done tick's circle is the only exception).
+- Don't put one-sided coloured stripes on rows, cells or panels; the active tab's full-width top hairline is the only edge accent.
+- Don't use hand-drawn or sketched marks, pen circles or scribbles.
+- Don't use orange for decoration, headings or a second action, or violet for status.
+- Don't use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.
+- Don't hard-code a colour in a component; a value that differs between Night and Day must be a token in both palettes.
+- Don't load fonts or icons from a CDN at runtime.
+- Don't animate anything beyond the logged-set entrance and button state transitions.
+Map: index.html
+Map: src/client/styles/tokens.test.ts
+Map: src/client/styles/tokens.css
+Full: .impeccable/design-full.md (read a section when you need its detail)
