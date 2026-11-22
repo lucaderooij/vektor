@@ -1,8 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { ApiRequestError } from './api/request.ts';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -10,8 +8,10 @@ export const queryClient = new QueryClient({
       retry: (failureCount, error) =>
         !(error instanceof ApiRequestError && error.status >= 400 && error.status < 500) &&
         failureCount < 2,
-      // Kept as long as the saved cache, so data not on screen is still saved for offline use.
-      gcTime: 30 * DAY_MS,
+      // Never dropped while the app runs, so data not on screen is still saved for offline use;
+      // the saved cache's own age limit bounds it. (A finite value over ~24.8 days would
+      // overflow setTimeout and drop inactive queries at once.)
+      gcTime: Infinity,
     },
   },
 });

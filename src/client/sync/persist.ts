@@ -59,10 +59,16 @@ export function startPersisting(client: QueryClient, kv: KeyValue): () => void {
     if (timer !== null) clearTimeout(timer);
     save();
   };
+  const onPageHide = () => {
+    if (timer !== null) clearTimeout(timer);
+    save();
+  };
   document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', onPageHide);
   return () => {
     unsubscribe();
     document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', onPageHide);
     if (timer !== null) clearTimeout(timer);
   };
 }
