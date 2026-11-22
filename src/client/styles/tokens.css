@@ -1,0 +1,32 @@
+/*
+ * Vektor design tokens: Night (version 1). One source of truth; Tailwind 4 turns every
+ * --color-*, --radius-* and --font-* here into utilities (bg-ground, text-mute, rounded-md...).
+ * Contrast of every text/background pair is checked by tokens.test.ts.
+ */
+@theme {
+  /* Surfaces: near-black with a violet cast. */
+  --color-ground: #0d0a12;
+  --color-raised: #1a1326;
+  --color-line: #352c40;
+  --color-control: #6b6378;
+
+  /* Text. */
+  --color-ink: #f3f0f7;
+  --color-mute: #a39baf;
+  --color-faint: #8e869b;
+
+  /* Brand accents: violet for identity and controls, orange for Now and the one action. */
+  --color-violet: #a78bfa;
+  --color-violet-soft: #2b1f45;
+  --color-orange: #ff6b1a;
+  --color-orange-soft: #2a160f;
+  --color-on-orange: #0d0a12;
+
+  /* Destructive actions only. */
+  --color-danger: #ff7b7b;
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}

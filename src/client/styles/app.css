@@ -1,12 +1,48 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import './tokens.css';
 
-/* Placeholder base styles; the design system (DESIGN.md, tokens) arrives in step 3. */
-html {
+/* Night is the only theme in version 1; native controls follow it. */
+:root {
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--color-line) var(--color-ground);
 }
 
 body {
   min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum';
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-orange);
+}
+
+/* In the base layer, so component utilities (e.g. the stepper's own focus frame) can override. */
+@layer base {
+  ::selection {
+    background: var(--color-violet-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 2px;
+  }
+}
+
+/* Small tracked uppercase labels (units, metadata). */
+@utility label {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+dialog::backdrop {
+  background: rgb(5 3 8 / 0.72);
 }

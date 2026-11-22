@@ -1,0 +1,64 @@
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+
+export interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  /** Buttons; put `autoFocus` on the safe choice (e.g. Cancel). */
+  actions: ReactNode;
+  /**
+   * Element to focus when the dialog closes. Browsers return focus to the element that was
+   * focused before opening, but WebKit (iPhone, Safari) does not focus a button on tap or click.
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>;
+}
+
+/**
+ * A modal built on the native <dialog>: the browser traps focus, closes on Escape and returns
+ * focus to the element that opened it.
+ */
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  actions,
+  returnFocusRef,
+}: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      aria-describedby={description === undefined ? undefined : descriptionId}
+      onClose={() => {
+        onClose();
+        returnFocusRef?.current?.focus();
+      }}
+      className="m-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 text-ink"
+    >
+      <div className="flex flex-col gap-2 px-5 pt-5">
+        <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
+          {title}
+        </h2>
+        {description !== undefined && (
+          <p id={descriptionId} className="text-[15px] text-mute">
+            {description}
+          </p>
+        )}
+      </div>
+      <div className="mt-5 flex justify-end gap-2 border-t border-line p-3">{actions}</div>
+    </dialog>
+  );
+}

@@ -8,3 +8,4 @@ playwright-report/
 .claude/
 # Prose docs are hand-wrapped; Prettier covers code and config only.
 *.md
+.impeccable/

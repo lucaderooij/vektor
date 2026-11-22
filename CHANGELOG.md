@@ -2,6 +2,57 @@
 
 One entry per completed step, newest first.
 
+## Step 3 — Design foundation (2026-11-22)
+
+**What changed**
+- You chose the visual world: the doujin circle-catalogue structure, rendered minimal, modern and
+  high-end, in purple and orange, **Night** for version 1. It is recorded in PRODUCT.md, CLAUDE.md
+  and the new DESIGN.md, together with your rules for the workout screen. Those rules cover:
+  - stacked exercises, with only the active one open;
+  - only the current set highlighted as "Now";
+  - planned sets muted and marked "Planned";
+  - a progress bar segmented per exercise that fills per set;
+  - a tick for finished exercises;
+  - "Add exercise" at the bottom of a free-form workout.
+- Design tokens live in one file (`src/client/styles/tokens.css`). A test checks every text
+  colour against its background for WCAG AA contrast, so a palette change can't quietly break
+  readability.
+- Self-hosted Geist font and bundled icons; nothing is loaded from an outside service.
+- App shell: a bottom tab bar on phones, which clears the iPhone home indicator, and a side rail
+  from tablet width up. It has Workouts and Exercises now, with room for the later tabs. The
+  Workouts and Exercises screens show their empty states until steps 5 to 7 fill them.
+- Base components:
+  - buttons;
+  - a number stepper with big − and + buttons that also accepts typed values, including a
+    comma decimal such as "82,5" from the Dutch iPhone keyboard;
+  - list rows with letter chips and a done tick;
+  - a confirm dialog.
+  All of them are shown together at `/design`, which is not in the navigation.
+- App icon: a V of two strokes, violet and orange, on the Night ground (`public/icon.svg`, with
+  PNGs and a maskable variant). Step 4 adds it to the install manifest.
+- Impeccable's finish review asked for three fixes. They covered the active-tab marking on the
+  phone and desktop and a visible keyboard focus on the stepper. A double focus outline turned up
+  while fixing them and was also fixed. Its final verdict is "ship".
+
+**How to see it**
+- `npm run dev`, then open http://localhost:5173. It opens on Workouts; `/design` shows every
+  component. Use the browser's phone view to see the tab bar.
+
+**Builder decisions**
+- The "faint" text colour for planned values is lighter than in the sketch (`#8e869b`), so it
+  passes the AA contrast check. Planned sets are told apart mainly by the dashed outline and the
+  "Planned" label.
+- Destructive actions use a soft red, the only colour outside purple and orange, because deletes
+  cannot be undone.
+- Impeccable's anonymous usage ping is switched off (`IMPECCABLE_NO_TELEMETRY`), in line with
+  your no-telemetry rule.
+
+**Needs attention**
+- Nothing now. The reviewer's non-blocking notes are kept for later steps:
+  - the empty Workouts screen is plain until step 6/7 gives it content;
+  - the phone shell shows no Vektor mark;
+  - one motion moment, progress moving, belongs in step 6.
+
 ## Step 2 — Database, data model and Docker stack (2026-11-22)
 
 **What changed**

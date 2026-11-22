@@ -2,7 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** building version 1. Steps 1–2 done; step 3 next.
+**Status (2026-11-22):** building version 1. Steps 1–3 done; step 4 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -34,12 +34,12 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] Data survives `docker compose down` / `up` (checked with a row written by `psql`; no write
         API exists yet, so the API round-trip is checked again in steps 5 and 7).
 
-- [ ] **3. Design foundation (Impeccable)**
+- [x] **3. Design foundation (Impeccable)**
   `/impeccable init`; DESIGN.md and design tokens; app shell with navigation (Workouts,
   Exercises); base components (button, number stepper, list row, dialog); i18n wiring; app icon.
   Done when:
-  - [ ] The shell renders on iPhone, Android and desktop viewports as described in DESIGN.md.
-  - [ ] The axe accessibility check passes.
+  - [x] The shell renders on iPhone, Android and desktop viewports as described in DESIGN.md.
+  - [x] The axe accessibility check passes.
 
 - [ ] **4. Remote access and PWA**
   Tailscale container with HTTPS serve; manifest, icons, service worker, offline shell, update
@@ -60,6 +60,8 @@ owner's iPhone, reachable over Tailscale, backed up daily.
 - [ ] **6. Logging a workout**
   Start or resume a workout; add exercises (including creating one inline); log, edit and delete
   sets with weight, reps and RIR (+/− buttons and typing); remove an exercise; finish or discard.
+  The service must refuse adding an exercise that belongs to another user (the database's
+  ownership keys cannot cover exercises, because library exercises will have no owner).
   Done when:
   - [ ] The end-to-end test logs a full workout on iPhone and Android viewports.
   - [ ] Reloading mid-workout resumes the workout.

@@ -1,5 +1,6 @@
 import { Link, Outlet, createRootRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { AppShell, ScreenHeader } from '../shell/AppShell.tsx';
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -7,17 +8,26 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
-  return <Outlet />;
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
+  );
 }
 
 function NotFound() {
   const { t } = useTranslation();
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
-      <h1 className="text-2xl font-semibold">{t('notFound.title')}</h1>
-      <Link to="/" className="inline-flex min-h-11 items-center underline">
-        {t('notFound.home')}
-      </Link>
-    </main>
+    <>
+      <ScreenHeader title={t('notFound.title')} />
+      <div className="border-t border-line px-5 pt-6">
+        <Link
+          to="/workouts"
+          className="inline-flex min-h-11 items-center text-violet underline underline-offset-4"
+        >
+          {t('notFound.home')}
+        </Link>
+      </div>
+    </>
   );
 }
