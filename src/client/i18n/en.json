@@ -18,9 +18,21 @@
     "emptyBody": "Exercises you add are listed here."
   },
   "fields": {
-    "weight": { "label": "Weight (kg)", "short": "kg", "name": "weight" },
-    "reps": { "label": "Reps", "short": "Reps", "name": "reps" },
-    "rir": { "label": "RIR (reps in reserve)", "short": "RIR", "name": "RIR" }
+    "weight": {
+      "label": "Weight (kg)",
+      "short": "kg",
+      "name": "weight"
+    },
+    "reps": {
+      "label": "Reps",
+      "short": "Reps",
+      "name": "reps"
+    },
+    "rir": {
+      "label": "RIR (reps in reserve)",
+      "short": "RIR",
+      "name": "RIR"
+    }
   },
   "common": {
     "done": "Done",
@@ -52,5 +64,17 @@
   "notFound": {
     "title": "Page not found",
     "home": "Go to Workouts"
+  },
+  "pwa": {
+    "offline": "You're offline.",
+    "offlineBody": "Vektor opens, but nothing can be saved until you're back online.",
+    "unreachable": "Can't reach Vektor.",
+    "unreachableBody": "The PC that runs it may be off or asleep.",
+    "updateAvailable": "A new version of Vektor is ready.",
+    "reload": "Reload",
+    "later": "Later",
+    "installTitle": "Install Vektor",
+    "installBody": "Tap Share, then Add to Home Screen.",
+    "dismiss": "Dismiss"
   }
 }

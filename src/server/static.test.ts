@@ -21,6 +21,26 @@ beforeAll(async () => {
   mkdirSync(join(clientDir, 'assets'), { recursive: true });
   writeFileSync(join(clientDir, 'index.html'), '<!doctype html><p>shell</p>');
   writeFileSync(join(clientDir, 'assets', 'app.js'), 'console.log("app");');
+  writeFileSync(join(clientDir, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+  writeFileSync(join(clientDir, 'manifest.webmanifest'), '{"name":"Vektor"}');
+});
+
+describe('PWA files', () => {
+  it('serves the service worker uncached, so a deploy is picked up', async () => {
+    const res = await app().request('/sw.js');
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('javascript');
+    expect(res.headers.get('cache-control')).toBe('no-cache');
+  });
+
+  it('serves the manifest uncached with its media type', async () => {
+    const res = await app().request('/manifest.webmanifest');
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('application/manifest+json');
+    expect(res.headers.get('cache-control')).toBe('no-cache');
+  });
 });
 
 afterAll(async () => {
