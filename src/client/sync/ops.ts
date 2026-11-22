@@ -1,0 +1,74 @@
+import { z } from 'zod';
+import { rirSchema, setInputSchema, updateSetSchema } from '../../shared/workouts.ts';
+
+const id = z.uuid();
+const time = z.iso.datetime({ offset: true });
+
+/**
+ * One change made on this device, waiting to reach the server (or recently synced). Every op
+ * carries the ids and times it needs, fixed when it was made, so replaying it later sends
+ * exactly what the user did.
+ */
+export const opBodySchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('startWorkout'),
+    workoutId: id,
+    startedAt: time,
+    timezone: z.string(),
+  }),
+  z.object({ type: z.literal('finishWorkout'), workoutId: id, endedAt: time }),
+  z.object({ type: z.literal('deleteWorkout'), workoutId: id }),
+  z.object({ type: z.literal('createExercise'), exerciseId: id, name: z.string() }),
+  z.object({
+    type: z.literal('addWorkoutExercise'),
+    workoutId: id,
+    workoutExerciseId: id,
+    exerciseId: id,
+    name: z.string(),
+  }),
+  z.object({ type: z.literal('removeWorkoutExercise'), workoutId: id, workoutExerciseId: id }),
+  z.object({
+    type: z.literal('addSet'),
+    workoutId: id,
+    workoutExerciseId: id,
+    setId: id,
+    weightKg: setInputSchema.shape.weightKg,
+    reps: setInputSchema.shape.reps,
+    rir: rirSchema,
+  }),
+  z.object({ type: z.literal('updateSet'), workoutId: id, setId: id, patch: updateSetSchema }),
+  z.object({ type: z.literal('deleteSet'), workoutId: id, setId: id }),
+]);
+
+const opMetaSchema = z.object({
+  opId: id,
+  /** Creation order: replay and overlay follow it. */
+  seq: z.number(),
+  status: z.enum(['pending', 'synced', 'rejected']),
+  syncedAt: z.number().optional(),
+  rejectedCode: z.string().optional(),
+});
+
+export const opSchema = z.intersection(opBodySchema, opMetaSchema);
+
+export type OpBody = z.infer<typeof opBodySchema>;
+export type Op = z.infer<typeof opSchema>;
+export type OpOf<T extends OpBody['type']> = Extract<Op, { type: T }>;
+
+let counter = 0;
+let lastMs = 0;
+
+/** A new pending op. `seq` grows strictly within a tab, also within one millisecond. */
+export function newOp(body: OpBody, now = Date.now()): Op {
+  if (now !== lastMs) {
+    lastMs = now;
+    counter = 0;
+  }
+  const seq = now * 1000 + Math.min(counter++, 999);
+  return { ...body, opId: crypto.randomUUID(), seq, status: 'pending' };
+}
+
+/** The time an op was made, from its `seq`. */
+export function opTime(op: Op): string {
+  return new Date(Math.floor(op.seq / 1000)).toISOString();
+}
