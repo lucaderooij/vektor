@@ -2,6 +2,7 @@ node_modules/
 dist/
 package-lock.json
 src/client/routeTree.gen.ts
+drizzle/
 test-results/
 playwright-report/
 .claude/

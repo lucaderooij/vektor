@@ -2,9 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 const isCI = process.env['CI'] === 'true';
+// The e2e database in the dev Compose project (compose.dev.yaml); CI starts its own.
+const DATABASE_URL =
+  process.env['E2E_DATABASE_URL'] ?? 'postgres://vektor:vektor@127.0.0.1:5433/vektor_e2e';
 
 /**
- * End-to-end tests run against the production build (`npm run build` first).
+ * End-to-end tests run against the production build (`npm run build` first) and a real
+ * Postgres (`docker compose -f compose.dev.yaml up -d --wait` locally).
  * Projects: the owner's iPhone (WebKit), an Android phone (Chromium) and desktop.
  */
 export default defineConfig({
@@ -27,7 +31,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run start',
     url: `http://127.0.0.1:${PORT}/api/health`,
-    env: { PORT: String(PORT), HOST: '127.0.0.1' },
+    env: { PORT: String(PORT), HOST: '127.0.0.1', DATABASE_URL },
     reuseExistingServer: !isCI,
     timeout: 30_000,
   },

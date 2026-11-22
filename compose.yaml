@@ -1,0 +1,39 @@
+# Production stack. Deploy only from a validated, clean `main`:
+#   docker compose up -d --build --wait
+# Needs .env with POSTGRES_PASSWORD (see .env.example).
+name: vektor
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vektor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: vektor
+    # No published port: only the app container reaches the database.
+    volumes:
+      - vektor-db:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vektor -d vektor']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build: .
+    image: vektor-app:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vektor:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/vektor
+    # Localhost only, for debugging on this PC (3000 is taken by another app here).
+    # Remote access goes through Tailscale (step 4).
+    ports:
+      - '127.0.0.1:${VEKTOR_LOCAL_PORT:-3080}:3000'
+
+volumes:
+  vektor-db:

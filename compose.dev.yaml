@@ -1,0 +1,26 @@
+# Development and end-to-end test database. A separate Compose project and volume, so
+# development and tests never touch the real data in the `vektor` project.
+#   docker compose -f compose.dev.yaml up -d --wait
+name: vektor-dev
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: vektor
+      POSTGRES_PASSWORD: vektor
+      POSTGRES_DB: vektor_dev
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - vektor-dev-db:/var/lib/postgresql
+      - ./docker/dev-db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vektor -d vektor_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  vektor-dev-db:
