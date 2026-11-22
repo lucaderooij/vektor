@@ -2,7 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** building version 1. Steps 1–5 done; step 6 next.
+**Status (2026-11-22):** building version 1. Steps 1–6 done; step 7 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -57,15 +57,15 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] Tests pass.
   - [x] An exercise added on the phone is still there after closing and reopening the app.
 
-- [ ] **6. Logging a workout**
+- [x] **6. Logging a workout**
   Start or resume a workout; add exercises (including creating one inline); log, edit and delete
   sets with weight, reps and RIR (+/− buttons and typing); remove an exercise; finish or discard.
   The service must refuse adding an exercise that belongs to another user (the database's
   ownership keys cannot cover exercises, because library exercises will have no owner).
   Done when:
-  - [ ] The end-to-end test logs a full workout on iPhone and Android viewports.
-  - [ ] Reloading mid-workout resumes the workout.
-  - [ ] The owner can log a workout on the iPhone.
+  - [x] The end-to-end test logs a full workout on iPhone and Android viewports.
+  - [x] Reloading mid-workout resumes the workout.
+  - [x] The owner can log a workout on the iPhone.
 
 - [ ] **7. History**
   Completed workouts by date, newest first; workout detail with edit and delete.

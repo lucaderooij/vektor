@@ -2,6 +2,39 @@
 
 One entry per completed step, newest first.
 
+## Step 6 — Logging a workout (2026-11-22)
+
+**What changed**
+- Workouts: **Start workout**, or **Resume workout** with the start time when one is in progress.
+  Only one workout can be in progress at a time.
+- The workout screen, following your layout rules:
+  - exercises stacked as lettered rows (A, B, C), with only one open at a time;
+  - finished exercises ticked in orange, and **Add exercise** at the bottom, where you search or
+    create one on the spot;
+  - a single orange **Now** cell for the set you're doing, pre-filled from the previous set;
+  - kg (±2.5), reps (±1) and RIR (±0.5) steppers, with typing also possible (comma decimals
+    included);
+  - RIR is optional ("–");
+  - **Log set N**, and tap a logged set to change or delete it;
+  - remove an exercise, **Finish workout**, or the quieter **Discard workout**, both confirmed.
+    A workout with no sets can only be discarded.
+- Effort is stored as RPE and shown as RIR (RIR = 10 − RPE, Zourdos et al. 2016). Every create
+  uses an id chosen by the app, so a double tap or a retried request never logs a set twice.
+- One small animation: the set you just logged slides in. It is off when your phone asks for
+  reduced motion.
+- [PR #8](https://github.com/Alpacode-projects/vektor/pull/8), Validate green: 84 end-to-end
+  tests, including a full workout on iPhone, Android and desktop and resuming after a reload.
+  Impeccable's review asked for eight fixes and all are handled. DESIGN.md describes the workout
+  screen as built.
+
+**How to see it**
+- Workouts → Start workout. You checked this on the iPhone: it logs, survives closing the app,
+  resumes, and finishes.
+
+**Needs attention**
+- Completed workouts don't have a list yet; that is step 7, next.
+- Known WebKit limit: in text fields Safari uses its own highlight colour for selected text.
+
 ## Step 5 — Exercises (2026-11-22)
 
 **What changed**
