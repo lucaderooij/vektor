@@ -29,7 +29,7 @@ One entry per completed step, newest first.
   A restore check of the on-demand backup matched every table.
 
 **Needs attention**
-- Backups stay on this PC only. Copies elsewhere and encryption are on the To do list (Future 5).
+- Backups stay on this PC only. Copies elsewhere and encryption are Future item 5 in PLAN.md.
 - The 03:00 run itself hasn't happened yet. CI checks its rule by simulating the hour, and the
   folder should show a new file each morning.
 
