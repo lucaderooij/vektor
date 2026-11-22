@@ -29,9 +29,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function DesignScreen() {
   const { t } = useTranslation();
-  const [weight, setWeight] = useState(42.5);
-  const [reps, setReps] = useState(8);
-  const [rir, setRir] = useState(1);
+  const [weight, setWeight] = useState<number | null>(42.5);
+  const [reps, setReps] = useState<number | null>(8);
+  const [rir, setRir] = useState<number | null>(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const deleteButton = useRef<HTMLButtonElement>(null);
 
@@ -109,6 +109,7 @@ function DesignScreen() {
             onChange={setRir}
             options={rirOptions}
             inputMode="decimal"
+            nullable={{ startAt: 2 }}
           />
         </div>
       </Section>

@@ -1,0 +1,99 @@
+import { Hono } from 'hono';
+import {
+  addWorkoutExerciseSchema,
+  createSetSchema,
+  finishWorkoutSchema,
+  startWorkoutSchema,
+  updateSetSchema,
+} from '../../../shared/workouts.ts';
+import type { Db } from '../../db/types.ts';
+import { readId, readJson, type ApiEnv } from '../../http.ts';
+import {
+  addSet,
+  addWorkoutExercise,
+  deleteSet,
+  deleteWorkout,
+  finishWorkout,
+  getActiveWorkout,
+  getWorkout,
+  removeWorkoutExercise,
+  startWorkout,
+  updateSet,
+} from './service.ts';
+
+/** /api/workouts */
+export function workoutRoutes(db: Db): Hono<ApiEnv> {
+  const routes = new Hono<ApiEnv>();
+
+  routes.post('/', async (c) => {
+    const input = await readJson(c, startWorkoutSchema);
+    const { workout, created } = await startWorkout(db, c.var.userId, input);
+    return c.json(workout, created ? 201 : 200);
+  });
+
+  routes.get('/active', async (c) => c.json({ workout: await getActiveWorkout(db, c.var.userId) }));
+
+  routes.get('/:id', async (c) => c.json(await getWorkout(db, c.var.userId, readId(c))));
+
+  routes.patch('/:id', async (c) => {
+    const id = readId(c);
+    const { endedAt } = await readJson(c, finishWorkoutSchema);
+    return c.json(await finishWorkout(db, c.var.userId, id, endedAt));
+  });
+
+  routes.delete('/:id', async (c) => {
+    await deleteWorkout(db, c.var.userId, readId(c));
+    return c.body(null, 204);
+  });
+
+  routes.post('/:id/exercises', async (c) => {
+    const workoutId = readId(c);
+    const input = await readJson(c, addWorkoutExerciseSchema);
+    const { workoutExercise, created } = await addWorkoutExercise(
+      db,
+      c.var.userId,
+      workoutId,
+      input,
+    );
+    return c.json(workoutExercise, created ? 201 : 200);
+  });
+
+  routes.delete('/:id/exercises/:weId', async (c) => {
+    await removeWorkoutExercise(db, c.var.userId, readId(c), readId(c, 'weId'));
+    return c.body(null, 204);
+  });
+
+  return routes;
+}
+
+/** /api/workout-exercises */
+export function workoutExerciseRoutes(db: Db): Hono<ApiEnv> {
+  const routes = new Hono<ApiEnv>();
+
+  routes.post('/:id/sets', async (c) => {
+    const workoutExerciseId = readId(c);
+    const input = await readJson(c, createSetSchema);
+    const { set, created } = await addSet(db, c.var.userId, workoutExerciseId, input);
+    return c.json(set, created ? 201 : 200);
+  });
+
+  return routes;
+}
+
+/** /api/sets */
+export function setRoutes(db: Db): Hono<ApiEnv> {
+  const routes = new Hono<ApiEnv>();
+
+  routes.patch('/:id', async (c) => {
+    const id = readId(c);
+    const input = await readJson(c, updateSetSchema);
+    return c.json(await updateSet(db, c.var.userId, id, input));
+  });
+
+  routes.delete('/:id', async (c) => {
+    await deleteSet(db, c.var.userId, readId(c));
+    return c.body(null, 204);
+  });
+
+  return routes;
+}

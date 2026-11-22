@@ -60,6 +60,8 @@ const MESSAGE_CODES = [
   'not_found',
   'invalid_input',
   'network',
+  'workout_empty',
+  'workout_in_progress',
 ] as const;
 type MessageCode = (typeof MESSAGE_CODES)[number] | 'unknown';
 

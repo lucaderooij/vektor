@@ -27,6 +27,11 @@ const pairs: [text: string, background: string][] = [
   ['on-orange', 'orange'],
   ['danger', 'ground'],
   ['danger', 'raised'],
+  ['orange', 'orange-soft'],
+  ['ink', 'orange-soft'],
+  ['mute', 'orange-soft'],
+  ['ink', 'violet-soft'],
+  ['mute', 'violet-soft'],
 ];
 
 describe('design tokens', () => {

@@ -4,6 +4,7 @@ import { OWNER_USER_ID } from '../shared/owner.ts';
 import { mountClient } from './client.ts';
 import type { Db } from './db/types.ts';
 import { exerciseRoutes } from './features/exercises/routes.ts';
+import { setRoutes, workoutExerciseRoutes, workoutRoutes } from './features/workouts/routes.ts';
 import { mountHealth } from './health.ts';
 import type { ApiEnv } from './http.ts';
 import { ApiProblem } from './problem.ts';
@@ -29,6 +30,9 @@ function createApi(db: Db): Hono<ApiEnv> {
 
   mountHealth(api, db);
   api.route('/exercises', exerciseRoutes(db));
+  api.route('/workouts', workoutRoutes(db));
+  api.route('/workout-exercises', workoutExerciseRoutes(db));
+  api.route('/sets', setRoutes(db));
 
   api.all('*', (c) => c.json(notFound(), 404));
 
@@ -45,7 +49,7 @@ export function createApp(options: AppOptions): Hono {
 
   app.onError((err, c) => {
     if (err instanceof ApiProblem) {
-      return c.json(apiError(err.code, err.message), err.status);
+      return c.json(apiError(err.code, err.message, err.details), err.status);
     }
     console.error(err);
     return c.json(apiError('internal', 'Internal server error.'), 500);
