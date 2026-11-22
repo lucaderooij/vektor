@@ -37,8 +37,7 @@
   },
   "fields": {
     "weight": {
-      "label": "Weight (kg)",
-      "short": "kg",
+      "label": "Weight ({{unit}})",
       "name": "weight"
     },
     "reps": {
@@ -50,7 +49,16 @@
       "label": "RIR (reps in reserve)",
       "short": "RIR",
       "name": "RIR"
+    },
+    "rpe": {
+      "label": "RPE (rate of perceived exertion)",
+      "short": "RPE",
+      "name": "RPE"
     }
+  },
+  "units": {
+    "kg": "kg",
+    "lb": "lb"
   },
   "common": {
     "done": "Done",
@@ -131,8 +139,10 @@
     "discard": "Discard workout",
     "now": "Now",
     "setLabel": "Set {{n}}",
-    "rirValue": "RIR {{rir}}",
+    "rirValue": "RIR {{value}}",
     "noRir": "no RIR",
+    "rpeValue": "RPE {{value}}",
+    "noRpe": "no RPE",
     "logSet": "Log set {{n}}",
     "remove": "Remove {{name}}",
     "removeTitle": "Remove {{name}}?",

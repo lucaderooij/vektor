@@ -1,18 +1,32 @@
+import { rpeToRir } from '../../../shared/effort.ts';
+import type { EffortUnit } from '../../../shared/settings.ts';
+import { fromKg, type WeightUnit } from '../../../shared/units.ts';
 import type { WorkoutSet } from '../../../shared/workouts.ts';
 import { formatNumber } from '../../components/stepper-math.ts';
-import { repsOptions, rirOptions, weightOptions } from './steppers.ts';
+import { effortOptions, repsOptions, weightOptions } from './steppers.ts';
 
-export const formatWeight = (kg: number) => formatNumber(kg, weightOptions);
+/** A stored kg weight in the user's unit, to 2 decimals without trailing zeros. */
+export const formatWeight = (kg: number, unit: WeightUnit) =>
+  formatNumber(fromKg(kg, unit), weightOptions(unit));
 export const formatReps = (reps: number) => formatNumber(reps, repsOptions);
-export const formatRir = (rir: number) => formatNumber(rir, rirOptions);
+
+/** Stored effort (as RIR) in the user's unit: RIR, or RPE = 10 − RIR. */
+export const effortValue = (rir: number, unit: EffortUnit): number =>
+  unit === 'rpe' ? 10 - rir : rir;
+export const formatEffort = (rir: number, unit: EffortUnit) =>
+  formatNumber(effortValue(rir, unit), effortOptions(unit).options);
+
+/** The other way: a value shown in the user's unit back to RIR. */
+export const effortToRir = (value: number, unit: EffortUnit): number =>
+  unit === 'rpe' ? (rpeToRir(value) ?? 0) : value;
 
 /** Catalogue letter for the n-th exercise: A, B, C … Z, then 27, 28 … */
 export function exerciseLetter(index: number): string {
   return index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
 }
 
-/** The heaviest set, then the most reps at that weight, as "82.5 × 6". */
-export function topSet(sets: WorkoutSet[]): string | null {
+/** The heaviest set, then the most reps at that weight, as "82.5 × 6" in the user's unit. */
+export function topSet(sets: WorkoutSet[], unit: WeightUnit): string | null {
   const top = sets.reduce<WorkoutSet | null>(
     (best, s) =>
       best === null ||
@@ -22,7 +36,7 @@ export function topSet(sets: WorkoutSet[]): string | null {
         : best,
     null,
   );
-  return top === null ? null : `${formatWeight(top.weightKg)} × ${formatReps(top.reps)}`;
+  return top === null ? null : `${formatWeight(top.weightKg, unit)} × ${formatReps(top.reps)}`;
 }
 
 /**

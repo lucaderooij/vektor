@@ -36,8 +36,11 @@ function DesignScreen() {
   const deleteButton = useRef<HTMLButtonElement>(null);
 
   const field = (key: 'weight' | 'reps' | 'rir') => ({
-    label: t(`fields.${key}.label`),
-    shortLabel: t(`fields.${key}.short`),
+    label:
+      key === 'weight'
+        ? t('fields.weight.label', { unit: t('units.kg') })
+        : t(`fields.${key}.label`),
+    shortLabel: key === 'weight' ? t('units.kg') : t(`fields.${key}.short`),
     increaseLabel: t('common.increase', { name: t(`fields.${key}.name`) }),
     decreaseLabel: t('common.decrease', { name: t(`fields.${key}.name`) }),
   });

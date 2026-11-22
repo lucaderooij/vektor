@@ -77,9 +77,7 @@ describe('/api/settings', () => {
 
   it('the database refuses an unknown value too', async () => {
     await expect(
-      db.execute(
-        `insert into user_settings (user_id, theme) values ('${OWNER_USER_ID}', 'pink')`,
-      ),
+      db.execute(`insert into user_settings (user_id, theme) values ('${OWNER_USER_ID}', 'pink')`),
     ).rejects.toThrow();
   });
 });
