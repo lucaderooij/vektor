@@ -48,8 +48,9 @@ in_box verify.sh "$newest"
 echo '5. A failing dump leaves no backup behind and fails loudly'
 before="$(count_dumps)"
 sleep 1
-if docker exec -e PGPASSWORD=wrong-password "$BACKUP_CONTAINER" backup.sh; then
-  fail 'backup.sh succeeded with a wrong password'
+# A database that does not exist fails under any authentication setup (127.0.0.1 is trusted).
+if docker exec -e PGDATABASE=no_such_database "$BACKUP_CONTAINER" backup.sh; then
+  fail 'backup.sh succeeded against a missing database'
 fi
 [[ "$(count_dumps)" == "$before" ]] || fail 'a failed backup changed the dumps'
 in_box sh -c '! ls /backups/*.partial 2>/dev/null' || fail 'a partial file was left behind'
