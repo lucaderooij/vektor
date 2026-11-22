@@ -2,7 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** building version 1. Steps 1–3 done; step 4 next.
+**Status (2026-11-22):** building version 1. Steps 1–4 done; step 5 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -41,14 +41,14 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] The shell renders on iPhone, Android and desktop viewports as described in DESIGN.md.
   - [x] The axe accessibility check passes.
 
-- [ ] **4. Remote access and PWA**
+- [x] **4. Remote access and PWA**
   Tailscale container with HTTPS serve; manifest, icons, service worker, offline shell, update
   prompt, iOS install hint. Needs the owner: enable HTTPS certificates in the Tailscale admin
   console and create an auth key.
   Done when:
-  - [ ] The iPhone opens `https://vektor.<tailnet>.ts.net` over Tailscale.
-  - [ ] Vektor installs to the iPhone home screen and opens as an app.
-  - [ ] With mobile data off, the installed app opens and shows the offline state.
+  - [x] The iPhone opens `https://vektor.<tailnet>.ts.net` over Tailscale.
+  - [x] Vektor installs to the iPhone home screen and opens as an app.
+  - [x] With mobile data off, the installed app opens and shows the offline state.
 
 - [ ] **5. Exercises**
   API and screen to add, rename and delete exercises (names unique, case-insensitive; used
