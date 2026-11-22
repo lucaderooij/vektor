@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-22T18:00:00Z",
+  "generatedAt": "2026-11-22T22:18:06Z",
   "title": "Design System: Vektor",
   "extensions": {
     "colorMeta": {
@@ -263,7 +263,12 @@
       {
         "name": "dialog-backdrop",
         "value": "rgb(5 3 8 / 0.72)",
-        "purpose": "Native dialog backdrop."
+        "purpose": "Native dialog backdrop on Night."
+      },
+      {
+        "name": "dialog-backdrop-day",
+        "value": "rgb(23 18 31 / 0.4)",
+        "purpose": "Native dialog backdrop on Day: a lighter dim on paper."
       },
       {
         "name": "selection",
@@ -304,7 +309,29 @@
         "value": "768px",
         "purpose": "Bottom tab bar becomes the 224 px left rail; content centres at max 672 px."
       }
-    ]
+    ],
+    "themes": {
+      "day": {
+        "selector": ":root[data-theme='light']",
+        "displayName": "Day",
+        "purpose": "The light theme, chosen in Settings: the same catalogue on paper. Only colour tokens change.",
+        "colors": {
+          "ground": "#f7f5fa",
+          "raised": "#ffffff",
+          "line": "#d0c8db",
+          "control": "#857c92",
+          "ink": "#17121f",
+          "mute": "#5b5368",
+          "faint": "#6a6277",
+          "violet": "#6544cf",
+          "violet-soft": "#ebe5fa",
+          "orange": "#c03f0a",
+          "orange-soft": "#fcede3",
+          "on-orange": "#ffffff",
+          "danger": "#c0262e"
+        }
+      }
+    }
   },
   "components": [
     {
@@ -372,11 +399,19 @@
       "css": ".ds-stepper { display: flex; flex-direction: column; overflow: hidden; width: 120px; border-radius: 6px; border: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); font-feature-settings: 'tnum'; } .ds-stepper:focus-within { border-color: var(--color-violet, #a78bfa); box-shadow: 0 0 0 1px var(--color-violet, #a78bfa); } .ds-stepper-unit { padding-top: 8px; text-align: center; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute, #a39baf); } .ds-stepper-input { width: 100%; box-sizing: border-box; background: transparent; border: none; padding: 0 4px 4px; text-align: center; font-family: inherit; font-size: 36px; line-height: 1.15; font-weight: 300; letter-spacing: -0.04em; color: var(--color-ink, #f3f0f7); caret-color: var(--color-orange, #ff6b1a); } .ds-stepper-input:focus { outline: none; } .ds-stepper-signs { display: flex; border-top: 1px solid var(--color-line, #352c40); } .ds-stepper-signs button { display: flex; min-height: 44px; flex: 1; align-items: center; justify-content: center; background: transparent; border: none; color: var(--color-violet, #a78bfa); cursor: pointer; } .ds-stepper-signs button + button { border-left: 1px solid var(--color-line, #352c40); } .ds-stepper-signs button:hover { background: var(--color-raised, #1a1326); } .ds-stepper-signs button:active { background: var(--color-line, #352c40); } .ds-stepper-signs button:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: -2px; } .ds-stepper-input::placeholder { color: var(--color-mute, #a39baf); } .ds-stepper-input::selection { background: var(--color-violet-soft, #2b1f45); color: var(--color-ink, #f3f0f7); }"
     },
     {
+      "name": "Segmented Choice",
+      "kind": "custom",
+      "refersTo": "segmented-choice",
+      "description": "One setting with two or more options side by side (Settings screen); native radios, the chosen option styled like the active rail item.",
+      "html": "<fieldset class=\"ds-seg\"><legend class=\"ds-seg-legend\">Units</legend><div class=\"ds-seg-well\"><label class=\"ds-seg-opt\"><input type=\"radio\" name=\"ds-units\" checked>Metric (kg)</label><label class=\"ds-seg-opt\"><input type=\"radio\" name=\"ds-units\">Imperial (lb)</label></div><p class=\"ds-seg-note\">Weights are always stored in kg.</p></fieldset>",
+      "css": ".ds-seg { margin: 0; padding: 16px 20px 32px; border: 0; border-top: 1px solid var(--color-line, #352c40); font-family: var(--font-sans); } .ds-seg-legend { float: left; width: 100%; padding: 0 0 12px; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute, #a39baf); } .ds-seg-well { clear: both; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--color-line, #352c40); border-radius: 6px; } .ds-seg-opt { display: flex; flex: 1; min-height: 44px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid transparent; border-radius: 4px; font-size: 15px; font-weight: 500; color: var(--color-mute, #a39baf); cursor: pointer; } .ds-seg-opt:hover { color: var(--color-ink, #f3f0f7); } .ds-seg-opt input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ds-seg-opt:has(input:checked) { border-color: rgb(167 139 250 / 0.6); background: var(--color-violet-soft, #2b1f45); color: var(--color-ink, #f3f0f7); } .ds-seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-seg-note { margin: 12px 0 0; max-width: 48ch; font-size: 13px; color: var(--color-mute, #a39baf); }"
+    },
+    {
       "name": "Tab Bar",
       "kind": "nav",
       "refersTo": "tab-bar-item",
       "description": "Phone navigation under 768 px; the active tab (Workouts also on /workout) turns Ink with a violet icon and a 1 px violet top hairline.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab is-active\" aria-current=\"page\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/></svg>Workouts</a><a class=\"ds-tab\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 7v10\"/><path d=\"M18 7v10\"/><path d=\"M3 10v4\"/><path d=\"M21 10v4\"/><path d=\"M6 12h12\"/></svg>Exercises</a></nav>",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab is-active\" aria-current=\"page\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/></svg>Workouts</a><a class=\"ds-tab\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 7v10\"/><path d=\"M18 7v10\"/><path d=\"M3 10v4\"/><path d=\"M21 10v4\"/><path d=\"M6 12h12\"/></svg>Exercises</a><a class=\"ds-tab\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Settings</a></nav>",
       "css": ".ds-tabs { display: flex; border-top: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); } .ds-tab { display: flex; flex: 1; min-height: 56px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--color-mute, #a39baf); text-decoration: none; } .ds-tab:hover { color: var(--color-ink, #f3f0f7); } .ds-tab:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: -2px; } .ds-tab.is-active { color: var(--color-ink, #f3f0f7); box-shadow: inset 0 1px 0 var(--color-violet, #a78bfa); } .ds-tab.is-active svg { color: var(--color-violet, #a78bfa); }"
     },
     {
@@ -384,7 +419,7 @@
       "kind": "nav",
       "refersTo": "rail-item-active",
       "description": "Desktop navigation from 768 px; the active item gets a violet border and a Violet Dusk tint.",
-      "html": "<nav class=\"ds-rail\"><p class=\"ds-wordmark\">VEKTOR</p><a class=\"ds-rail-item is-active\" aria-current=\"page\" href=\"#\">Workouts</a><a class=\"ds-rail-item\" href=\"#\">Exercises</a></nav>",
+      "html": "<nav class=\"ds-rail\"><p class=\"ds-wordmark\">VEKTOR</p><a class=\"ds-rail-item is-active\" aria-current=\"page\" href=\"#\">Workouts</a><a class=\"ds-rail-item\" href=\"#\">Exercises</a><a class=\"ds-rail-item\" href=\"#\">Settings</a></nav>",
       "css": ".ds-rail { display: flex; flex-direction: column; gap: 4px; width: 224px; padding: 24px 12px; border-right: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); } .ds-wordmark { margin: 0; padding: 0 12px 32px; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; color: var(--color-ink, #f3f0f7); } .ds-rail-item { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--color-mute, #a39baf); text-decoration: none; } .ds-rail-item:hover { color: var(--color-ink, #f3f0f7); } .ds-rail-item:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-rail-item.is-active { color: var(--color-ink, #f3f0f7); border-color: rgb(167 139 250 / 0.6); background: rgb(43 31 69 / 0.4); }"
     },
     {
@@ -414,7 +449,7 @@
   ],
   "narrative": {
     "northStar": "The Night Catalogue",
-    "overview": "Vektor borrows the structure of a doujin event circle catalogue (lettered entries, numbered cells, one item ringed as the one that matters now) and renders it as a minimal, modern, high-end night object. The ground is near-black with a violet cast; structure comes from hairline rules, not cards; type is Geist with large light tabular figures and small tracked uppercase labels. Two accents carry all meaning: violet names things and marks what you can touch, orange marks the single thing that is happening now.\n\nThe density is that of a well-set index: rows of fixed height on a 20 px gutter, quiet until something is Now. The whole surface is tuned for one-handed glances between sets on an iPhone in a gym, so every target is at least 44 px and every figure is legible at arm's length. Luxury here means restraint: few colours, precise marks, generous space, nothing decorative.\n\nNight is the only theme in version 1 (a light/dark setting comes later). The world explicitly rejects the category default of stacked rounded white cards with a blue button, and any hand-drawn or sketched mark: the catalogue lends only its structure, never its pen.",
+    "overview": "Vektor borrows the structure of a doujin event circle catalogue (lettered entries, numbered cells, one item ringed as the one that matters now) and renders it as a minimal, modern, high-end night object. The ground is near-black with a violet cast; structure comes from hairline rules, not cards; type is Geist with large light tabular figures and small tracked uppercase labels. Two accents carry all meaning: violet names things and marks what you can touch, orange marks the single thing that is happening now.\n\nThe density is that of a well-set index: rows of fixed height on a 20 px gutter, quiet until something is Now. The whole surface is tuned for one-handed glances between sets on an iPhone in a gym, so every target is at least 44 px and every figure is legible at arm's length. Luxury here means restraint: few colours, precise marks, generous space, nothing decorative.\n\nNight is the default theme; **Day** (the light theme, chosen in Settings) prints the same catalogue on paper: only the colours change. The world explicitly rejects the category default of stacked rounded white cards with a blue button, and any hand-drawn or sketched mark: the catalogue lends only its structure, never its pen.",
     "keyCharacteristics": [
       "Near-black violet ground, flat, with hairline rules instead of cards.",
       "Violet for identity (letter chips), control signs and active navigation.",
@@ -441,7 +476,7 @@
       },
       {
         "name": "The Tested Pair Rule",
-        "body": "Every text/background pair meets WCAG AA 4.5:1, enforced by `src/client/styles/tokens.test.ts`; hairlines keep at least 1.4:1 and control borders 3:1 against the ground. A new pair is added to that test before it ships.",
+        "body": "Every text/background pair meets WCAG AA 4.5:1 in both Night and Day, enforced by `src/client/styles/tokens.test.ts`; hairlines keep at least 1.4:1 and control borders 3:1 against the ground. A new pair is added to that test before it ships.",
         "section": "colors"
       },
       {
@@ -468,7 +503,7 @@
     "dos": [
       "**Do** take every colour, radius and font from `src/client/styles/tokens.css`; it is the single token source.",
       "**Do** keep orange for Now, the one primary action, progress and the done tick, and violet for letter chips, control signs, active navigation and focus.",
-      "**Do** separate content with 1 px Hairline rules on Night Ground.",
+      "**Do** separate content with 1 px Hairline rules on the ground.",
       "**Do** keep touch targets at least 44 px (buttons 48 px, rows 58 px, tab items 56 px) and inputs at least 16 px.",
       "**Do** respect iOS safe areas at the top of the header and the bottom of the tab bar.",
       "**Do** add every new text/background pair to `tokens.test.ts` and keep it at WCAG AA.",
@@ -486,7 +521,7 @@
       "**Don't** use hand-drawn or sketched marks, pen circles or scribbles.",
       "**Don't** use orange for decoration, headings or a second action, or violet for status.",
       "**Don't** use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.",
-      "**Don't** add a light theme yet; Night is the only theme in version 1.",
+      "**Don't** hard-code a colour in a component; a value that differs between Night and Day must be a token in both palettes.",
       "**Don't** load fonts or icons from a CDN at runtime.",
       "**Don't** animate anything beyond the logged-set entrance and button state transitions."
     ]

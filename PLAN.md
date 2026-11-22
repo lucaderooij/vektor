@@ -127,7 +127,8 @@ Done when:
       to 2204 lb; end-to-end with 45 lb).
 - [x] The light theme passes axe and the token contrast test, and is on the first frame.
 - [x] Every English string has a Dutch one (test).
-- [ ] The owner checks the light theme and the settings in the installed app on the iPhone.
+- [x] The owner checks the light theme and the settings in the installed app on the iPhone.
+      Passed 2026-11-22.
 
 ### 3. Automatic timezone
 On every app load, Vektor quietly reads the device's timezone in the background and saves it to
