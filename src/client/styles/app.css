@@ -2,7 +2,7 @@
 @import '@fontsource-variable/geist';
 @import './tokens.css';
 
-/* Night is the only theme in version 1; native controls follow it. */
+/* Night by default, Day with data-theme="light" (tokens.css); native controls follow. */
 :root {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
@@ -43,8 +43,17 @@ body {
   color: var(--color-mute);
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
 dialog::backdrop {
   background: rgb(5 3 8 / 0.72);
+}
+
+/* On paper the dim is lighter: enough to set the dialog apart, not a blackout. */
+:root[data-theme='light'] dialog::backdrop {
+  background: rgb(23 18 31 / 0.4);
 }
 
 /* New items arrive with one short ease-out; reduced motion skips it. */

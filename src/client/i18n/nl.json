@@ -1,0 +1,197 @@
+{
+  "app": {
+    "name": "Vektor"
+  },
+  "nav": {
+    "label": "Hoofdmenu",
+    "workouts": "Trainingen",
+    "exercises": "Oefeningen",
+    "settings": "Instellingen"
+  },
+  "workouts": {
+    "title": "Trainingen",
+    "emptyTitle": "Nog geen trainingen",
+    "emptyBody": "Afgeronde trainingen staan hier, de nieuwste bovenaan.",
+    "start": "Training starten",
+    "resume": "Training hervatten",
+    "inProgressSince": "Bezig sinds {{time}}",
+    "historyTitle": "Afgeronde trainingen"
+  },
+  "exercises": {
+    "title": "Oefeningen",
+    "emptyTitle": "Nog geen oefeningen",
+    "emptyBody": "Oefeningen die je toevoegt staan hier.",
+    "count_one": "{{count}} oefening",
+    "count_other": "{{count}} oefeningen",
+    "newLabel": "Nieuwe oefening",
+    "newPlaceholder": "bijv. Bankdrukken",
+    "add": "Toevoegen",
+    "editTitle": "Oefening bewerken",
+    "nameLabel": "Naam",
+    "save": "Opslaan",
+    "deleteTitle": "{{name}} verwijderen?",
+    "deleteBody": "Dit kan niet ongedaan worden gemaakt.",
+    "loading": "Oefeningen laden…",
+    "loadFailed": "De oefeningen konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "savingOff": "Hernoemen en verwijderen kan alleen met verbinding, als alle wijzigingen gesynchroniseerd zijn."
+  },
+  "fields": {
+    "weight": {
+      "label": "Gewicht ({{unit}})",
+      "name": "gewicht"
+    },
+    "reps": {
+      "label": "Herhalingen",
+      "short": "Herh.",
+      "name": "herhalingen"
+    },
+    "rir": {
+      "label": "RIR (herhalingen in reserve)",
+      "short": "RIR",
+      "name": "RIR"
+    },
+    "rpe": {
+      "label": "RPE (ervaren inspanning)",
+      "short": "RPE",
+      "name": "RPE"
+    }
+  },
+  "units": {
+    "kg": "kg",
+    "lb": "lb"
+  },
+  "common": {
+    "done": "Klaar",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "increase": "{{name}} verhogen",
+    "decrease": "{{name}} verlagen"
+  },
+  "design": {
+    "title": "Componenten",
+    "buttons": "Knoppen",
+    "primary": "Set vastleggen",
+    "secondary": "Training afronden",
+    "ghost": "Oefening toevoegen",
+    "danger": "Training verwijderen",
+    "disabled": "Niet beschikbaar",
+    "rows": "Lijstregels",
+    "rowDoneTitle": "Bankdrukken",
+    "rowDoneSubtitle": "3 sets · top 82,5 × 6",
+    "rowOpenTitle": "Schouderdrukken",
+    "rowOpenSubtitle": "4 × 8 gepland",
+    "rowPlainTitle": "Zijwaarts heffen",
+    "rowPlainSubtitle": "3 × 15 gepland",
+    "steppers": "Steppers",
+    "dialog": "Dialoog",
+    "dialogTitle": "Deze training verwijderen?",
+    "dialogBody": "De oefeningen en sets worden ook verwijderd. Dit kan niet ongedaan worden gemaakt."
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "home": "Naar Trainingen"
+  },
+  "pwa": {
+    "offline": "Je bent offline.",
+    "offlineBody": "Wijzigingen worden op dit apparaat bewaard en gesynchroniseerd zodra je weer online bent.",
+    "unreachable": "Vektor is niet bereikbaar.",
+    "unreachableBody": "De pc waarop het draait staat misschien uit of slaapt. Wijzigingen worden op dit apparaat bewaard en gesynchroniseerd zodra hij terug is.",
+    "pending_one": "{{count}} wijziging wacht op synchronisatie.",
+    "pending_other": "{{count}} wijzigingen wachten op synchronisatie.",
+    "syncing": "Je wijzigingen worden gesynchroniseerd…",
+    "rejected_one": "{{count}} wijziging kon niet worden opgeslagen.",
+    "rejected_other": "{{count}} wijzigingen konden niet worden opgeslagen.",
+    "rejectedBody_one": "De server weigerde hem, bijvoorbeeld omdat hij op een ander apparaat is verwijderd.",
+    "rejectedBody_other": "De server weigerde ze, bijvoorbeeld omdat ze op een ander apparaat zijn verwijderd.",
+    "discardTitle_one": "De niet-opgeslagen wijziging weggooien?",
+    "discardTitle_other": "{{count}} niet-opgeslagen wijzigingen weggooien?",
+    "discardBody_one": "Hij staat alleen op dit apparaat en kan niet worden teruggehaald.",
+    "discardBody_other": "Ze staan alleen op dit apparaat en kunnen niet worden teruggehaald.",
+    "discard": "Weggooien",
+    "memoryOnly": "Dit apparaat kan geen wijzigingen bewaren.",
+    "memoryOnlyBody": "Houd Vektor open tot ze gesynchroniseerd zijn; als je de app nu sluit, gaan ze verloren.",
+    "updateAvailable": "Er staat een nieuwe versie van Vektor klaar.",
+    "reload": "Herladen",
+    "later": "Later",
+    "installTitle": "Vektor installeren",
+    "installBody": "Tik op Deel en dan op Zet op beginscherm.",
+    "dismiss": "Sluiten"
+  },
+  "errors": {
+    "name_taken": "Je hebt al een oefening met deze naam.",
+    "exercise_in_use": "Deze oefening zit in een training en kan daarom niet worden verwijderd.",
+    "not_found": "Deze oefening bestaat niet meer.",
+    "invalid_input": "Vul een naam in van 1 tot 80 tekens.",
+    "network": "Vektor was niet bereikbaar. Probeer het opnieuw als je weer online bent.",
+    "unknown": "Er ging iets mis. Probeer het opnieuw.",
+    "workout_empty": "Een training zonder sets kan niet worden opgeslagen.",
+    "workout_in_progress": "Er is al een andere training bezig."
+  },
+  "workout": {
+    "title": "Training",
+    "elapsed": "{{minutes}} min",
+    "elapsedLong": "{{hours}} u {{minutes}} min",
+    "noSets": "Nog geen sets",
+    "setsSummary_one": "{{count}} set · top {{top}}",
+    "setsSummary_other": "{{count}} sets · top {{top}}",
+    "addExercise": "Oefening toevoegen",
+    "finish": "Training afronden",
+    "discard": "Training weggooien",
+    "now": "Nu",
+    "setLabel": "Set {{n}}",
+    "rirValue": "RIR {{value}}",
+    "noRir": "geen RIR",
+    "rpeValue": "RPE {{value}}",
+    "noRpe": "geen RPE",
+    "logSet": "Set {{n}} vastleggen",
+    "remove": "{{name}} verwijderen",
+    "removeTitle": "{{name}} verwijderen?",
+    "removeBody": "De sets ervan in deze training worden ook verwijderd.",
+    "removeConfirm": "Verwijderen",
+    "editSetTitle": "Set {{n}} bewerken",
+    "save": "Opslaan",
+    "pickerTitle": "Oefening toevoegen",
+    "pickerSearch": "Zoeken of aanmaken",
+    "pickerCreate": "“{{name}}” aanmaken",
+    "pickerEmpty": "Nog geen oefeningen. Typ een naam om er een aan te maken.",
+    "discardTitle": "Deze training weggooien?",
+    "discardBody": "De oefeningen en sets worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+    "discardConfirm": "Weggooien",
+    "emptyFinishTitle": "Nog niets vastgelegd",
+    "emptyFinishBody": "Een training zonder sets kan niet worden opgeslagen. Weggooien?",
+    "noneTitle": "Geen training bezig",
+    "noneBody": "Start er een via Trainingen.",
+    "loadFailed": "De training kon niet worden geladen."
+  },
+  "history": {
+    "title": "Geschiedenis",
+    "exercises_one": "{{count}} oefening",
+    "exercises_other": "{{count}} oefeningen",
+    "sets_one": "{{count}} set",
+    "sets_other": "{{count}} sets",
+    "empty": "Nog geen afgeronde trainingen. Afgeronde trainingen staan hier, de nieuwste bovenaan.",
+    "loadMore": "Oudere trainingen tonen",
+    "loadFailed": "De geschiedenis kon niet worden geladen.",
+    "deleteWorkout": "Training verwijderen",
+    "deleteTitle": "Deze training verwijderen?",
+    "deleteBody": "De oefeningen en sets worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+    "notFound": "Deze training bestaat niet.",
+    "back": "Terug naar Trainingen"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "units": "Eenheden",
+    "metric": "Metrisch (kg)",
+    "imperial": "Imperiaal (lb)",
+    "effort": "Inspanning",
+    "effortNote": "RIR telt de herhalingen die je nog over had; RPE geeft inspanning een cijfer van 1 tot 10. RPE 10 betekent geen herhalingen over, dus RIR = 10 − RPE.",
+    "effortSource": "Zourdos et al. (2016), J Strength Cond Res 30(1):267–275.",
+    "theme": "Thema",
+    "dark": "Donker",
+    "light": "Licht",
+    "language": "Taal",
+    "english": "English",
+    "dutch": "Nederlands"
+  }
+}

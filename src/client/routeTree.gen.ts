@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as ExercisesRouteImport } from './routes/exercises'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WorkoutRouteImport } from './routes/workout'
 import { Route as WorkoutsRouteImport } from './routes/workouts'
 import { Route as WorkoutsWorkoutIdRouteImport } from './routes/workouts_.$workoutId'
@@ -29,6 +30,11 @@ const DesignRoute = DesignRouteImport.update({
 const ExercisesRoute = ExercisesRouteImport.update({
   id: '/exercises',
   path: '/exercises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkoutRoute = WorkoutRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
   '/exercises': typeof ExercisesRoute
+  '/settings': typeof SettingsRoute
   '/workout': typeof WorkoutRoute
   '/workouts': typeof WorkoutsRoute
   '/workouts/$workoutId': typeof WorkoutsWorkoutIdRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
   '/exercises': typeof ExercisesRoute
+  '/settings': typeof SettingsRoute
   '/workout': typeof WorkoutRoute
   '/workouts': typeof WorkoutsRoute
   '/workouts/$workoutId': typeof WorkoutsWorkoutIdRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
   '/exercises': typeof ExercisesRoute
+  '/settings': typeof SettingsRoute
   '/workout': typeof WorkoutRoute
   '/workouts': typeof WorkoutsRoute
   '/workouts_/$workoutId': typeof WorkoutsWorkoutIdRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/design'
     | '/exercises'
+    | '/settings'
     | '/workout'
     | '/workouts'
     | '/workouts/$workoutId'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/design'
     | '/exercises'
+    | '/settings'
     | '/workout'
     | '/workouts'
     | '/workouts/$workoutId'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/design'
     | '/exercises'
+    | '/settings'
     | '/workout'
     | '/workouts'
     | '/workouts_/$workoutId'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DesignRoute: typeof DesignRoute
   ExercisesRoute: typeof ExercisesRoute
+  SettingsRoute: typeof SettingsRoute
   WorkoutRoute: typeof WorkoutRoute
   WorkoutsRoute: typeof WorkoutsRoute
   WorkoutsWorkoutIdRoute: typeof WorkoutsWorkoutIdRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/exercises'
       fullPath: '/exercises'
       preLoaderRoute: typeof ExercisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workout': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DesignRoute: DesignRoute,
   ExercisesRoute: ExercisesRoute,
+  SettingsRoute: SettingsRoute,
   WorkoutRoute: WorkoutRoute,
   WorkoutsRoute: WorkoutsRoute,
   WorkoutsWorkoutIdRoute: WorkoutsWorkoutIdRoute,

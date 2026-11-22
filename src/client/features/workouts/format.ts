@@ -41,10 +41,12 @@ export function topSet(sets: WorkoutSet[], unit: WeightUnit): string | null {
 
 /**
  * The locale for dates and times: English uses British conventions (22 Nov, 16:04), which suit
- * the owner (Netherlands, metric) better than the US default.
+ * the owner (Netherlands, metric) better than the US default; Dutch uses the Netherlands'.
  */
 export function displayLocale(language: string): string {
-  return language === 'en' ? 'en-GB' : language;
+  if (language === 'en') return 'en-GB';
+  if (language === 'nl') return 'nl-NL';
+  return language;
 }
 
 const yearIn = (date: Date, timeZone: string) =>

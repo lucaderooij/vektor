@@ -23,6 +23,10 @@ describe('workout dates', () => {
     );
   });
 
+  it('shows Dutch dates in Dutch', () => {
+    expect(workoutDate('2026-11-22T08:00:00Z', 'Europe/Amsterdam', 'nl', now)).toBe('zo 22 nov');
+  });
+
   it("uses the workout's own timezone near midnight UTC", () => {
     expect(workoutDate('2026-11-21T23:30:00Z', 'Europe/Amsterdam', 'en', now)).toBe('Sun 22 Nov');
     expect(workoutTime('2026-11-21T23:30:00Z', 'Europe/Amsterdam', 'en')).toBe('00:30');
