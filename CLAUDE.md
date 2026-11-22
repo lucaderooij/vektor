@@ -23,7 +23,10 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   citation.
 - Remote access is Tailscale only, also after accounts exist, until the owner says otherwise.
   Do not use Cloudflare Tunnel. Public access on an own domain is a later decision.
-- Metric units only. English UI for now; every user-facing string goes through i18n.
+- Weights are stored in metric (kg). The user can show them in metric or imperial (a setting,
+  decided 2026-11-22). English UI for now; every user-facing string goes through i18n.
+- The device timezone is detected quietly on every app load and saved when it changes
+  (decided 2026-11-22).
 - Backups go to `D:\vektor-backup`.
 - Brand colours are purple and orange. The design is minimalistic, modern and high-end
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual
