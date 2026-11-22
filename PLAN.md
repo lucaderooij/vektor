@@ -100,8 +100,8 @@ Done when:
       (end-to-end).
 - [x] Changes the server refuses are reported and kept until a confirmed discard
       (end-to-end).
-- [ ] The owner logs a set on the iPhone with mobile data off, reopens the app, turns data
-      back on, and sees the set synced.
+- [x] The owner logs a set on the iPhone with mobile data off, reopens the app, turns data
+      back on, and sees the set synced. Passed 2026-11-22.
 
 ### 2. Extra functionality
 - **Home tab:** week days at the top with planned sessions marked and today highlighted; today's

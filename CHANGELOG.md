@@ -32,9 +32,9 @@ One entry per completed step, newest first.
   the server (also visible on another device).
 
 **Needs attention**
-- **Check on the real iPhone:** the last "Done when" item in PLAN.md, the steps above. CI
-  can't fully prove it: Playwright's WebKit stops blocking requests after a reopen, so one
-  "still waiting" check runs only on Chromium.
+- **Checked on the real iPhone (2026-11-22): passed.** You followed the steps above
+  successfully. This covers what CI can't: Playwright's WebKit stops blocking requests after a
+  reopen, so one "still waiting" check runs only on Chromium.
 - **iPhones don't sync in the background.** Changes are sent the next time Vektor is open
   with a connection.
 - **Install the app to the home screen.** In a Safari tab, iOS may clear stored data after
