@@ -29,10 +29,9 @@ One entry per completed step, newest first.
 - The app icon and the splash screen when the app opens stay dark.
 
 **Needs attention**
-- **Please check on the iPhone,** in the installed app: switch to Light, close Vektor fully
-  and reopen it. The status bar (clock, battery) should be readable on the light background,
-  and the app should open in Light and in the language you chose. iOS decides when it reads
-  the status-bar style, which CI can't check.
+- **Checked on the real iPhone (2026-11-22): passed.** In the installed app, the light theme's
+  status bar is readable, and Vektor reopens in Light and in the chosen language. This covers
+  what CI can't: when iOS reads the status-bar style.
 
 ## Future 1 — Offline saving (2026-11-22)
 
