@@ -132,7 +132,7 @@ test('Dutch applies at once and follows the user to another device', async ({
   await expect(page.getByRole('heading', { level: 1, name: 'Instellingen' })).toBeVisible();
 
   // A fresh browser has nothing saved on the device: the server's settings apply.
-  const other = await browser.newContext({ baseURL });
+  const other = await browser.newContext(baseURL === undefined ? {} : { baseURL });
   try {
     const fresh = await other.newPage();
     await fresh.goto('/workouts');
