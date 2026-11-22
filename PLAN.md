@@ -2,8 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** design approved. **Building has not started.** Wait for the owner's
-explicit go-ahead before starting step 1.
+**Status (2026-11-22):** building version 1. Step 1 done; step 2 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -15,15 +14,15 @@ Goal: add an exercise, log workouts (exercises with sets of weight, reps and opt
 completed workouts, and keep everything after restarting the app — installed as a PWA on the
 owner's iPhone, reachable over Tailscale, backed up daily.
 
-- [ ] **1. Repository, skeleton and CI**
+- [x] **1. Repository, skeleton and CI**
   Private repo `Alpacode-projects/vektor`; Node 24 project with a Vite + React app served by a
   Hono server; dev/build/format/lint/typecheck/test scripts; Playwright set up for iPhone
   (WebKit), Android (Chromium) and desktop; `ci/validate.sh` and `.github/workflows/validate.yml`;
   `/api/health`; a placeholder page.
   Done when:
-  - [ ] The Validate workflow passes on `main` on the central runner.
-  - [ ] `npm run dev` shows the placeholder page.
-  - [ ] Unknown `/api/*` routes return a JSON 404, other paths return the app.
+  - [x] The Validate workflow passes on `main` on the central runner.
+  - [x] `npm run dev` shows the placeholder page.
+  - [x] Unknown `/api/*` routes return a JSON 404, other paths return the app.
 
 - [ ] **2. Database, data model and Docker stack**
   Drizzle schema and first migration (owner user, exercises, workouts, workout_exercises, sets,
