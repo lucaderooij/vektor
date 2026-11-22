@@ -1,8 +1,11 @@
-import { CloudOff, RefreshCw, Share, WifiOff, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { CircleAlert, CloudOff, CloudUpload, RefreshCw, Share, WifiOff, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '../components/Button.tsx';
+import { outbox } from '../sync/index.ts';
+import { SyncTriggers } from '../sync/SyncTriggers.tsx';
+import { useOutbox } from '../sync/useOutbox.ts';
 import { shouldShowIosInstallHint } from './install-hint.ts';
 import { useConnection } from './useConnection.ts';
 
@@ -30,9 +33,30 @@ function Notice({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   );
 }
 
+/** True once `value` has stayed true for `ms`: a quick sync never flashes a notice. */
+function useSustained(value: boolean, ms: number): boolean {
+  const [sustained, setSustained] = useState(false);
+  useEffect(() => {
+    if (!value) return;
+    const timer = setTimeout(() => {
+      setSustained(true);
+    }, ms);
+    return () => {
+      clearTimeout(timer);
+      setSustained(false);
+    };
+  }, [value, ms]);
+  return value && sustained;
+}
+
 function ConnectionNotice() {
   const { t } = useTranslation();
   const connection = useConnection();
+  const { pending } = useOutbox();
+  const syncing = useSustained(connection === 'ok' && pending > 0, 2000);
+  const waiting = pending > 0 && (
+    <span className="block text-mute">{t('pwa.pending', { count: pending })}</span>
+  );
 
   return (
     <div role="status" aria-live="polite">
@@ -41,6 +65,7 @@ function ConnectionNotice() {
           <p>
             <strong className="font-semibold text-ink">{t('pwa.offline')}</strong>{' '}
             <span className="text-mute">{t('pwa.offlineBody')}</span>
+            {waiting}
           </p>
         </Notice>
       )}
@@ -49,9 +74,45 @@ function ConnectionNotice() {
           <p>
             <strong className="font-semibold text-ink">{t('pwa.unreachable')}</strong>{' '}
             <span className="text-mute">{t('pwa.unreachableBody')}</span>
+            {waiting}
           </p>
         </Notice>
       )}
+      {syncing && (
+        <Notice icon={<CloudUpload size={18} strokeWidth={1.75} aria-hidden="true" />}>
+          <p>
+            <strong className="font-semibold text-ink">{t('pwa.syncing')}</strong>{' '}
+            <span className="text-mute">{t('pwa.pending', { count: pending })}</span>
+          </p>
+        </Notice>
+      )}
+    </div>
+  );
+}
+
+/** Changes the server refused when they synced: shown until dismissed, never dropped silently. */
+function RejectedNotice() {
+  const { t } = useTranslation();
+  const { rejected } = useOutbox();
+  if (rejected === 0) return null;
+  return (
+    <div role="alert">
+      <Notice icon={<CircleAlert size={18} strokeWidth={1.75} aria-hidden="true" />}>
+        <p className="flex-1">
+          <strong className="font-semibold text-ink">
+            {t('pwa.rejected', { count: rejected })}
+          </strong>{' '}
+          <span className="text-mute">{t('pwa.rejectedBody')}</span>
+        </p>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void outbox.dismissRejected();
+          }}
+        >
+          {t('pwa.dismiss')}
+        </Button>
+      </Notice>
     </div>
   );
 }
@@ -130,11 +191,13 @@ function IosInstallHint() {
   );
 }
 
-/** App-wide notices above the screen: connection, update, install. */
+/** App-wide notices above the screen: connection and sync, update, install. */
 export function Notices() {
   return (
     <div>
+      <SyncTriggers />
       <ConnectionNotice />
+      <RejectedNotice />
       <UpdateNotice />
       <IosInstallHint />
     </div>

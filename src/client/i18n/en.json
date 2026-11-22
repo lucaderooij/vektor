@@ -33,7 +33,7 @@
     "loading": "Loading exercises…",
     "loadFailed": "Exercises couldn't be loaded.",
     "retry": "Try again",
-    "savingOff": "Saving is off while Vektor can't be reached."
+    "savingOff": "Renaming and deleting need a connection, with every change synced."
   },
   "fields": {
     "weight": {
@@ -85,9 +85,15 @@
   },
   "pwa": {
     "offline": "You're offline.",
-    "offlineBody": "Vektor opens, but nothing can be saved until you're back online.",
+    "offlineBody": "Changes are saved on this device and sync when you're back online.",
     "unreachable": "Can't reach Vektor.",
-    "unreachableBody": "The PC that runs it may be off or asleep.",
+    "unreachableBody": "The PC that runs it may be off or asleep. Changes are saved on this device and sync when it's back.",
+    "pending_one": "{{count}} change waiting to sync.",
+    "pending_other": "{{count}} changes waiting to sync.",
+    "syncing": "Syncing your changes…",
+    "rejected_one": "{{count}} change couldn't be saved.",
+    "rejected_other": "{{count}} changes couldn't be saved.",
+    "rejectedBody": "The server refused it, for example because it was deleted on another device.",
     "updateAvailable": "A new version of Vektor is ready.",
     "reload": "Reload",
     "later": "Later",
@@ -135,7 +141,6 @@
     "discardConfirm": "Discard",
     "emptyFinishTitle": "Nothing logged yet",
     "emptyFinishBody": "A workout without sets can't be saved. Discard it?",
-    "savingOff": "Saving is off while Vektor can't be reached.",
     "noneTitle": "No workout in progress",
     "noneBody": "Start one from Workouts.",
     "loadFailed": "The workout couldn't be loaded."
