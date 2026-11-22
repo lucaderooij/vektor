@@ -1,5 +1,5 @@
 import { Check, ChevronRight } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 export interface ListRowProps {
   /** Catalogue letter or code shown in a violet chip, e.g. "A". */
@@ -8,7 +8,7 @@ export interface ListRowProps {
   subtitle?: string;
   /** Trailing mark: a done tick (with its spoken label) or a chevron for rows that open. */
   trailing?: { kind: 'done'; label: string } | { kind: 'chevron' };
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Extra content below the title, e.g. an expanded exercise. */
   children?: ReactNode;
 }

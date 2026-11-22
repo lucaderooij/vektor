@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
+import type { ApiEnv } from './http.ts';
 import { apiError } from '../shared/api-error.ts';
 import type { Db } from './db/types.ts';
 
@@ -24,7 +25,7 @@ async function databaseIsUp(db: Db): Promise<boolean> {
 }
 
 /** GET /health: used by the Docker healthcheck and the app's online indicator. */
-export function mountHealth(api: Hono, db: Db): void {
+export function mountHealth(api: Hono<ApiEnv>, db: Db): void {
   api.get('/health', async (c) => {
     if (!(await databaseIsUp(db))) {
       return c.json(apiError('database_unavailable', 'The database is not reachable.'), 503);
