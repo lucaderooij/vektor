@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm';
 import { rirToRpe, rpeToRir } from '../../../shared/effort.ts';
+import { KG_DECIMALS } from '../../../shared/units.ts';
 import type {
   SetInput,
   SetPatch,
@@ -28,7 +29,7 @@ function toSet(row: SetRow): WorkoutSet {
 
 function setValues(input: SetPatch) {
   return {
-    ...(input.weightKg === undefined ? {} : { weightKg: input.weightKg.toFixed(2) }),
+    ...(input.weightKg === undefined ? {} : { weightKg: input.weightKg.toFixed(KG_DECIMALS) }),
     ...(input.reps === undefined ? {} : { reps: input.reps }),
     ...(input.rir === undefined
       ? {}
@@ -297,7 +298,7 @@ export async function addSet(
       userId,
       workoutExerciseId,
       position: (last?.position ?? -1) + 1,
-      weightKg: input.weightKg.toFixed(2),
+      weightKg: input.weightKg.toFixed(KG_DECIMALS),
       reps: input.reps,
       ...setValues({ rir: input.rir }),
     })

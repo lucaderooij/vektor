@@ -190,8 +190,8 @@ describe('sets', () => {
 
     const rows = await db.select().from(sets).orderBy(sets.position);
     expect(rows.map((r) => [r.weightKg, r.rpe])).toEqual([
-      ['0.00', '8.5'],
-      ['61.25', '10.0'],
+      ['0.0000', '8.5'],
+      ['61.2500', '10.0'],
     ]);
   });
 });
