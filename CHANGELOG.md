@@ -2,6 +2,35 @@
 
 One entry per completed step, newest first.
 
+## Step 4 — Remote access and PWA (2026-11-22)
+
+**What changed**
+- A `tailscale` container (v1.104.7) joins your tailnet as `vektor` and serves
+  `https://vektor.<tailnet>.ts.net` with a Tailscale HTTPS certificate. Access is tailnet only;
+  Funnel is off. The node keeps its identity in the `vektor-tailscale` volume, so the auth key
+  is only needed on first start.
+- Vektor is an installable app: a manifest with the V icon and a service worker that stores the
+  app shell. Workout data is never served from storage; it always comes live from the server.
+- After a deploy, a bar says a new version is ready and waits for you to tap Reload, so a
+  workout is never interrupted.
+- When the phone is offline, or the PC is off or asleep, a notice says so and clears by itself
+  when the connection returns.
+- On iPhone, a small hint explains Share → Add to Home Screen until the app is installed or the
+  hint is dismissed.
+- [PR #4](https://github.com/Alpacode-projects/vektor/pull/4), Validate green: 96 unit tests and
+  57 end-to-end tests.
+
+**How to see it**
+- On the iPhone with Tailscale on, open `https://vektor.<tailnet>.ts.net`. You checked this:
+  it opens, it installs to the home screen and opens as an app, and it shows the offline notice
+  in Airplane Mode.
+
+**Needs attention**
+- This PC can't open the address. Windows refuses outgoing connections to the node, most likely
+  because of the `codex_sandbox_offline_block_*` outbound rules a Codex sandbox added to
+  Windows Firewall. Remove them if you want the address on this PC too; I didn't change them.
+  On this PC the app is also at http://127.0.0.1:3080.
+
 ## Step 3 — Design foundation (2026-11-22)
 
 **What changed**
