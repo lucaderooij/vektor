@@ -19,17 +19,20 @@ interface RequestOptions<T extends z.ZodType | undefined> {
   body?: unknown;
   /** Response schema; omit for empty (204) responses. */
   schema?: T;
+  /** Aborting counts as "the server could not be reached". */
+  signal?: AbortSignal;
 }
 
 export async function apiRequest<T extends z.ZodType | undefined = undefined>(
   path: string,
-  { method = 'GET', body, schema }: RequestOptions<T> = {},
+  { method = 'GET', body, schema, signal }: RequestOptions<T> = {},
 ): Promise<T extends z.ZodType ? z.infer<T> : undefined> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
       cache: 'no-store',
+      ...(signal ? { signal } : {}),
       ...(body === undefined
         ? {}
         : { body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }),

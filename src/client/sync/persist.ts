@@ -26,8 +26,10 @@ function isSavedCache(value: unknown): value is SavedCache {
 /** Saves the server data the screens show (not the health check), so it opens offline. */
 export async function saveQueryCache(client: QueryClient, kv: KeyValue, now: number) {
   const state = dehydrate(client, {
+    // Any query holding data, also one whose last refetch failed (offline, PC unreachable):
+    // TanStack keeps the data then, and so must the saved cache.
     shouldDehydrateQuery: (query) =>
-      query.state.status === 'success' && query.queryKey[0] !== 'health',
+      query.state.data !== undefined && query.queryKey[0] !== 'health',
     shouldDehydrateMutation: () => false,
   });
   await kv.set(KEY, { version: CACHE_VERSION, savedAt: now, state } satisfies SavedCache);

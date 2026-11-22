@@ -23,20 +23,29 @@ export class Outbox {
     this.#store = store;
   }
 
-  /** Reads the store, adding ops other tabs wrote. Records that aren't valid ops are dropped. */
+  /**
+   * Reads the store, which is the truth: other tabs add ops there, and mark, purge or dismiss
+   * them. Records that aren't valid ops are dropped.
+   */
   async load(): Promise<void> {
-    const stored = new Map<string, Op>();
+    const stored: Op[] = [];
     for (const record of await this.#store.all()) {
       const parsed = opSchema.safeParse(record);
-      if (parsed.success) stored.set(parsed.data.opId, parsed.data);
+      if (parsed.success) stored.push(parsed.data);
     }
-    const known = new Set(this.#ops.map((op) => op.opId));
-    const added = [...stored.values()].filter((op) => !known.has(op.opId));
-    if (added.length > 0) this.#set([...this.#ops, ...added]);
+    stored.sort((a, b) => a.seq - b.seq);
+    if (JSON.stringify(stored) !== JSON.stringify(this.#ops)) this.#set(stored);
   }
 
   async enqueue(...bodies: OpBody[]): Promise<Op[]> {
-    const ops = bodies.map((body) => newOp(body));
+    // Always after every known op, also if the clock went back since.
+    let last = this.#ops.at(-1)?.seq ?? 0;
+    const ops = bodies.map((body) => {
+      const op = newOp(body);
+      if (op.seq <= last) op.seq = last + 1;
+      last = op.seq;
+      return op;
+    });
     for (const op of ops) await this.#store.put(op);
     this.#set([...this.#ops, ...ops]);
     return ops;
@@ -50,6 +59,12 @@ export class Outbox {
     await this.#update(opId, (op) => ({ ...op, status: 'rejected', rejectedCode: code }));
   }
 
+  /** Counts a 5xx answer to this op; returns how many there have been. */
+  async markServerError(opId: string): Promise<number> {
+    await this.#update(opId, (op) => ({ ...op, serverErrors: (op.serverErrors ?? 0) + 1 }));
+    return this.#ops.find((op) => op.opId === opId)?.serverErrors ?? 0;
+  }
+
   /** After an exercise create turned out to exist already: point later adds at the real one. */
   async replaceExerciseId(fromId: string, toId: string): Promise<void> {
     const targets = this.#ops.filter(
@@ -61,6 +76,21 @@ export class Outbox {
         o.type === 'addWorkoutExercise' ? { ...o, exerciseId: toId } : o,
       );
     }
+  }
+
+  /** After a start turned out to clash with the server's workout in progress: use that one. */
+  async replaceWorkoutId(fromId: string, toId: string): Promise<void> {
+    const targets = this.#ops.filter(
+      (op) => op.status === 'pending' && 'workoutId' in op && op.workoutId === fromId,
+    );
+    for (const op of targets) {
+      await this.#update(op.opId, (o) => ('workoutId' in o ? { ...o, workoutId: toId } : o));
+    }
+  }
+
+  /** Removes one op whose effect needs no replay (it was folded into another). */
+  async discard(opId: string): Promise<void> {
+    await this.#remove((op) => op.opId === opId);
   }
 
   /** Drops synced ops whose effect the refetched server data now shows. */

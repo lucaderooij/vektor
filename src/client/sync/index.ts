@@ -1,4 +1,5 @@
 import { exerciseListSchema } from '../../shared/exercises.ts';
+import { activeWorkoutSchema } from '../../shared/workouts.ts';
 import { ApiRequestError, apiRequest } from '../api/request.ts';
 import { queryClient } from '../queryClient.ts';
 import { createSyncRunner, httpSend } from './engine.ts';
@@ -46,11 +47,17 @@ async function findExerciseIdByName(name: string): Promise<string | null> {
   return exercises.find((e) => e.name.toLowerCase() === wanted)?.id ?? null;
 }
 
+async function findActiveWorkoutId(): Promise<string | null> {
+  const { workout } = await apiRequest('/workouts/active', { schema: activeWorkoutSchema });
+  return workout?.id ?? null;
+}
+
 const runner = createSyncRunner(
   {
     outbox,
     send: httpSend,
     findExerciseIdByName,
+    findActiveWorkoutId,
     refetch: refetchAll,
     now: () => Date.now(),
   },

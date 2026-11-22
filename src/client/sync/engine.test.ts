@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  classify,
   createSyncRunner,
+  MAX_SERVER_ERRORS,
   syncOnce,
   toRequest,
   type EngineDeps,
@@ -14,6 +16,7 @@ const W = '00000000-0000-4000-8000-000000000001';
 const WE = '00000000-0000-4000-8000-0000000000a1';
 const EX = '00000000-0000-4000-8000-0000000000e1';
 const EX_SERVER = '00000000-0000-4000-8000-0000000000e9';
+const W_SERVER = '00000000-0000-4000-8000-000000000099';
 const S1 = '00000000-0000-4000-8000-0000000000b1';
 const S2 = '00000000-0000-4000-8000-0000000000b2';
 
@@ -48,6 +51,7 @@ function setup(script: (path: string, method: string) => SendResult = () => ({ k
       return Promise.resolve(script(req.path, req.method));
     },
     findExerciseIdByName: (name) => Promise.resolve(name === 'Row' ? EX_SERVER : null),
+    findActiveWorkoutId: () => Promise.resolve(W_SERVER),
     refetch: () => {
       refetches++;
       return Promise.resolve(refetchResult);
@@ -106,19 +110,17 @@ describe('syncOnce', () => {
 
   it('rejects other 4xx and carries on with the next op', async () => {
     const { outbox, deps, sent } = setup((path) =>
-      path === '/workouts'
-        ? { kind: 'refused', status: 409, code: 'workout_in_progress' }
-        : { kind: 'ok' },
+      path === '/workouts' ? { kind: 'refused', status: 409, code: 'id_conflict' } : { kind: 'ok' },
     );
     deps.refetch = () => Promise.resolve(false);
     await outbox.enqueue(start, addSet(S1));
     expect(await syncOnce(deps)).toBe('drained');
     expect(sent).toHaveLength(2);
     expect(statuses(outbox)).toEqual(['rejected', 'synced']);
-    expect(outbox.snapshot().ops[0]?.rejectedCode).toBe('workout_in_progress');
+    expect(outbox.snapshot().ops[0]?.rejectedCode).toBe('id_conflict');
   });
 
-  it('on name_taken remaps later addWorkoutExercise ops to the existing exercise and marks the create synced', async () => {
+  it('on name_taken remaps later addWorkoutExercise ops to the existing exercise and drops the create', async () => {
     const { outbox, deps, bodies } = setup((path) =>
       path === '/exercises' ? { kind: 'refused', status: 409, code: 'name_taken' } : { kind: 'ok' },
     );
@@ -134,7 +136,9 @@ describe('syncOnce', () => {
       },
     );
     await syncOnce(deps);
-    expect(statuses(outbox)).toEqual(['synced', 'synced']);
+    // The create is folded into the existing exercise: nothing left to show or replay.
+    expect(outbox.snapshot().ops.map((op) => op.type)).toEqual(['addWorkoutExercise']);
+    expect(statuses(outbox)).toEqual(['synced']);
     expect(bodies[1]).toEqual({ id: WE, exerciseId: EX_SERVER });
   });
 
@@ -174,6 +178,72 @@ describe('syncOnce', () => {
     const { deps, refetches } = setup();
     expect(await syncOnce(deps)).toBe('idle');
     expect(refetches()).toBe(0);
+  });
+
+  it("on workout_in_progress continues the server's workout in progress instead of losing the session", async () => {
+    const { outbox, deps, sent } = setup((path) =>
+      path === '/workouts'
+        ? { kind: 'refused', status: 409, code: 'workout_in_progress' }
+        : { kind: 'ok' },
+    );
+    deps.refetch = () => Promise.resolve(false);
+    await outbox.enqueue(start, addSet(S1), {
+      type: 'finishWorkout',
+      workoutId: W,
+      endedAt: '2026-11-22T09:00:00.000Z',
+    });
+    await syncOnce(deps);
+    expect(sent).toEqual([
+      'POST /workouts',
+      `POST /workout-exercises/${WE}/sets`,
+      `PATCH /workouts/${W_SERVER}`,
+    ]);
+    // The start now stands for the server's workout, so screens keep showing it until a refetch.
+    expect(outbox.snapshot().ops.map((op) => ('workoutId' in op ? op.workoutId : null))).toEqual([
+      W_SERVER,
+      W_SERVER,
+      W_SERVER,
+    ]);
+    expect(statuses(outbox)).toEqual(['synced', 'synced', 'synced']);
+  });
+
+  it('on workout_in_progress with no workout in progress after all, tries the start again later', async () => {
+    const { outbox, deps } = setup(() => ({
+      kind: 'refused',
+      status: 409,
+      code: 'workout_in_progress',
+    }));
+    deps.findActiveWorkoutId = () => Promise.resolve(null);
+    await outbox.enqueue(start);
+    expect(await syncOnce(deps)).toBe('blocked');
+    expect(statuses(outbox)).toEqual(['pending']);
+  });
+
+  it(`stops on a server error, and rejects the op after ${String(MAX_SERVER_ERRORS)} of them`, async () => {
+    const { outbox, deps } = setup((path) =>
+      path === '/workouts' ? { kind: 'refused', status: 500, code: 'internal' } : { kind: 'ok' },
+    );
+    deps.refetch = () => Promise.resolve(false);
+    await outbox.enqueue(start, addSet(S1));
+    for (let i = 1; i < MAX_SERVER_ERRORS; i++) {
+      expect(await syncOnce(deps)).toBe('blocked');
+      expect(statuses(outbox)).toEqual(['pending', 'pending']);
+    }
+    expect(await syncOnce(deps)).toBe('drained');
+    expect(statuses(outbox)).toEqual(['rejected', 'synced']);
+  });
+});
+
+describe('classify', () => {
+  it('retries when the server could not be reached, timed out or asked to slow down', () => {
+    expect(classify(0, 'network')).toEqual({ kind: 'retry' });
+    expect(classify(408, 'unknown')).toEqual({ kind: 'retry' });
+    expect(classify(429, 'unknown')).toEqual({ kind: 'retry' });
+  });
+
+  it('passes other answers on as refusals with their code', () => {
+    expect(classify(404, 'not_found')).toEqual({ kind: 'refused', status: 404, code: 'not_found' });
+    expect(classify(503, 'unknown')).toEqual({ kind: 'refused', status: 503, code: 'unknown' });
   });
 });
 

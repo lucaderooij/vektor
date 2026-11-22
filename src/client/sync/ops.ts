@@ -47,6 +47,8 @@ const opMetaSchema = z.object({
   status: z.enum(['pending', 'synced', 'rejected']),
   syncedAt: z.number().optional(),
   rejectedCode: z.string().optional(),
+  /** Times the server answered this op with a 5xx. */
+  serverErrors: z.number().int().optional(),
 });
 
 export const opSchema = z.intersection(opBodySchema, opMetaSchema);

@@ -140,4 +140,60 @@ describe('Outbox', () => {
     await outbox.enqueue(set(S1));
     expect(outbox.snapshot()).not.toBe(first);
   });
+
+  it('load takes statuses and removals from the store, where other tabs record them', async () => {
+    const store = memoryOpStore();
+    const a = new Outbox(store);
+    const b = new Outbox(store);
+    const [op] = await a.enqueue(set(S1));
+    await b.load();
+    await b.markSynced(op?.opId ?? '', 1);
+    await b.purgeSynced(2);
+    await a.load();
+    expect(a.snapshot().ops).toEqual([]);
+
+    const [other] = await a.enqueue(set(S2));
+    await b.load();
+    await b.markRejected(other?.opId ?? '', 'not_found');
+    await a.load();
+    expect(a.snapshot()).toMatchObject({ pending: 0, rejected: 1 });
+  });
+
+  it('discard removes one op from memory and the store', async () => {
+    const store = memoryOpStore();
+    const outbox = new Outbox(store);
+    const [first] = await outbox.enqueue(start, set(S1));
+    await outbox.discard(first?.opId ?? '');
+    expect(outbox.snapshot().ops.map((op) => op.type)).toEqual(['addSet']);
+    expect(await store.all()).toHaveLength(1);
+  });
+
+  it('replaceWorkoutId points pending ops of one workout at another', async () => {
+    const OTHER = '00000000-0000-4000-8000-000000000009';
+    const outbox = new Outbox(memoryOpStore());
+    await outbox.enqueue(set(S1), {
+      type: 'finishWorkout',
+      workoutId: W,
+      endedAt: '2026-11-22T09:00:00.000Z',
+    });
+    await outbox.replaceWorkoutId(W, OTHER);
+    expect(outbox.snapshot().ops.map((op) => ('workoutId' in op ? op.workoutId : null))).toEqual([
+      OTHER,
+      OTHER,
+    ]);
+  });
+
+  it('keeps creation order even when the clock goes back', async () => {
+    const store = memoryOpStore();
+    const outbox = new Outbox(store);
+    await outbox.enqueue(start);
+    const realNow = Date.now;
+    Date.now = () => realNow() - 60_000;
+    try {
+      await outbox.enqueue(set(S1));
+    } finally {
+      Date.now = realNow;
+    }
+    expect(outbox.snapshot().ops.map((op) => op.type)).toEqual(['startWorkout', 'addSet']);
+  });
 });

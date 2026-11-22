@@ -17,6 +17,8 @@ export interface EngineDeps {
   send(req: Request): Promise<SendResult>;
   /** The id of the user's exercise with this name (case-insensitive), or null. */
   findExerciseIdByName(name: string): Promise<string | null>;
+  /** The id of the server's workout in progress, or null. */
+  findActiveWorkoutId(): Promise<string | null>;
   /** Refreshes every workout and exercise query; true when all of them succeeded. */
   refetch(): Promise<boolean>;
   now(): number;
@@ -63,6 +65,15 @@ export function toRequest(op: Op): Request {
 
 const DELETES = new Set<Op['type']>(['deleteWorkout', 'removeWorkoutExercise', 'deleteSet']);
 
+/** After this many 5xx answers to one op it is set aside, so it can't block every later op. */
+export const MAX_SERVER_ERRORS = 5;
+
+/** Sorts an HTTP outcome: unreachable, timed out (408) or throttled (429) is worth retrying. */
+export function classify(status: number, code: string): SendResult {
+  if (status === 0 || status === 408 || status === 429) return { kind: 'retry' };
+  return { kind: 'refused', status, code };
+}
+
 /**
  * Sends the pending ops one at a time, in the order they were made. Stops at the first op
  * that can't get through, so later ops never overtake it. Once nothing is pending, refetches
@@ -80,6 +91,12 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
       await outbox.markSynced(op.opId, deps.now());
       continue;
     }
+    if (result.status >= 500) {
+      // The server failed; try again later, but don't let one op hold up the rest forever.
+      if ((await outbox.markServerError(op.opId)) < MAX_SERVER_ERRORS) return 'blocked';
+      await outbox.markRejected(op.opId, result.code);
+      continue;
+    }
     if (op.type === 'createExercise' && result.code === 'name_taken') {
       let existing: string | null;
       try {
@@ -88,10 +105,30 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
         return 'blocked';
       }
       if (existing !== null) {
+        // Use the exercise the server already has; the create itself is no longer needed.
         await outbox.replaceExerciseId(op.exerciseId, existing);
-        await outbox.markSynced(op.opId, deps.now());
+        await outbox.discard(op.opId);
         continue;
       }
+    }
+    if (op.type === 'startWorkout' && result.code === 'workout_in_progress') {
+      // A workout is already in progress on the server (started elsewhere, or before this
+      // device knew): log into that one rather than losing this session's sets.
+      let active: string | null;
+      try {
+        active = await deps.findActiveWorkoutId();
+      } catch {
+        return 'blocked';
+      }
+      if (active === null) {
+        // Finished in the meantime: start again later, but not forever.
+        if ((await outbox.markServerError(op.opId)) < MAX_SERVER_ERRORS) return 'blocked';
+        await outbox.markRejected(op.opId, result.code);
+        continue;
+      }
+      await outbox.replaceWorkoutId(op.workoutId, active);
+      await outbox.markSynced(op.opId, deps.now());
+      continue;
     }
     await outbox.markRejected(op.opId, result.code);
   }
@@ -112,15 +149,21 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
 /** Sends a request through the API client and sorts the outcome. */
 export async function httpSend(req: Request): Promise<SendResult> {
   try {
-    await apiRequest(req.path, { method: req.method, body: req.body });
+    // A half-open connection (weak gym Wi-Fi) must not hold the sync forever.
+    await apiRequest(req.path, {
+      method: req.method,
+      body: req.body,
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
     return { kind: 'ok' };
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status >= 400 && error.status < 500) {
-      return { kind: 'refused', status: error.status, code: error.code };
-    }
-    return { kind: 'retry' };
+    return error instanceof ApiRequestError
+      ? classify(error.status, error.code)
+      : { kind: 'retry' };
   }
 }
+
+const SEND_TIMEOUT_MS = 15_000;
 
 interface LockManagerLike {
   request(name: string, callback: () => Promise<void>): Promise<void>;

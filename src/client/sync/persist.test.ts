@@ -55,4 +55,24 @@ describe('query cache persistence', () => {
     await kv.set('query-cache', 'garbage');
     await expect(restoreQueryCache(new QueryClient(), kv, NOW)).resolves.toBeUndefined();
   });
+
+  it('keeps data whose refetch failed (offline), so a reopen still shows it', async () => {
+    const client = new QueryClient();
+    await client.query({ queryKey: ['workouts', 'active'], queryFn: () => ({ id: 'w' }) });
+    await client
+      .query({
+        queryKey: ['workouts', 'active'],
+        queryFn: () => Promise.reject(new Error('unreachable')),
+        retry: false,
+        staleTime: 0,
+      })
+      .catch(() => undefined);
+    expect(client.getQueryState(['workouts', 'active'])?.status).toBe('error');
+
+    const kv = memoryKeyValue();
+    await saveQueryCache(client, kv, NOW);
+    const fresh = new QueryClient();
+    await restoreQueryCache(fresh, kv, NOW);
+    expect(fresh.getQueryData(['workouts', 'active'])).toEqual({ id: 'w' });
+  });
 });
