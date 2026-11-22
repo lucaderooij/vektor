@@ -2,7 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** building version 1. Step 1 done; step 2 next.
+**Status (2026-11-22):** building version 1. Steps 1–2 done; step 3 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -24,14 +24,15 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] `npm run dev` shows the placeholder page.
   - [x] Unknown `/api/*` routes return a JSON 404, other paths return the app.
 
-- [ ] **2. Database, data model and Docker stack**
+- [x] **2. Database, data model and Docker stack**
   Drizzle schema and first migration (owner user, exercises, workouts, workout_exercises, sets,
   all with `updated_at`); PGlite test harness; Dockerfile; Compose with `app` + `db`,
   healthchecks, migrations on start-up; separate dev database.
   Done when:
-  - [ ] Integration tests against PGlite pass in CI.
-  - [ ] `docker compose up` serves the app with a healthy database.
-  - [ ] Data written through the API survives `docker compose down` / `up`.
+  - [x] Integration tests against PGlite pass in CI.
+  - [x] `docker compose up` serves the app with a healthy database.
+  - [x] Data survives `docker compose down` / `up` (checked with a row written by `psql`; no write
+        API exists yet, so the API round-trip is checked again in steps 5 and 7).
 
 - [ ] **3. Design foundation (Impeccable)**
   `/impeccable init`; DESIGN.md and design tokens; app shell with navigation (Workouts,
