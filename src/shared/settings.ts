@@ -30,3 +30,13 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   language: 'en',
 };
+
+/** The settings with a change applied; fields the change leaves out (or undefined) stay. */
+export function applySettingsPatch(settings: Settings, patch: SettingsPatch): Settings {
+  return {
+    weightUnit: patch.weightUnit ?? settings.weightUnit,
+    effortUnit: patch.effortUnit ?? settings.effortUnit,
+    theme: patch.theme ?? settings.theme,
+    language: patch.language ?? settings.language,
+  };
+}

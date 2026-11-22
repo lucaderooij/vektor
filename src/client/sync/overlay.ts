@@ -1,4 +1,5 @@
 import type { Exercise } from '../../shared/exercises.ts';
+import { applySettingsPatch, type Settings } from '../../shared/settings.ts';
 import type {
   WorkoutDetail,
   WorkoutExercise,
@@ -98,6 +99,7 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
           : e,
       );
     case 'createExercise':
+    case 'updateSettings':
       return w;
   }
 }
@@ -221,4 +223,13 @@ export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exerc
     added.push({ id: op.exerciseId, name: op.name, createdAt: at, updatedAt: at });
   }
   return added.length === 0 ? list : [...list, ...added].sort(compareNames);
+}
+
+/** The settings with this device's changes, applied in the order they were made. */
+export function overlaySettings(settings: Settings, ops: Op[]): Settings {
+  let result = settings;
+  for (const op of live(ops)) {
+    if (op.type === 'updateSettings') result = applySettingsPatch(result, op.patch);
+  }
+  return result;
 }

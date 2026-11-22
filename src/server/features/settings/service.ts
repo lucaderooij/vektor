@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import {
+  applySettingsPatch,
   DEFAULT_SETTINGS,
   type Settings,
   type SettingsPatch,
@@ -32,7 +33,7 @@ export async function updateSettings(
 ): Promise<Settings> {
   const [row] = await db
     .insert(userSettings)
-    .values({ userId, ...DEFAULT_SETTINGS, ...patch })
+    .values({ userId, ...applySettingsPatch(DEFAULT_SETTINGS, patch) })
     .onConflictDoUpdate({ target: userSettings.userId, set: { ...patch, updatedAt: new Date() } })
     .returning();
   if (!row) throw new Error('Saving settings returned no row.');

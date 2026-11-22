@@ -6,9 +6,11 @@ import {
   overlayActive,
   overlayExercises,
   overlayHistory,
+  overlaySettings,
   overlayWorkout,
   summarize,
 } from './overlay.ts';
+import { DEFAULT_SETTINGS } from '../../shared/settings.ts';
 
 const W = '00000000-0000-4000-8000-000000000001';
 const W2 = '00000000-0000-4000-8000-000000000002';
@@ -261,5 +263,34 @@ describe('overlayExercises', () => {
     expect(
       overlayExercises(undefined, ops({ type: 'createExercise', exerciseId: EX1, name: 'Bench' })),
     ).toBeUndefined();
+  });
+});
+
+describe('overlaySettings', () => {
+  it('applies setting changes in the order they were made', () => {
+    const changes = ops(
+      { type: 'updateSettings', patch: { weightUnit: 'lb', theme: 'light' } },
+      { type: 'updateSettings', patch: { theme: 'dark' } },
+    );
+    expect(overlaySettings(DEFAULT_SETTINGS, changes)).toEqual({
+      ...DEFAULT_SETTINGS,
+      weightUnit: 'lb',
+      theme: 'dark',
+    });
+  });
+
+  it('ignores refused changes and other ops', () => {
+    const [refused] = ops({ type: 'updateSettings', patch: { language: 'nl' } });
+    if (!refused) throw new Error('no op');
+    expect(
+      overlaySettings(DEFAULT_SETTINGS, [{ ...refused, status: 'rejected' }, ...ops(start)]),
+    ).toBe(DEFAULT_SETTINGS);
+  });
+
+  it('leaves workouts alone', () => {
+    const w = base();
+    expect(overlayWorkout(W, w, ops({ type: 'updateSettings', patch: { theme: 'light' } }))).toBe(
+      w,
+    );
   });
 });
