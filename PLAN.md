@@ -3,7 +3,7 @@
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
 **Status (2026-11-22):** version 1 is complete (steps 1–8), and Future 1 (offline saving) is
-built. Next: Future 2, extra functionality.
+built. Next: Future 2, settings.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -103,45 +103,112 @@ Done when:
 - [x] The owner logs a set on the iPhone with mobile data off, reopens the app, turns data
       back on, and sees the set synced. Passed 2026-11-22.
 
-### 2. Extra functionality
-- **Home tab:** week days at the top with planned sessions marked and today highlighted; today's
-  workout (completed, or quick start for the planned one); a widget with completed / planned
-  workouts this week and completed / planned volume; a quick-start button that offers the
-  planned workout or a free-form session.
-- **Workout session screen:** all planned exercises (name, drawing, planned sets, weight, reps);
-  the active exercise with name, drawing, last time's stats, and planned sets with weight, reps
-  and RIR/RPE, pre-filled from last time and adjustable with buttons; add sets; edit sets and
-  exercises after completing them; rearrange exercises.
-- **Routine builder tab:** create, customise and manage workout sessions; make them recurring.
-- **Progress tab:** totals (time spent, completed workouts, completed volume); PRs for up to 5
-  favourited exercises (subtly pressable, opens all PRs with favourite / unfavourite); badges (3
-  most recent in the overview; a badges screen with earned and still-available badges, each with
-  its own logo, name and progress); easy, intuitive customisable progress charts that can be
-  saved and update with new data.
-- **Accounts:** multiple users, email + password login, persistent login. Still reachable only
-  over Tailscale until the owner says otherwise. Signing out must clear the device's saved
-  data and outbox (IndexedDB database `vektor`, from offline saving).
-- **Settings:** light/dark mode, language (English/Dutch), effort unit (RIR/RPE), timezone
-  (detected automatically at login).
+Items 2–12 are the former "Extra functionality", one feature each. They are ordered so that a
+feature comes after the features it builds on (decided 2026-11-22).
 
-### 3. Knowledge base
+### 2. Settings
+A settings screen. Every choice is saved per user, so it carries over to accounts (item 12) later.
+- **Units:** metric or imperial (decided 2026-11-22). Weights are always stored in kg. Imperial
+  shows and enters pounds: values are converted when shown and entered, and the steppers move in
+  pound steps. Storage must keep enough precision that a weight typed in pounds shows the same
+  number again.
+- **Effort unit:** RIR or RPE. Stored as RPE; RIR = 10 − RPE.
+- **Theme:** light or dark.
+- **Language:** English or Dutch. Every later feature adds its Dutch strings too.
+
+Comes first because every later screen shows weights, volume and effort through these settings.
+
+### 3. Automatic timezone
+On every app load, Vektor quietly reads the device's timezone in the background and saves it to
+the user's settings when it has changed (decided 2026-11-22). No prompt and no visible wait. The
+settings screen shows it read-only. New workouts already record the device timezone. This one is
+used for "this week" and "today" on the Home tab and in progress stats.
+
+### 4. Workout session: last time, and editing
+Builds on the version 1 workout screen.
+
+Already in place:
+- the active exercise with its name;
+- weight, reps and RIR adjustable with +/− buttons or by typing;
+- adding sets;
+- editing and deleting sets during and after a workout;
+- removing an exercise.
+
+Still missing:
+- **Last time:** last time's stats for the active exercise (sets, weight, reps, effort from the
+  most recent completed workout with that exercise). The first set is pre-filled from them;
+  today it always starts at 0 kg × 8.
+- **Effort unit:** effort shown as RIR or RPE, following the setting from item 2.
+- **Rearranging:** reorder the exercises in a workout. This needs an API for workout-exercise
+  positions.
+- **Editing a finished workout:** add an exercise to a completed workout (today only removing is
+  possible).
+
+### 5. Routine builder tab
+Create, customise and manage workout sessions (routines). Each has exercises with planned sets,
+weight, reps and effort. They can be recurring (e.g. weekdays or every n days). Everything that
+plans a workout builds on this.
+
+### 6. Workout session: planned workouts
+Start a workout from a routine:
+- the session screen lists all planned exercises (name, planned sets, weight, reps);
+- the active exercise shows its planned sets, pre-filled from the plan and last time (item 4),
+  and adjustable with buttons.
+
+**Drawings** of exercises come from the knowledge base (item 13). Until then the screen shows
+none.
+
+### 7. Home tab
+- Week days at the top, with planned sessions marked and today highlighted.
+- Today's workout: completed, or a quick start for the planned one.
+- A widget with completed / planned workouts and completed / planned volume this week.
+- A quick-start button that offers the planned workout or a free-form session.
+
+Needs routines (item 5), planned workouts (item 6) and the timezone (item 3).
+
+### 8. Progress tab: totals
+The Progress tab, starting with totals: time spent, completed workouts, completed volume.
+
+### 9. Progress: personal records and favourites
+PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all
+PRs, where exercises can be favourited and unfavourited.
+
+### 10. Progress: badges
+- The Progress tab shows the 3 most recent badges.
+- A badges screen shows earned and still-available badges, each with its own logo, name and
+  progress.
+
+Badges build on totals (item 8) and PRs (item 9).
+
+### 11. Progress: charts
+Easy, intuitive, customisable progress charts that can be saved and update with new data.
+
+### 12. Accounts
+Multiple users, email + password login, persistent login. Still reachable only over Tailscale
+until the owner says otherwise. Signing out must clear the device's saved data and outbox
+(IndexedDB database `vektor`, from offline saving). Every table already has `user_id`, and
+settings and favourites are per user, so nothing before this item waits for it. Public access
+(item 14) needs it.
+
+### 13. Knowledge base
 Exercise library with filtering and sorting. Each exercise has: name and synonyms; primary and
 secondary muscle groups; equipment; form explanation; tips and warnings; variations (e.g. a
 resistance band for pull-ups); related alternatives for the same or similar muscles, which open
-that exercise. Every fact must come from reputable, scientific sources and carry a citation. It
+that exercise; a drawing of each exercise, shown on the workout session screen (item 6). Every
+fact must come from reputable, scientific sources and carry a citation. It
 replaces the hand-added version 1 exercises, which may then be deleted. The owner starts using
 the app once this exists.
 
-### 4. Public access
+### 14. Public access
 Make the app publicly reachable on the owner's own domain (not via Cloudflare Tunnel). Separate
 decision later; Tailscale only until then.
 
-### 5. Improve backups
+### 15. Improve backups
 Look into and improve backup capabilities beyond storing them on this PC: off-machine or
 off-site copies, encryption, automated restore tests. (Version 1 keeps 14 days of daily backups
 in `D:\vektor-backup` and checks restores in CI.)
 
-### 6. Reach the tailnet address from this PC
+### 16. Reach the tailnet address from this PC
 This PC can't open `https://vektor.<tailnet>.ts.net`: Windows refuses the outgoing connection
 to the node before it leaves the machine. Other devices (the iPhone) are not affected; on this
 PC the app is at http://127.0.0.1:3080. Cause unknown. Not the `codex_sandbox_offline_block_*`
