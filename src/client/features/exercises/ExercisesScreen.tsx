@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Exercise } from '../../../shared/exercises.ts';
@@ -7,14 +6,18 @@ import { Button } from '../../components/Button.tsx';
 import { ListRow } from '../../components/ListRow.tsx';
 import { TextField } from '../../components/TextField.tsx';
 import { useConnection } from '../../pwa/useConnection.ts';
+import { useOutbox } from '../../sync/useOutbox.ts';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
-import { exercisesQuery, useCreateExercise } from './api.ts';
+import { useCreateExercise, useExercises } from './api.ts';
 import { EditExerciseDialog } from './EditExerciseDialog.tsx';
 
 export function ExercisesScreen() {
   const { t } = useTranslation();
-  const exercises = useQuery(exercisesQuery);
-  const canSave = useConnection() === 'ok';
+  const exercises = useExercises();
+  const connection = useConnection();
+  const { pending } = useOutbox();
+  // Renaming and deleting ask the server, and must not overtake changes still waiting to sync.
+  const canEdit = connection === 'ok' && pending === 0;
   const create = useCreateExercise();
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<Exercise | null>(null);
@@ -41,9 +44,7 @@ export function ExercisesScreen() {
     <>
       <ScreenHeader
         title={t('exercises.title')}
-        {...(exercises.isSuccess && list.length > 0
-          ? { meta: t('exercises.count', { count: list.length }) }
-          : {})}
+        {...(list.length > 0 ? { meta: t('exercises.count', { count: list.length }) } : {})}
       />
 
       <form
@@ -73,7 +74,7 @@ export function ExercisesScreen() {
         <Button
           type="submit"
           variant="primary"
-          disabled={!canSave || create.isPending}
+          disabled={create.isPending}
           // Level with the field: the label above it is 16 px plus a 6 px gap.
           className="mt-[22px]"
         >
@@ -98,7 +99,7 @@ export function ExercisesScreen() {
         </div>
       )}
 
-      {exercises.isSuccess && list.length === 0 && (
+      {exercises.data !== undefined && list.length === 0 && (
         <EmptyState title={t('exercises.emptyTitle')} body={t('exercises.emptyBody')} />
       )}
 
@@ -121,7 +122,7 @@ export function ExercisesScreen() {
       <EditExerciseDialog
         key={editing?.id ?? 'closed'}
         exercise={editing}
-        canSave={canSave}
+        canSave={canEdit}
         returnFocusRef={openedFrom}
         onClose={() => {
           setEditing(null);

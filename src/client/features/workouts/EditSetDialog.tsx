@@ -8,14 +8,14 @@ import { useDeleteSet, useUpdateSet } from './api.ts';
 import { SetFields, type SetDraft } from './SetFields.tsx';
 
 interface Props {
+  workoutId: string;
   /** The set being edited and its number (1-based); keyed by the parent per set. */
   editing: { set: WorkoutSet; number: number } | null;
-  canSave: boolean;
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
-export function EditSetDialog({ editing, canSave, returnFocusRef, onClose }: Props) {
+export function EditSetDialog({ workoutId, editing, returnFocusRef, onClose }: Props) {
   const { t } = useTranslation();
   const update = useUpdateSet();
   const remove = useDeleteSet();
@@ -39,9 +39,9 @@ export function EditSetDialog({ editing, canSave, returnFocusRef, onClose }: Pro
           <Button
             variant="danger"
             className="mr-auto"
-            disabled={!canSave || remove.isPending}
+            disabled={remove.isPending}
             onClick={() => {
-              remove.mutate(editing.set.id, { onSuccess: onClose });
+              remove.mutate({ workoutId, id: editing.set.id }, { onSuccess: onClose });
             }}
           >
             {t('common.delete')}
@@ -49,9 +49,12 @@ export function EditSetDialog({ editing, canSave, returnFocusRef, onClose }: Pro
           <Button onClick={onClose}>{t('common.cancel')}</Button>
           <Button
             variant="primary"
-            disabled={!canSave || update.isPending}
+            disabled={update.isPending}
             onClick={() => {
-              update.mutate({ id: editing.set.id, patch: draft }, { onSuccess: onClose });
+              update.mutate(
+                { workoutId, id: editing.set.id, patch: draft },
+                { onSuccess: onClose },
+              );
             }}
           >
             {t('workout.save')}
@@ -60,8 +63,7 @@ export function EditSetDialog({ editing, canSave, returnFocusRef, onClose }: Pro
       }
     >
       <div className="pt-3">
-        <SetFields value={draft} onChange={setDraft} disabled={!canSave} />
-        {!canSave && <p className="mt-3 text-[13px] text-mute">{t('workout.savingOff')}</p>}
+        <SetFields value={draft} onChange={setDraft} />
         {failed && (
           <p role="alert" className="mt-3 text-[13px] text-danger">
             {t(errorMessageKey(failed))}

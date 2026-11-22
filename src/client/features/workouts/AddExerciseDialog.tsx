@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,13 +5,12 @@ import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { TextField } from '../../components/TextField.tsx';
-import { exercisesQuery } from '../exercises/api.ts';
+import { useExercises } from '../exercises/api.ts';
 import { useAddWorkoutExercise } from './api.ts';
 
 interface Props {
   open: boolean;
   workoutId: string;
-  canSave: boolean;
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
   /** Called with the new workout exercise's id, so the screen can open it. */
@@ -20,16 +18,10 @@ interface Props {
 }
 
 /** Pick an exercise by searching, or create one with the typed name. */
-export function AddExerciseDialog({
-  open,
-  workoutId,
-  canSave,
-  returnFocusRef,
-  onClose,
-  onAdded,
-}: Props) {
+export function AddExerciseDialog({ open, workoutId, returnFocusRef, onClose, onAdded }: Props) {
   const { t } = useTranslation();
-  const exercises = useQuery({ ...exercisesQuery, enabled: open });
+  // Always loaded, so the list is on the device before the connection goes.
+  const exercises = useExercises();
   const add = useAddWorkoutExercise();
   const [query, setQuery] = useState('');
 
@@ -40,12 +32,12 @@ export function AddExerciseDialog({
   const matches = list.filter((e) => e.name.toLowerCase().includes(trimmed.toLowerCase()));
   const exact = list.some((e) => e.name.toLowerCase() === trimmed.toLowerCase());
 
-  function choose(exercise: { id: string } | { newName: string }) {
+  function choose(exercise: { id: string; name: string } | { newName: string }) {
     add.mutate(
       { workoutId, exercise },
       {
-        onSuccess: (workoutExercise) => {
-          onAdded(workoutExercise.id);
+        onSuccess: (workoutExerciseId) => {
+          onAdded(workoutExerciseId);
           onClose();
         },
       },
@@ -79,7 +71,7 @@ export function AddExerciseDialog({
             <li>
               <button
                 type="button"
-                disabled={!canSave || add.isPending}
+                disabled={add.isPending}
                 onClick={() => {
                   choose({ newName: trimmed });
                 }}
@@ -94,9 +86,9 @@ export function AddExerciseDialog({
             <li key={exercise.id}>
               <button
                 type="button"
-                disabled={!canSave || add.isPending}
+                disabled={add.isPending}
                 onClick={() => {
-                  choose({ id: exercise.id });
+                  choose({ id: exercise.id, name: exercise.name });
                 }}
                 className={rowClass}
               >
@@ -105,10 +97,9 @@ export function AddExerciseDialog({
             </li>
           ))}
         </ul>
-        {exercises.isSuccess && list.length === 0 && trimmed === '' && (
+        {exercises.data !== undefined && list.length === 0 && trimmed === '' && (
           <p className="mt-3 text-[13px] text-mute">{t('workout.pickerEmpty')}</p>
         )}
-        {!canSave && <p className="mt-3 text-[13px] text-mute">{t('workout.savingOff')}</p>}
         {add.isError && (
           <p role="alert" className="mt-3 text-[13px] text-danger">
             {t(errorMessageKey(add.error))}

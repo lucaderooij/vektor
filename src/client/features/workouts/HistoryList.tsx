@@ -1,10 +1,9 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkoutSummary } from '../../../shared/workouts.ts';
 import { Button } from '../../components/Button.tsx';
-import { workoutHistoryQuery } from './api.ts';
+import { useWorkoutHistory } from './api.ts';
 import { workoutDate, workoutDuration, workoutTime } from './format.ts';
 
 function HistoryRow({ workout }: { workout: WorkoutSummary }) {
@@ -37,8 +36,8 @@ function HistoryRow({ workout }: { workout: WorkoutSummary }) {
 /** Completed workouts, newest first, with "Show older workouts" for the next page. */
 export function HistoryList() {
   const { t } = useTranslation();
-  const history = useInfiniteQuery(workoutHistoryQuery);
-  const workouts = history.data?.pages.flatMap((page) => page.workouts) ?? [];
+  const history = useWorkoutHistory();
+  const workouts = history.workouts ?? [];
 
   return (
     <section aria-labelledby="history-title" className="pt-2">
@@ -48,7 +47,7 @@ export function HistoryList() {
       {history.isError && (
         <p className="border-t border-line px-5 py-6 text-mute">{t('history.loadFailed')}</p>
       )}
-      {history.isSuccess && workouts.length === 0 && (
+      {history.workouts !== undefined && workouts.length === 0 && (
         <p className="max-w-[42ch] border-t border-line px-5 py-6 text-[15px] text-mute">
           {t('history.empty')}
         </p>
