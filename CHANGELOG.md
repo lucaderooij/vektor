@@ -2,6 +2,44 @@
 
 One entry per completed step, newest first.
 
+## Future 1 — Offline saving (2026-11-22)
+
+**What changed**
+- **Logging works without a connection, and when the PC that runs Vektor is off.** You can:
+  - start, resume, finish and discard a workout;
+  - add exercises, including creating a new one;
+  - log, edit and delete sets;
+  - edit or delete recent workouts in History.
+- **Changes are kept on the phone first** (IndexedDB), then sent to the server in order as soon
+  as it answers. The data the screens show is also kept on the phone, so the app opens with
+  your data offline.
+- **A bar shows the state:**
+  - "You're offline" or "Can't reach Vektor", with how many changes are waiting;
+  - "Syncing your changes…" when a sync takes a moment.
+- **If the server refuses a change** (for example, it was deleted on another device), a notice
+  says so and keeps the change until you confirm discarding it.
+- **Conflicts are handled:**
+  - If a workout was already in progress on the server, the offline session is logged into
+    that workout instead of being lost.
+  - If an exercise created offline already exists by name, the existing one is used.
+- **Renaming and deleting an exercise** still need a connection, with every change synced.
+- [PR #17](https://github.com/Alpacode-projects/vektor/pull/17), Validate green.
+
+**How to see it**
+- On the iPhone, open Vektor once with a connection. Turn mobile data off, start a workout and
+  log a few sets. Close the app and open it again: the sets are still there, and the bar says
+  how many changes are waiting. Turn data back on: the bar disappears and the workout is on
+  the server (also visible on another device).
+
+**Needs attention**
+- **Check on the real iPhone:** the last "Done when" item in PLAN.md, the steps above. CI
+  can't fully prove it: Playwright's WebKit stops blocking requests after a reopen, so one
+  "still waiting" check runs only on Chromium.
+- **iPhones don't sync in the background.** Changes are sent the next time Vektor is open
+  with a connection.
+- **Install the app to the home screen.** In a Safari tab, iOS may clear stored data after
+  7 days without use; the installed app keeps it.
+
 ## Step 8 — Backups (2026-11-22) · version 1 complete
 
 **What changed**
