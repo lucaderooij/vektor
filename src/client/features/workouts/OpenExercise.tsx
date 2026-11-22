@@ -23,7 +23,7 @@ interface Props {
   onLogged: (setId: string) => void;
 }
 
-function SetCell({
+export function SetCell({
   set,
   index,
   animate,

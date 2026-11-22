@@ -139,5 +139,20 @@
     "noneTitle": "No workout in progress",
     "noneBody": "Start one from Workouts.",
     "loadFailed": "The workout couldn't be loaded."
+  },
+  "history": {
+    "title": "History",
+    "exercises_one": "{{count}} exercise",
+    "exercises_other": "{{count}} exercises",
+    "sets_one": "{{count}} set",
+    "sets_other": "{{count}} sets",
+    "empty": "No completed workouts yet. Finished workouts are listed here, newest first.",
+    "loadMore": "Show older workouts",
+    "loadFailed": "The history couldn't be loaded.",
+    "deleteWorkout": "Delete workout",
+    "deleteTitle": "Delete this workout?",
+    "deleteBody": "Its exercises and sets are deleted. This can't be undone.",
+    "notFound": "This workout doesn't exist.",
+    "back": "Back to Workouts"
   }
 }

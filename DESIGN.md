@@ -353,7 +353,16 @@ The workout in progress, at /workout. Header: Headline "Workout" with the elapse
 - **Not yet built:** routines. Planned set cells (planned weight × reps, muted, marked Planned, visibly not filled in) and a subtle segmented progress bar at the top (one segment per planned exercise, filling in orange per logged set) arrive with routines.
 
 ### Workouts screen
-Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it. The history of completed workouts arrives in step 7.
+Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it.
+
+- **History:** a "History" section label (the section's h2, Label style), then completed workouts newest first as list rows: title is the date in the workout's own timezone ("Sun 22 Nov"; the year is added when it is not this year: "Sat, 22 Nov 2025"); Meta reads start time, exercises, sets and duration ("16:04 · 2 exercises · 5 sets · 58 min"); a Mist chevron. Rows link to the detail. 20 per page; "Show older workouts" (ghost) loads the next page. Empty: one Mist sentence on a top hairline.
+- Dates and times use British English conventions for English (22 Nov, 16:04).
+
+### Workout detail screen
+- **Header:** a 44 px violet "‹ Workouts" back link above the Headline (an installed iPhone app has no browser back), the date as the Headline, and Label meta with the start time and duration ("16:04 · 58 min").
+- **Exercises:** each on a top hairline with 16 px vertical padding: letter chip on the 20 px column, the name (16 px medium, h2), and a 44 px Mist trash button (Alarm Rose on hover) that removes the exercise after a confirmation. Under it the set cells (as on the workout screen, without a Now cell); tapping a cell opens the edit-set dialog (Save, Cancel, Delete). An exercise without sets says "No sets yet".
+- **Closing action:** Delete workout (danger-quiet, full width) on a top hairline, confirming with Cancel focused; afterwards the screen returns to Workouts. No orange appears on this screen.
+- **Missing workout:** "This workout doesn't exist." with a link back to Workouts.
 
 ## Do's and Don'ts
 

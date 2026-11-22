@@ -1,0 +1,80 @@
+import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import type { WorkoutHistoryPage } from '../../../shared/workouts.ts';
+import { workouts } from '../../db/schema.ts';
+import type { Db } from '../../db/types.ts';
+import { ApiProblem } from '../../problem.ts';
+
+export const HISTORY_PAGE_SIZE = 20;
+
+// Keyset cursor: the last row's (started_at, id), so equal start times still page correctly.
+const cursorSchema = z.object({ s: z.iso.datetime({ offset: true }), i: z.uuid() });
+type Cursor = z.infer<typeof cursorSchema>;
+
+function encodeCursor(cursor: Cursor): string {
+  return Buffer.from(JSON.stringify(cursor)).toString('base64url');
+}
+
+export function decodeCursor(text: string): Cursor {
+  try {
+    return cursorSchema.parse(JSON.parse(Buffer.from(text, 'base64url').toString('utf8')));
+  } catch {
+    throw new ApiProblem(400, 'invalid_input', 'The cursor is not valid.');
+  }
+}
+
+/** Completed workouts, newest first, with exercise and set counts. */
+export async function listCompletedWorkouts(
+  db: Db,
+  userId: string,
+  cursor: string | null,
+  pageSize = HISTORY_PAGE_SIZE,
+): Promise<WorkoutHistoryPage> {
+  const after = cursor === null ? null : decodeCursor(cursor);
+
+  const rows = await db
+    .select({
+      id: workouts.id,
+      startedAt: workouts.startedAt,
+      endedAt: workouts.endedAt,
+      timezone: workouts.timezone,
+      // Raw, fully qualified SQL: Drizzle leaves column names unqualified in single-table selects.
+      exerciseCount: sql<number>`(
+        select count(*)::int from workout_exercises we where we.workout_id = "workouts"."id"
+      )`,
+      setCount: sql<number>`(
+        select count(*)::int from sets s
+        inner join workout_exercises we on we.id = s.workout_exercise_id
+        where we.workout_id = "workouts"."id"
+      )`,
+    })
+    .from(workouts)
+    .where(
+      and(
+        eq(workouts.userId, userId),
+        isNotNull(workouts.endedAt),
+        after === null
+          ? undefined
+          : sql`(${workouts.startedAt}, ${workouts.id}) < (${after.s}::timestamptz, ${after.i}::uuid)`,
+      ),
+    )
+    .orderBy(desc(workouts.startedAt), desc(workouts.id))
+    .limit(pageSize + 1);
+
+  const page = rows.slice(0, pageSize);
+  const last = page.at(-1);
+  return {
+    workouts: page.map((row) => ({
+      id: row.id,
+      startedAt: row.startedAt.toISOString(),
+      endedAt: (row.endedAt ?? row.startedAt).toISOString(),
+      timezone: row.timezone,
+      exerciseCount: row.exerciseCount,
+      setCount: row.setCount,
+    })),
+    nextCursor:
+      rows.length > pageSize && last
+        ? encodeCursor({ s: last.startedAt.toISOString(), i: last.id })
+        : null,
+  };
+}
