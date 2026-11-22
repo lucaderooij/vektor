@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Check, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -8,11 +7,10 @@ import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
-import { useConnection } from '../../pwa/useConnection.ts';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
 import { AddExerciseDialog } from './AddExerciseDialog.tsx';
 import {
-  activeWorkoutQuery,
+  useActiveWorkout,
   useDiscardWorkout,
   useFinishWorkout,
   useRemoveWorkoutExercise,
@@ -43,8 +41,7 @@ type Confirm =
 export function ActiveWorkoutScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const active = useQuery(activeWorkoutQuery);
-  const canSave = useConnection() === 'ok';
+  const active = useActiveWorkout();
   const workout = active.data ?? null;
   const minutes = useElapsedMinutes(workout?.startedAt);
 
@@ -83,7 +80,6 @@ export function ActiveWorkoutScreen() {
     <WorkoutBody
       workout={workout}
       elapsed={elapsed}
-      canSave={canSave}
       onLeave={() => void navigate({ to: '/workouts' })}
     />
   );
@@ -92,12 +88,10 @@ export function ActiveWorkoutScreen() {
 function WorkoutBody({
   workout,
   elapsed,
-  canSave,
   onLeave,
 }: {
   workout: WorkoutDetail;
   elapsed: string;
-  canSave: boolean;
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
@@ -138,9 +132,9 @@ function WorkoutBody({
               <li key={exercise.id} className="[&+li]:border-t-transparent">
                 <OpenExercise
                   key={`${exercise.id}-${exercise.sets.length}`}
+                  workoutId={workout.id}
                   exercise={exercise}
                   letter={letter}
-                  canSave={canSave}
                   justLoggedId={justLoggedId}
                   onLogged={setJustLoggedId}
                   onEditSet={(set, setIndex, el) => {
@@ -188,7 +182,6 @@ function WorkoutBody({
         <li className="border-t border-line">
           <button
             type="button"
-            disabled={!canSave}
             onClick={(event) => {
               opener.current = event.currentTarget;
               setPicking(true);
@@ -207,14 +200,14 @@ function WorkoutBody({
       </ul>
 
       <div className="flex flex-col gap-3 px-5 pt-6 pb-4">
-        <Button block disabled={!canSave || finish.isPending} onClick={finishWorkout}>
+        <Button block disabled={finish.isPending} onClick={finishWorkout}>
           {t('workout.finish')}
         </Button>
         <Button
           variant="danger-quiet"
           block
           className="mt-2"
-          disabled={!canSave || discard.isPending}
+          disabled={discard.isPending}
           onClick={(event) => {
             opener.current = event.currentTarget;
             setConfirm({ kind: 'discard' });
@@ -222,7 +215,6 @@ function WorkoutBody({
         >
           {t('workout.discard')}
         </Button>
-        {!canSave && <p className="text-[13px] text-mute">{t('workout.savingOff')}</p>}
         {failed && (
           <p role="alert" className="text-[13px] text-danger">
             {t(errorMessageKey(failed))}
@@ -233,7 +225,6 @@ function WorkoutBody({
       <AddExerciseDialog
         open={picking}
         workoutId={workout.id}
-        canSave={canSave}
         returnFocusRef={opener}
         onClose={() => {
           setPicking(false);
@@ -243,8 +234,8 @@ function WorkoutBody({
 
       <EditSetDialog
         key={editing?.set.id ?? 'closed'}
+        workoutId={workout.id}
         editing={editing}
-        canSave={canSave}
         returnFocusRef={opener}
         onClose={() => {
           setEditing(null);

@@ -1,37 +1,37 @@
 import {
   infiniteQueryOptions,
   queryOptions,
-  useMutation,
-  useQueryClient,
+  useInfiniteQuery,
+  useQuery,
 } from '@tanstack/react-query';
-import { exerciseSchema } from '../../../shared/exercises.ts';
+import { useMemo } from 'react';
 import {
   activeWorkoutSchema,
   workoutDetailSchema,
   workoutHistoryPageSchema,
-  workoutExerciseSchema,
-  workoutSetSchema,
   type SetInput,
   type SetPatch,
+  type WorkoutDetail,
+  type WorkoutHistoryPage,
 } from '../../../shared/workouts.ts';
 import { apiRequest } from '../../api/request.ts';
-import { exercisesQuery } from '../exercises/api.ts';
+import { queryClient } from '../../queryClient.ts';
+import type { OpBody } from '../../sync/ops.ts';
+import { overlayActive, overlayHistory, overlayWorkout } from '../../sync/overlay.ts';
+import { useOutbox } from '../../sync/useOutbox.ts';
+import { useQueuedAction } from '../../sync/useQueuedAction.ts';
+import { useExercises } from '../exercises/api.ts';
+
+/*
+ * Queries hold the server's data only. The read hooks below lay this device's changes over
+ * it, and the change hooks save to the outbox, which syncs in the background. So every
+ * screen works the same with or without a connection.
+ */
 
 export const activeWorkoutQuery = queryOptions({
   queryKey: ['workouts', 'active'],
   queryFn: async () =>
     (await apiRequest('/workouts/active', { schema: activeWorkoutSchema })).workout,
-});
-
-export const workoutHistoryQuery = infiniteQueryOptions({
-  queryKey: ['workouts', 'history'],
-  queryFn: ({ pageParam }) =>
-    apiRequest(
-      `/workouts?status=completed${pageParam === null ? '' : `&cursor=${encodeURIComponent(pageParam)}`}`,
-      { schema: workoutHistoryPageSchema },
-    ),
-  initialPageParam: null as string | null,
-  getNextPageParam: (lastPage) => lastPage.nextCursor,
 });
 
 export const workoutDetailQuery = (id: string) =>
@@ -40,132 +40,209 @@ export const workoutDetailQuery = (id: string) =>
     queryFn: () => apiRequest(`/workouts/${id}`, { schema: workoutDetailSchema }),
   });
 
-/** Every workout query shares the ['workouts'] prefix: active, history and detail refresh together. */
-function useRefreshActive() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ['workouts'] });
+export const workoutHistoryQuery = infiniteQueryOptions({
+  queryKey: ['workouts', 'history'],
+  queryFn: async ({ pageParam }) => {
+    const page = await apiRequest(
+      `/workouts?status=completed${pageParam === null ? '' : `&cursor=${encodeURIComponent(pageParam)}`}`,
+      { schema: workoutHistoryPageSchema },
+    );
+    // Keep the recent workouts' details on the device, so they can be edited offline.
+    if (pageParam === null) {
+      for (const w of page.workouts) {
+        void queryClient
+          .query({ ...workoutDetailQuery(w.id), staleTime: 60_000 })
+          .catch(() => undefined);
+      }
+    }
+    return page;
+  },
+  initialPageParam: null as string | null,
+  getNextPageParam: (lastPage) => lastPage.nextCursor,
+});
+
+interface Read<T> {
+  /** undefined: not loaded (yet); null: none or deleted. */
+  data: T | undefined;
+  isPending: boolean;
+  isError: boolean;
+  /** Only set when there is nothing to show. */
+  error: unknown;
 }
 
+function read<T>(
+  data: T | undefined,
+  query: { isPending: boolean; isError: boolean; error: unknown },
+): Read<T> {
+  const missing = data === undefined;
+  return {
+    data,
+    isPending: missing && query.isPending,
+    isError: missing && query.isError,
+    error: missing ? query.error : null,
+  };
+}
+
+export function useActiveWorkout(): Read<WorkoutDetail | null> {
+  const query = useQuery(activeWorkoutQuery);
+  const { ops } = useOutbox();
+  const data = useMemo(() => overlayActive(query.data, ops), [query.data, ops]);
+  return read(data, query);
+}
+
+/** The cached server copy of one workout: its detail, else the active workout if it's that one. */
+function cachedWorkout(id: string, active: WorkoutDetail | null | undefined) {
+  return (
+    queryClient.getQueryData(workoutDetailQuery(id).queryKey) ??
+    (active?.id === id ? active : undefined)
+  );
+}
+
+export function useWorkout(id: string): Read<WorkoutDetail | null> {
+  const query = useQuery(workoutDetailQuery(id));
+  const active = useQuery(activeWorkoutQuery);
+  const { ops } = useOutbox();
+  const data = useMemo(
+    () => overlayWorkout(id, query.data ?? (active.data?.id === id ? active.data : undefined), ops),
+    [id, query.data, active.data, ops],
+  );
+  return read(data, query);
+}
+
+export function useWorkoutHistory() {
+  const history = useInfiniteQuery(workoutHistoryQuery);
+  const active = useQuery(activeWorkoutQuery);
+  const { ops } = useOutbox();
+  const pages = useMemo((): WorkoutHistoryPage[] | undefined => {
+    const base = history.data?.pages ?? (ops.length > 0 ? [] : undefined);
+    if (base === undefined) return undefined;
+    return overlayHistory(base, ops, (id) =>
+      overlayWorkout(id, cachedWorkout(id, active.data), ops),
+    );
+  }, [history.data, active.data, ops]);
+  return {
+    workouts: pages?.flatMap((page) => page.workouts),
+    isError: pages === undefined && history.isError,
+    hasNextPage: history.hasNextPage,
+    isFetchingNextPage: history.isFetchingNextPage,
+    fetchNextPage: () => history.fetchNextPage(),
+  };
+}
+
+const now = () => new Date().toISOString();
+
 export function useStartWorkout() {
-  const refresh = useRefreshActive();
-  return useMutation({
-    mutationFn: () =>
-      apiRequest('/workouts', {
-        method: 'POST',
-        body: {
-          id: crypto.randomUUID(),
-          startedAt: new Date().toISOString(),
+  return useQueuedAction<undefined, string>(() => {
+    const workoutId = crypto.randomUUID();
+    return {
+      ops: [
+        {
+          type: 'startWorkout',
+          workoutId,
+          startedAt: now(),
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         },
-        schema: workoutDetailSchema,
-      }),
-    onSettled: refresh,
+      ],
+      result: workoutId,
+    };
   });
 }
 
 export function useFinishWorkout() {
-  const refresh = useRefreshActive();
-  return useMutation({
-    mutationFn: (workoutId: string) =>
-      apiRequest(`/workouts/${workoutId}`, {
-        method: 'PATCH',
-        body: { endedAt: new Date().toISOString() },
-        schema: workoutDetailSchema,
-      }),
-    onSuccess: refresh,
-  });
+  return useQueuedAction((workoutId: string) => ({
+    ops: [{ type: 'finishWorkout', workoutId, endedAt: now() }],
+    result: undefined,
+  }));
 }
 
 export function useDiscardWorkout() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (workoutId: string) => apiRequest(`/workouts/${workoutId}`, { method: 'DELETE' }),
-    // Refresh every workout query except the deleted workout's own detail, which would 404
-    // and replace the screen before the caller can navigate away.
-    onSuccess: (_data, workoutId) =>
-      queryClient.invalidateQueries({
-        queryKey: ['workouts'],
-        predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === workoutId),
-      }),
-  });
+  return useQueuedAction((workoutId: string) => ({
+    ops: [{ type: 'deleteWorkout', workoutId }],
+    result: undefined,
+  }));
 }
 
 /** Adds an existing exercise, or creates one first when given a new name. */
 export function useAddWorkoutExercise() {
-  const queryClient = useQueryClient();
-  const refresh = useRefreshActive();
-  return useMutation({
-    mutationFn: async ({
+  const exercises = useExercises();
+  return useQueuedAction(
+    ({
       workoutId,
       exercise,
     }: {
       workoutId: string;
-      exercise: { id: string } | { newName: string };
+      exercise: { id: string; name: string } | { newName: string };
     }) => {
-      let exerciseId: string;
+      const ops: OpBody[] = [];
+      let chosen: { id: string; name: string };
       if ('id' in exercise) {
-        exerciseId = exercise.id;
+        chosen = exercise;
       } else {
-        const created = await apiRequest('/exercises', {
-          method: 'POST',
-          body: { id: crypto.randomUUID(), name: exercise.newName },
-          schema: exerciseSchema,
-        });
-        void queryClient.invalidateQueries({ queryKey: exercisesQuery.queryKey });
-        exerciseId = created.id;
+        const wanted = exercise.newName.trim();
+        const existing = exercises.data?.find((e) => e.name.toLowerCase() === wanted.toLowerCase());
+        chosen = existing ?? { id: crypto.randomUUID(), name: wanted };
+        if (!existing) ops.push({ type: 'createExercise', exerciseId: chosen.id, name: wanted });
       }
-      return apiRequest(`/workouts/${workoutId}/exercises`, {
-        method: 'POST',
-        body: { id: crypto.randomUUID(), exerciseId },
-        schema: workoutExerciseSchema,
+      const workoutExerciseId = crypto.randomUUID();
+      ops.push({
+        type: 'addWorkoutExercise',
+        workoutId,
+        workoutExerciseId,
+        exerciseId: chosen.id,
+        name: chosen.name,
       });
+      return { ops, result: workoutExerciseId };
     },
-    onSuccess: refresh,
-  });
+  );
 }
 
 export function useRemoveWorkoutExercise() {
-  const refresh = useRefreshActive();
-  return useMutation({
-    mutationFn: ({ workoutId, id }: { workoutId: string; id: string }) =>
-      apiRequest(`/workouts/${workoutId}/exercises/${id}`, { method: 'DELETE' }),
-    onSuccess: refresh,
-  });
+  return useQueuedAction(({ workoutId, id }: { workoutId: string; id: string }) => ({
+    ops: [{ type: 'removeWorkoutExercise', workoutId, workoutExerciseId: id }],
+    result: undefined,
+  }));
 }
 
 export function useLogSet() {
-  const refresh = useRefreshActive();
-  return useMutation({
-    // The set id is chosen with the draft, so a retried or doubled request logs one set.
-    mutationFn: ({
+  // The set id is chosen with the draft, so a retried or doubled request logs one set.
+  return useQueuedAction(
+    ({
+      workoutId,
       workoutExerciseId,
       set,
     }: {
+      workoutId: string;
       workoutExerciseId: string;
       set: SetInput & { id: string };
-    }) =>
-      apiRequest(`/workout-exercises/${workoutExerciseId}/sets`, {
-        method: 'POST',
-        body: set,
-        schema: workoutSetSchema,
-      }),
-    onSuccess: refresh,
-  });
+    }) => ({
+      ops: [
+        {
+          type: 'addSet',
+          workoutId,
+          workoutExerciseId,
+          setId: set.id,
+          weightKg: set.weightKg,
+          reps: set.reps,
+          rir: set.rir,
+        },
+      ],
+      result: set.id,
+    }),
+  );
 }
 
 export function useUpdateSet() {
-  const refresh = useRefreshActive();
-  return useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: SetPatch }) =>
-      apiRequest(`/sets/${id}`, { method: 'PATCH', body: patch, schema: workoutSetSchema }),
-    onSuccess: refresh,
-  });
+  return useQueuedAction(
+    ({ workoutId, id, patch }: { workoutId: string; id: string; patch: SetPatch }) => ({
+      ops: [{ type: 'updateSet', workoutId, setId: id, patch }],
+      result: undefined,
+    }),
+  );
 }
 
 export function useDeleteSet() {
-  const refresh = useRefreshActive();
-  return useMutation({
-    mutationFn: (id: string) => apiRequest(`/sets/${id}`, { method: 'DELETE' }),
-    onSuccess: refresh,
-  });
+  return useQueuedAction(({ workoutId, id }: { workoutId: string; id: string }) => ({
+    ops: [{ type: 'deleteSet', workoutId, setId: id }],
+    result: undefined,
+  }));
 }

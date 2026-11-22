@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -8,20 +7,20 @@ import { errorCode, errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
-import { useConnection } from '../../pwa/useConnection.ts';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
-import { useDiscardWorkout, useRemoveWorkoutExercise, workoutDetailQuery } from './api.ts';
+import { useDiscardWorkout, useRemoveWorkoutExercise, useWorkout } from './api.ts';
 import { EditSetDialog } from './EditSetDialog.tsx';
 import { exerciseLetter, workoutDate, workoutDuration, workoutTime } from './format.ts';
 import { SetCell } from './OpenExercise.tsx';
 
 export function WorkoutDetailScreen({ workoutId }: { workoutId: string }) {
   const { t } = useTranslation();
-  const detail = useQuery(workoutDetailQuery(workoutId));
+  const detail = useWorkout(workoutId);
 
   if (detail.isPending) return <ScreenHeader title={t('workout.title')} />;
-  if (detail.isError) {
-    const missing = errorCode(detail.error) === 'not_found';
+  if (!detail.data) {
+    // null: deleted (here or on the server); undefined: it couldn't be loaded.
+    const missing = detail.data === null || errorCode(detail.error) === 'not_found';
     return (
       <>
         <ScreenHeader title={t('workout.title')} />
@@ -48,7 +47,6 @@ type Confirm = { kind: 'remove'; id: string; name: string } | { kind: 'delete' }
 function Detail({ workout }: { workout: WorkoutDetail }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const canSave = useConnection() === 'ok';
   const removeExercise = useRemoveWorkoutExercise();
   const deleteWorkout = useDiscardWorkout();
   const opener = useRef<HTMLElement | null>(null);
@@ -95,7 +93,6 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
             <button
               type="button"
               aria-label={t('workout.remove', { name: exercise.name })}
-              disabled={!canSave}
               onClick={(event) => {
                 opener.current = event.currentTarget;
                 setConfirm({ kind: 'remove', id: exercise.id, name: exercise.name });
@@ -130,7 +127,7 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
         <Button
           variant="danger-quiet"
           block
-          disabled={!canSave || deleteWorkout.isPending}
+          disabled={deleteWorkout.isPending}
           onClick={(event) => {
             opener.current = event.currentTarget;
             setConfirm({ kind: 'delete' });
@@ -138,7 +135,6 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
         >
           {t('history.deleteWorkout')}
         </Button>
-        {!canSave && <p className="text-[13px] text-mute">{t('workout.savingOff')}</p>}
         {failed && (
           <p role="alert" className="text-[13px] text-danger">
             {t(errorMessageKey(failed))}
@@ -148,8 +144,8 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
 
       <EditSetDialog
         key={editing?.set.id ?? 'closed'}
+        workoutId={workout.id}
         editing={editing}
-        canSave={canSave}
         returnFocusRef={opener}
         onClose={() => {
           setEditing(null);

@@ -14,7 +14,8 @@ async function completedWorkout(request: APIRequestContext, exerciseName: string
   const exerciseId = randomUUID();
   const workoutId = randomUUID();
   const weId = randomUUID();
-  const startedAt = new Date(Date.now() - 60 * 60_000).toISOString();
+  // Recent, so it is on the first history page however many workouts other tests left.
+  const startedAt = new Date(Date.now() - 60_000).toISOString();
   expect(
     (await request.post('/api/exercises', { data: { id: exerciseId, name: exerciseName } })).ok(),
   ).toBe(true);

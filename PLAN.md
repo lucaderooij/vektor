@@ -124,7 +124,7 @@ decision later; Tailscale only until then.
 ### 5. Improve backups
 Look into and improve backup capabilities beyond storing them on this PC: off-machine or
 off-site copies, encryption, automated restore tests. (Version 1 keeps 14 days of daily backups
-in `D:ektor-backup` and checks restores in CI.)
+in `D:\vektor-backup` and checks restores in CI.)
 
 ### 6. Reach the tailnet address from this PC
 This PC can't open `https://vektor.<tailnet>.ts.net`: Windows refuses the outgoing connection

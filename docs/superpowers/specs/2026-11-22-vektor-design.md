@@ -234,8 +234,15 @@ DESIGN.md); the text below is structure only.
 ## 10. PWA behaviour
 
 - Manifest: name "Vektor", standalone display, icons (from the design step), theme colour from tokens.
-- Service worker precaches the app shell. **API requests are network-only** (no stale data).
-  Without a connection the shell opens and shows a clear offline state; saving is disabled.
+- Service worker precaches the app shell. **API requests are network-only**; the service worker
+  never answers them from a cache.
+- **Offline saving (Future 1, built 2026-11-22):** the server data the screens show is saved on
+  the device (IndexedDB), and every workout and exercise change is saved first to an outbox on
+  the device, then sent to the API in order. Without a connection, or when the PC can't be
+  reached, the app opens with its data, logging works as normal, and a notice says how many
+  changes are waiting. A change the server refuses on sync is kept and reported until
+  dismissed. Renaming and deleting an exercise still need a connection. Details:
+  `docs/superpowers/plans/2026-11-22-future-1-offline-saving.md`.
 - Updates use a **prompt** ("New version available — reload"), never an automatic reload, so a
   deploy never interrupts a workout in progress.
 - **iPhone (Safari/WebKit) specifics:** install is via Share → Add to Home Screen, so the app

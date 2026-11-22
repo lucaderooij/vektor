@@ -13,9 +13,9 @@ import { SetFields, type SetDraft } from './SetFields.tsx';
 const FIRST_SET: SetDraft = { weightKg: 0, reps: 8, rir: null };
 
 interface Props {
+  workoutId: string;
   exercise: WorkoutExercise;
   letter: string;
-  canSave: boolean;
   onEditSet: (set: WorkoutSet, index: number, opener: HTMLElement) => void;
   onRemove: (opener: HTMLElement) => void;
   /** The set that was just logged: only that cell animates in. */
@@ -67,9 +67,9 @@ export function SetCell({
  * client id) starts fresh, pre-filled from the previous set, after each logged set.
  */
 export function OpenExercise({
+  workoutId,
   exercise,
   letter,
-  canSave,
   onEditSet,
   onRemove,
   justLoggedId,
@@ -101,7 +101,6 @@ export function OpenExercise({
         <button
           type="button"
           aria-label={t('workout.remove', { name: exercise.name })}
-          disabled={!canSave}
           onClick={(event) => {
             onRemove(event.currentTarget);
           }}
@@ -141,17 +140,17 @@ export function OpenExercise({
       </div>
 
       <div className="mt-4">
-        <SetFields value={draft} onChange={setDraft} disabled={!canSave} />
+        <SetFields value={draft} onChange={setDraft} />
       </div>
 
       <Button
         variant="primary"
         block
         className="mt-3"
-        disabled={!canSave || logSet.isPending}
+        disabled={logSet.isPending}
         onClick={() => {
           logSet.mutate(
-            { workoutExerciseId: exercise.id, set: { id: setId, ...draft } },
+            { workoutId, workoutExerciseId: exercise.id, set: { id: setId, ...draft } },
             {
               onSuccess: () => {
                 onLogged(setId);
