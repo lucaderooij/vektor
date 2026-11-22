@@ -1,0 +1,129 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { apiErrorSchema } from '../../../shared/api-error.ts';
+import { OWNER_USER_ID } from '../../../shared/owner.ts';
+import { workoutHistoryPageSchema } from '../../../shared/workouts.ts';
+import { createApp } from '../../app.ts';
+import { exercises, users, workouts } from '../../db/schema.ts';
+import type { Db } from '../../db/types.ts';
+import { createTestDb } from '../../test/db.ts';
+import { createExercise } from '../exercises/service.ts';
+import { listCompletedWorkouts } from './history.ts';
+import { addSet, addWorkoutExercise, finishWorkout, startWorkout } from './service.ts';
+
+let db: Db;
+let close: () => Promise<void>;
+const owner = OWNER_USER_ID;
+
+beforeAll(async () => {
+  ({ db, close } = await createTestDb());
+});
+
+afterAll(async () => {
+  await close();
+});
+
+beforeEach(async () => {
+  await db.delete(workouts);
+  await db.delete(exercises);
+  await db.delete(users).where(sql`${users.id} <> ${OWNER_USER_ID}`);
+});
+
+/** A finished workout started at `start` with the given sets per exercise. */
+async function completed(start: string, setsPerExercise: number[] = [1], userId = owner) {
+  const id = randomUUID();
+  await startWorkout(db, userId, { id, startedAt: start, timezone: 'Europe/Amsterdam' });
+  for (const count of setsPerExercise) {
+    const exerciseId = randomUUID();
+    await createExercise(db, userId, { id: exerciseId, name: `Lift ${exerciseId}` });
+    const weId = randomUUID();
+    await addWorkoutExercise(db, userId, id, { id: weId, exerciseId });
+    for (let i = 0; i < count; i++) {
+      await addSet(db, userId, weId, { id: randomUUID(), weightKg: 50, reps: 5, rir: null });
+    }
+  }
+  await finishWorkout(db, userId, id, new Date(Date.parse(start) + 3_600_000).toISOString());
+  return id;
+}
+
+describe('listCompletedWorkouts', () => {
+  it('lists completed workouts newest first with exercise and set counts', async () => {
+    const older = await completed('2026-11-20T08:00:00.000Z', [3]);
+    const newer = await completed('2026-11-21T08:00:00.000Z', [2, 1]);
+
+    const page = await listCompletedWorkouts(db, owner, null);
+
+    expect(page.workouts.map((w) => [w.id, w.exerciseCount, w.setCount])).toEqual([
+      [newer, 2, 3],
+      [older, 1, 3],
+    ]);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it('leaves out the workout in progress and other users', async () => {
+    const done = await completed('2026-11-20T08:00:00.000Z');
+    await completed(
+      '2026-11-20T09:00:00.000Z',
+      [1],
+      await (async () => {
+        const id = randomUUID();
+        await db.insert(users).values({ id });
+        return id;
+      })(),
+    );
+    await startWorkout(db, owner, {
+      id: randomUUID(),
+      startedAt: '2026-11-22T08:00:00.000Z',
+      timezone: 'Europe/Amsterdam',
+    });
+
+    const page = await listCompletedWorkouts(db, owner, null);
+
+    expect(page.workouts.map((w) => w.id)).toEqual([done]);
+  });
+
+  it('pages with a cursor, breaking ties on the start time by id', async () => {
+    const same = '2026-11-20T08:00:00.000Z';
+    const ids = [
+      await completed(same),
+      await completed(same),
+      await completed('2026-11-19T08:00:00.000Z'),
+    ];
+
+    const first = await listCompletedWorkouts(db, owner, null, 2);
+    const second = await listCompletedWorkouts(db, owner, first.nextCursor, 2);
+
+    expect(first.workouts).toHaveLength(2);
+    expect(first.nextCursor).not.toBeNull();
+    expect(second.workouts).toHaveLength(1);
+    expect(second.nextCursor).toBeNull();
+    const seen = [...first.workouts, ...second.workouts].map((w) => w.id);
+    expect(new Set(seen).size).toBe(3);
+    expect(seen.sort()).toEqual([...ids].sort());
+    expect(second.workouts[0]?.startedAt).toBe('2026-11-19T08:00:00.000Z');
+  });
+});
+
+describe('GET /api/workouts?status=completed', () => {
+  const call = (path: string) => createApp({ db }).request(`/api${path}`);
+
+  it('answers a page in the shared shape', async () => {
+    await completed('2026-11-20T08:00:00.000Z', [2]);
+
+    const res = await call('/workouts?status=completed');
+
+    expect(res.status).toBe(200);
+    expect(workoutHistoryPageSchema.parse(await res.json()).workouts[0]?.setCount).toBe(2);
+  });
+
+  it.each(['/workouts?status=completed&cursor=garbage', '/workouts?status=active'])(
+    'answers 400 invalid_input for %s',
+    async (path) => {
+      const res = await call(path);
+
+      expect(res.status).toBe(400);
+      expect(apiErrorSchema.parse(await res.json()).error.code).toBe('invalid_input');
+    },
+  );
+});

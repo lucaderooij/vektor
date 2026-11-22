@@ -6,6 +6,8 @@ import { Button } from '../../components/Button.tsx';
 import { useConnection } from '../../pwa/useConnection.ts';
 import { ScreenHeader } from '../../shell/AppShell.tsx';
 import { activeWorkoutQuery, useStartWorkout } from './api.ts';
+import { displayLocale } from './format.ts';
+import { HistoryList } from './HistoryList.tsx';
 
 export function WorkoutsScreen() {
   const { t, i18n } = useTranslation();
@@ -28,10 +30,13 @@ export function WorkoutsScreen() {
             </Button>
             <p className="text-[13px] text-mute">
               {t('workouts.inProgressSince', {
-                time: new Date(inProgress.startedAt).toLocaleTimeString(i18n.language, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                }),
+                time: new Date(inProgress.startedAt).toLocaleTimeString(
+                  displayLocale(i18n.language),
+                  {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  },
+                ),
               })}
             </p>
           </>
@@ -59,6 +64,7 @@ export function WorkoutsScreen() {
           </p>
         )}
       </section>
+      <HistoryList />
     </>
   );
 }

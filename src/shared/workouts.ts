@@ -69,3 +69,21 @@ export type SetPatch = z.infer<typeof updateSetSchema>;
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
 export type WorkoutDetail = z.infer<typeof workoutDetailSchema>;
+
+export const workoutSummarySchema = z.object({
+  id: z.uuid(),
+  startedAt: z.iso.datetime({ offset: true }),
+  endedAt: z.iso.datetime({ offset: true }),
+  timezone: z.string(),
+  exerciseCount: z.number().int(),
+  setCount: z.number().int(),
+});
+
+export const workoutHistoryPageSchema = z.object({
+  workouts: z.array(workoutSummarySchema),
+  /** Pass back to get the next page; null on the last page. */
+  nextCursor: z.string().nullable(),
+});
+
+export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
+export type WorkoutHistoryPage = z.infer<typeof workoutHistoryPageSchema>;

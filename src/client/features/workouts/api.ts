@@ -1,8 +1,14 @@
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { exerciseSchema } from '../../../shared/exercises.ts';
 import {
   activeWorkoutSchema,
   workoutDetailSchema,
+  workoutHistoryPageSchema,
   workoutExerciseSchema,
   workoutSetSchema,
   type SetInput,
@@ -17,9 +23,27 @@ export const activeWorkoutQuery = queryOptions({
     (await apiRequest('/workouts/active', { schema: activeWorkoutSchema })).workout,
 });
 
+export const workoutHistoryQuery = infiniteQueryOptions({
+  queryKey: ['workouts', 'history'],
+  queryFn: ({ pageParam }) =>
+    apiRequest(
+      `/workouts?status=completed${pageParam === null ? '' : `&cursor=${encodeURIComponent(pageParam)}`}`,
+      { schema: workoutHistoryPageSchema },
+    ),
+  initialPageParam: null as string | null,
+  getNextPageParam: (lastPage) => lastPage.nextCursor,
+});
+
+export const workoutDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['workouts', 'detail', id],
+    queryFn: () => apiRequest(`/workouts/${id}`, { schema: workoutDetailSchema }),
+  });
+
+/** Every workout query shares the ['workouts'] prefix: active, history and detail refresh together. */
 function useRefreshActive() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: activeWorkoutQuery.queryKey });
+  return () => queryClient.invalidateQueries({ queryKey: ['workouts'] });
 }
 
 export function useStartWorkout() {
@@ -53,10 +77,16 @@ export function useFinishWorkout() {
 }
 
 export function useDiscardWorkout() {
-  const refresh = useRefreshActive();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (workoutId: string) => apiRequest(`/workouts/${workoutId}`, { method: 'DELETE' }),
-    onSuccess: refresh,
+    // Refresh every workout query except the deleted workout's own detail, which would 404
+    // and replace the screen before the caller can navigate away.
+    onSuccess: (_data, workoutId) =>
+      queryClient.invalidateQueries({
+        queryKey: ['workouts'],
+        predicate: (query) => !(query.queryKey[1] === 'detail' && query.queryKey[2] === workoutId),
+      }),
   });
 }
 
