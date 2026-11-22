@@ -81,11 +81,6 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] A backup file appears on schedule and on demand.
   - [x] Restoring a backup into a scratch database reproduces the data (automated check).
 
-## To do
-
-- [ ] Look into and improve backup capabilities beyond storing them on this PC (off-machine or
-      off-site copies, encryption, automated restore tests). See Future item 5.
-
 ## Future
 
 Not built in version 1, but the design leaves room for each. In the owner's priority order:
@@ -127,4 +122,12 @@ Make the app publicly reachable on the owner's own domain (not via Cloudflare Tu
 decision later; Tailscale only until then.
 
 ### 5. Improve backups
-See the To do item above.
+Look into and improve backup capabilities beyond storing them on this PC: off-machine or
+off-site copies, encryption, automated restore tests. (Version 1 keeps 14 days of daily backups
+in `D:ektor-backup` and checks restores in CI.)
+
+### 6. Reach the tailnet address from this PC
+This PC can't open `https://vektor.<tailnet>.ts.net`: Windows refuses the outgoing connection
+to the node before it leaves the machine. Other devices (the iPhone) are not affected; on this
+PC the app is at http://127.0.0.1:3080. Cause unknown. Not the `codex_sandbox_offline_block_*`
+firewall rules, which apply only to the separate `CodexSandboxOffline` account.
