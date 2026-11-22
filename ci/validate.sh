@@ -10,9 +10,11 @@ run_id="${GITHUB_RUN_ID:-local}-$$"
 db_container="vektor-ci-db-${run_id}"
 app_container="vektor-ci-app-${run_id}"
 app_image="vektor-ci-app:${run_id}"
+backup_container="vektor-ci-backup-${run_id}"
+backup_image="vektor-ci-backup:${run_id}"
 cleanup() {
-  docker rm -f "$app_container" "$db_container" >/dev/null 2>&1 || true
-  docker image rm -f "$app_image" >/dev/null 2>&1 || true
+  docker rm -f "$app_container" "$backup_container" "$db_container" >/dev/null 2>&1 || true
+  docker image rm -f "$app_image" "$backup_image" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -117,5 +119,14 @@ curl -fsS "http://127.0.0.1:${app_port}/workouts" | grep -q '<div id="root">'
 owner_rows="$(docker exec "$db_container" psql -tA -U vektor -d vektor_smoke -p "$db_port" \
   -c "select count(*) from users where id = '00000000-0000-4000-8000-000000000001'")"
 test "$owner_rows" = 1
+
+step 'Backups: image, schedule, retention, failure handling and restore check'
+docker build "${build_net[@]}" -t "$backup_image" docker/backup
+if [[ "$(uname -s)" == Linux ]]; then
+  backup_net='--network host'
+else
+  backup_net=''
+fi
+BACKUP_IMAGE="$backup_image" BACKUP_CONTAINER="$backup_container" NET_ARGS="$backup_net"   PG_ENV="-e PGHOST=$db_host_from_app -e PGPORT=$db_port -e PGUSER=vektor -e PGPASSWORD=vektor -e PGDATABASE=vektor_e2e"   bash ci/backup-check.sh
 
 step 'All checks passed'
