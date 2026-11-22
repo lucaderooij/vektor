@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-22T12:00:00Z",
+  "generatedAt": "2026-11-22T18:00:00Z",
   "title": "Design System: Vektor",
   "extensions": {
     "colorMeta": {
@@ -207,7 +207,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "The screen title (h1) and the open exercise name on the workout screen."
+        "purpose": "The screen title (h1), the open exercise name on the workout screen, and the workout's date on the workout detail."
       },
       "title": {
         "displayName": "Title",
@@ -215,19 +215,19 @@
       },
       "row-title": {
         "displayName": "Row title",
-        "purpose": "List row titles and empty-state headings."
+        "purpose": "List row titles (exercise names, history dates), exercise names on the workout detail, and empty-state headings."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Descriptions, empty-state copy, button labels."
+        "purpose": "Descriptions, empty-state copy, notice text, button labels."
       },
       "meta": {
         "displayName": "Meta",
-        "purpose": "Row subtitles in Mist."
+        "purpose": "Row subtitles in Mist, including history rows (16:04 · 2 exercises · 5 sets · 58 min)."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase tracked units, header metadata, set-cell labels (Set N; Now in orange), section labels."
+        "purpose": "Uppercase tracked units, header metadata (elapsed time; start time · duration on the detail), set-cell labels (Set N; Now in orange), section labels such as History, field labels."
       },
       "wordmark": {
         "displayName": "Wordmark",
@@ -274,6 +274,11 @@
         "name": "open-exercise-frame",
         "value": "background: rgb(43 31 69 / 0.25); border: 1px solid rgb(167 139 250 / 0.5)",
         "purpose": "The one open exercise on the workout screen."
+      },
+      {
+        "name": "notice-band",
+        "value": "background: var(--color-raised); border-bottom: 1px solid var(--color-line)",
+        "purpose": "App-wide notices above the screen (connection, update, install hint); full-width bands, never boxed panels."
       }
     ],
     "motion": [
@@ -346,9 +351,9 @@
       "name": "List Rows",
       "kind": "custom",
       "refersTo": "list-row",
-      "description": "Hairline-separated rows with a violet letter chip, title, subtitle and a trailing done tick or chevron; an Add row closes the workout list.",
-      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-chip\">A</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Bench press</span><span class=\"ds-row-sub\">3 sets · top 82.5 × 6</span></span><span class=\"ds-tick\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span></li><li><button class=\"ds-row ds-row-btn\"><span class=\"ds-chip\">B</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Overhead press</span><span class=\"ds-row-sub\">4 × 8 planned</span></span><svg class=\"ds-chev\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button class=\"ds-row ds-row-btn ds-row-add\"><span class=\"ds-chip\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></span>Add exercise</button></li></ul>",
-      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; background: var(--color-ground, #0d0a12); font-family: var(--font-sans); font-feature-settings: 'tnum'; } .ds-rows > li { border-top: 1px solid var(--color-line, #352c40); } .ds-row { display: flex; min-height: 58px; width: 100%; align-items: center; gap: 14px; padding: 0 20px; text-align: left; } .ds-row-btn { background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; } .ds-row-btn:hover { background: var(--color-raised, #1a1326); } .ds-row-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-chip { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 4px; background: var(--color-violet-soft, #2b1f45); color: var(--color-violet, #a78bfa); font-size: 12px; font-weight: 600; } .ds-row-text { display: flex; min-width: 0; flex: 1; flex-direction: column; } .ds-row-title { font-size: 16px; font-weight: 500; color: var(--color-ink, #f3f0f7); } .ds-row-sub { font-size: 13px; color: var(--color-mute, #a39baf); } .ds-tick { display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-orange, #ff6b1a); color: var(--color-on-orange, #0d0a12); } .ds-chev { color: var(--color-mute, #a39baf); } .ds-row-add { font-size: 16px; font-weight: 500; color: var(--color-violet, #a78bfa); }"
+      "description": "Hairline-separated rows with a violet letter chip, title, subtitle and a trailing done tick or chevron; an Add row closes the workout list. History rows drop the chip: date title, start time · exercises · sets · duration meta, chevron.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-chip\">A</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Bench press</span><span class=\"ds-row-sub\">3 sets · top 82.5 × 6</span></span><span class=\"ds-tick\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span></li><li><button class=\"ds-row ds-row-btn\"><span class=\"ds-chip\">B</span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Overhead press</span><span class=\"ds-row-sub\">4 × 8 planned</span></span><svg class=\"ds-chev\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button class=\"ds-row ds-row-btn ds-row-add\"><span class=\"ds-chip\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></span>Add exercise</button></li><li><a class=\"ds-row ds-row-btn\" href=\"#\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Sun 22 Nov</span><span class=\"ds-row-sub\">16:04 · 2 exercises · 5 sets · 58 min</span></span><svg class=\"ds-chev\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a></li></ul>",
+      "css": ".ds-rows { list-style: none; border-bottom: 1px solid var(--color-line, #352c40); margin: 0; padding: 0; background: var(--color-ground, #0d0a12); font-family: var(--font-sans); font-feature-settings: 'tnum'; } .ds-rows > li { border-top: 1px solid var(--color-line, #352c40); } .ds-row { display: flex; min-height: 58px; width: 100%; align-items: center; gap: 14px; padding: 0 20px; text-align: left; } .ds-row-btn { text-decoration: none; background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; } .ds-row-btn:hover { background: var(--color-raised, #1a1326); } .ds-row-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-chip { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 4px; background: var(--color-violet-soft, #2b1f45); color: var(--color-violet, #a78bfa); font-size: 12px; font-weight: 600; } .ds-row-text { display: flex; min-width: 0; flex: 1; flex-direction: column; } .ds-row-title { font-size: 16px; font-weight: 500; color: var(--color-ink, #f3f0f7); } .ds-row-sub { font-size: 13px; color: var(--color-mute, #a39baf); } .ds-tick { display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-orange, #ff6b1a); color: var(--color-on-orange, #0d0a12); } .ds-chev { color: var(--color-mute, #a39baf); } .ds-row-add { font-size: 16px; font-weight: 500; color: var(--color-violet, #a78bfa); }"
     },
     {
       "name": "Open Exercise",
@@ -362,7 +367,7 @@
       "name": "Number Stepper",
       "kind": "input",
       "refersTo": "number-stepper",
-      "description": "A big light typable number with violet minus and plus below; RIR may be empty, shown as a Mist dash.",
+      "description": "A big light typable number with violet minus and plus below; RIR may be empty, shown as a Mist dash. Known WebKit limit: Safari on iPhone ignores the selection colour inside the field.",
       "html": "<div class=\"ds-stepper\"><span class=\"ds-stepper-unit\">KG</span><input class=\"ds-stepper-input\" inputmode=\"decimal\" value=\"42.5\" aria-label=\"Weight (kg)\"><div class=\"ds-stepper-signs\"><button aria-label=\"Decrease weight\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button aria-label=\"Increase weight\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button></div></div>",
       "css": ".ds-stepper { display: flex; flex-direction: column; overflow: hidden; width: 120px; border-radius: 6px; border: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); font-feature-settings: 'tnum'; } .ds-stepper:focus-within { border-color: var(--color-violet, #a78bfa); box-shadow: 0 0 0 1px var(--color-violet, #a78bfa); } .ds-stepper-unit { padding-top: 8px; text-align: center; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute, #a39baf); } .ds-stepper-input { width: 100%; box-sizing: border-box; background: transparent; border: none; padding: 0 4px 4px; text-align: center; font-family: inherit; font-size: 36px; line-height: 1.15; font-weight: 300; letter-spacing: -0.04em; color: var(--color-ink, #f3f0f7); caret-color: var(--color-orange, #ff6b1a); } .ds-stepper-input:focus { outline: none; } .ds-stepper-signs { display: flex; border-top: 1px solid var(--color-line, #352c40); } .ds-stepper-signs button { display: flex; min-height: 44px; flex: 1; align-items: center; justify-content: center; background: transparent; border: none; color: var(--color-violet, #a78bfa); cursor: pointer; } .ds-stepper-signs button + button { border-left: 1px solid var(--color-line, #352c40); } .ds-stepper-signs button:hover { background: var(--color-raised, #1a1326); } .ds-stepper-signs button:active { background: var(--color-line, #352c40); } .ds-stepper-signs button:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: -2px; } .ds-stepper-input::placeholder { color: var(--color-mute, #a39baf); } .ds-stepper-input::selection { background: var(--color-violet-soft, #2b1f45); color: var(--color-ink, #f3f0f7); }"
     },
@@ -383,12 +388,28 @@
       "css": ".ds-rail { display: flex; flex-direction: column; gap: 4px; width: 224px; padding: 24px 12px; border-right: 1px solid var(--color-line, #352c40); background: var(--color-ground, #0d0a12); font-family: var(--font-sans); } .ds-wordmark { margin: 0; padding: 0 12px 32px; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; color: var(--color-ink, #f3f0f7); } .ds-rail-item { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--color-mute, #a39baf); text-decoration: none; } .ds-rail-item:hover { color: var(--color-ink, #f3f0f7); } .ds-rail-item:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-rail-item.is-active { color: var(--color-ink, #f3f0f7); border-color: rgb(167 139 250 / 0.6); background: rgb(43 31 69 / 0.4); }"
     },
     {
+      "name": "Back Link",
+      "kind": "nav",
+      "refersTo": "back-link",
+      "description": "44 px violet link to the parent tab above a sub-screen header, e.g. ‹ Workouts on the workout detail.",
+      "html": "<a class=\"ds-back\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg>Workouts</a>",
+      "css": ".ds-back { display: inline-flex; min-height: 44px; align-items: center; gap: 4px; margin-left: 8px; padding: 12px 12px 0; font-family: var(--font-sans); font-size: 14px; font-weight: 500; color: var(--color-violet, #a78bfa); text-decoration: none; } .ds-back:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; }"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "App-wide notice band above the screen: connection lost, update ready (Later as ghost, Reload as secondary), iPhone install hint.",
+      "html": "<div class=\"ds-notice\"><span class=\"ds-notice-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg></span><div class=\"ds-notice-body\"><p>A new version of Vektor is ready.</p><div class=\"ds-notice-actions\"><button class=\"ds-n-btn ds-n-ghost\">Later</button><button class=\"ds-n-btn ds-n-secondary\">Reload</button></div></div></div>",
+      "css": ".ds-notice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--color-line, #352c40); background: var(--color-raised, #1a1326); color: var(--color-ink, #f3f0f7); font-family: var(--font-sans); font-size: 15px; } .ds-notice-icon { margin-top: 2px; flex: none; color: var(--color-violet, #a78bfa); } .ds-notice-body { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .ds-notice-body p { margin: 0; flex: 1; } .ds-notice-actions { display: flex; gap: 8px; } .ds-n-btn { min-height: 48px; padding: 0 20px; border-radius: 6px; font: inherit; font-weight: 600; background: transparent; cursor: pointer; transition: background-color 150ms ease-out; } .ds-n-ghost { border: none; color: var(--color-violet, #a78bfa); } .ds-n-secondary { border: 1px solid var(--color-control, #6b6378); color: var(--color-ink, #f3f0f7); } .ds-n-btn:hover { background: var(--color-raised, #1a1326); } .ds-n-btn:active { background: var(--color-line, #352c40); } .ds-n-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; }"
+    },
+    {
       "name": "Dialog",
       "kind": "custom",
       "refersTo": "dialog",
-      "description": "Native modal for confirmations; safe choice focused first.",
+      "description": "Native modal for confirmations and small forms; the safe choice (Cancel) is focused first, and a destructive action in a form dialog sits on the left.",
       "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dt\"><div class=\"ds-dialog-body\"><h2 id=\"ds-dt\">Delete this workout?</h2><p>This cannot be undone.</p></div><div class=\"ds-dialog-actions\"><button class=\"ds-d-btn\">Cancel</button><button class=\"ds-d-btn ds-d-danger\">Delete</button></div></div>",
-      "css": ".ds-dialog { width: min(100% - 32px, 400px); border-radius: 6px; border: 1px solid var(--color-line, #352c40); background: var(--color-raised, #1a1326); color: var(--color-ink, #f3f0f7); font-family: var(--font-sans); } .ds-dialog-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 0; } .ds-dialog-body h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; } .ds-dialog-body p { margin: 0; font-size: 15px; color: var(--color-mute, #a39baf); } .ds-dialog-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--color-line, #352c40); padding: 12px; } .ds-d-btn { min-height: 48px; padding: 0 20px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; background: transparent; color: var(--color-ink, #f3f0f7); border: 1px solid var(--color-control, #6b6378); cursor: pointer; } .ds-d-btn:hover { background: var(--color-line, #352c40); } .ds-d-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-d-danger { color: var(--color-danger, #ff7b7b); border-color: rgb(255 123 123 / 0.7); } .ds-d-danger:hover { background: rgb(255 123 123 / 0.1); }"
+      "css": ".ds-dialog { width: min(100% - 32px, 400px); border-radius: 6px; border: 1px solid var(--color-line, #352c40); background: var(--color-raised, #1a1326); color: var(--color-ink, #f3f0f7); font-family: var(--font-sans); } .ds-dialog-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 0; } .ds-dialog-body h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; } .ds-dialog-body p { margin: 0; font-size: 15px; color: var(--color-mute, #a39baf); } .ds-dialog-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--color-line, #352c40); padding: 12px 20px; } .ds-d-btn { min-height: 48px; padding: 0 20px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; background: transparent; color: var(--color-ink, #f3f0f7); border: 1px solid var(--color-control, #6b6378); cursor: pointer; } .ds-d-btn:hover { background: var(--color-raised, #1a1326); } .ds-d-btn:active { background: var(--color-line, #352c40); } .ds-d-btn:focus-visible { outline: 2px solid var(--color-violet, #a78bfa); outline-offset: 2px; } .ds-d-danger { color: var(--color-danger, #ff7b7b); border-color: rgb(255 123 123 / 0.7); } .ds-d-danger:hover { background: rgb(255 123 123 / 0.1); }"
     }
   ],
   "narrative": {
@@ -435,7 +456,7 @@
       },
       {
         "name": "The Hairline Rule",
-        "body": "Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception, and there is only ever one.",
+        "body": "Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices above the screen are full-width Raised Plum bands closed by a hairline, never boxed panels.",
         "section": "elevation"
       },
       {
@@ -458,7 +479,7 @@
       "**Do** turn the logged-set entrance off under reduced motion; it is the only authored animation."
     ],
     "donts": [
-      "**Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception, and only one is open at a time.",
+      "**Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception within a screen, and only one is open at a time (app notices are full-width bands, not panels).",
       "**Don't** mark more than one set cell as Now, or use Ember Tint anywhere but the Now cell.",
       "**Don't** use radii other than 4 or 6 px (the done tick's circle is the only exception).",
       "**Don't** put one-sided coloured stripes on rows, cells or panels; the active tab's full-width top hairline is the only edge accent.",
