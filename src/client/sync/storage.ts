@@ -40,3 +40,42 @@ export function memoryKeyValue(): KeyValue {
     },
   };
 }
+
+interface Storage {
+  ops: OpStore;
+  kv: KeyValue;
+}
+
+/**
+ * Storage that survives a dropped database connection (WebKit loses it after the app has been
+ * in the background): a failed call reopens the database once and is tried again.
+ */
+export async function reopening(open: () => Promise<Storage | null>): Promise<Storage | null> {
+  let current = await open();
+  if (current === null) return null;
+
+  async function call<R>(run: (s: Storage) => Promise<R>): Promise<R> {
+    const used = current;
+    if (used === null) throw new Error('Storage is not available');
+    try {
+      return await run(used);
+    } catch {
+      // Another call may have reopened it already.
+      if (current === used) current = await open();
+      if (current === null) throw new Error('Storage could not be reopened');
+      return run(current);
+    }
+  }
+
+  return {
+    ops: {
+      all: () => call((s) => s.ops.all()),
+      put: (op) => call((s) => s.ops.put(op)),
+      delete: (opId) => call((s) => s.ops.delete(opId)),
+    },
+    kv: {
+      get: (key) => call((s) => s.kv.get(key)),
+      set: (key, value) => call((s) => s.kv.set(key, value)),
+    },
+  };
+}

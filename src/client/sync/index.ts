@@ -6,7 +6,8 @@ import { createSyncRunner, httpSend } from './engine.ts';
 import { openIdb } from './idb.ts';
 import { Outbox } from './outbox.ts';
 import { restoreQueryCache, startPersisting } from './persist.ts';
-import { memoryKeyValue, memoryOpStore, type OpStore } from './storage.ts';
+import type { Op } from './ops.ts';
+import { memoryKeyValue, memoryOpStore, reopening, type OpStore } from './storage.ts';
 
 // Memory until IndexedDB is open; changes made in between are copied over.
 let opStore: OpStore = memoryOpStore();
@@ -73,14 +74,47 @@ export function kickSync(): void {
   runner.kick();
 }
 
+export type StorageState = 'opening' | 'device' | 'memory';
+let storageState: StorageState = 'opening';
+const storageListeners = new Set<() => void>();
+
+/** Where changes are kept: on the device, or (IndexedDB unavailable) only in memory. */
+export const storage = {
+  state: (): StorageState => storageState,
+  subscribe: (listener: () => void): (() => void) => {
+    storageListeners.add(listener);
+    return () => {
+      storageListeners.delete(listener);
+    };
+  },
+};
+
+function setStorageState(next: StorageState) {
+  storageState = next;
+  for (const listener of storageListeners) listener();
+}
+
+const OPEN_TIMEOUT_MS = 3000;
+
 /** Opens storage, restores the saved cache and outbox, and starts syncing. */
 export async function initSync(): Promise<void> {
-  const idb = await openIdb();
+  // WebKit's IndexedDB open can hang: after a few seconds, carry on in memory.
+  const idb = await Promise.race([
+    reopening(openIdb).catch(() => null),
+    new Promise<null>((resolve) =>
+      setTimeout(() => {
+        resolve(null);
+      }, OPEN_TIMEOUT_MS),
+    ),
+  ]);
   const kv = idb?.kv ?? memoryKeyValue();
   if (idb) {
-    for (const op of outbox.snapshot().ops) await idb.ops.put(op);
+    // Switch first, so a change made during the copy goes straight to the device.
+    const early = opStore;
     opStore = idb.ops;
+    for (const record of await early.all()) await idb.ops.put(record as Op);
   }
+  setStorageState(idb ? 'device' : 'memory');
   try {
     await restoreQueryCache(queryClient, kv, Date.now());
   } catch {

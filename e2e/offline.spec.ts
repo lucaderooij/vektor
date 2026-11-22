@@ -167,6 +167,86 @@ test("logs a whole workout while the server can't be reached, then syncs", async
   expect(JSON.stringify(exercises)).toContain(created);
 });
 
+test('a workout started online stays visible when reopened while the server is down', async ({
+  page,
+  context,
+  request,
+}) => {
+  test.setTimeout(90_000);
+  const row = unique('Barbell row');
+  await createExercise(request, row);
+  let serverDown = false;
+  await context.route('**/api/**', (route) =>
+    serverDown ? route.abort('connectionrefused') : route.continue(),
+  );
+  await loadData(page, row);
+
+  // Started and first set logged with the server up: these sync straight away.
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await pickExercise(page, row);
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  await expect(page.getByRole('button', { name: /^Set 1[^0-9]/ })).toBeVisible();
+  await expect(page.getByText(/waiting to sync|Syncing/)).toBeHidden({ timeout: 20_000 });
+
+  // The PC goes away; a refetch fails before the next set.
+  serverDown = true;
+  await page.getByRole('link', { name: 'Workouts' }).first().click();
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  await expect(page.getByText("Can't reach Vektor.")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Log set 2' }).click();
+  await expect(page.getByRole('button', { name: /^Set 2[^0-9]/ })).toBeVisible();
+  await page.waitForTimeout(1500); // the saved cache is written within a second
+
+  await page.close();
+  const app = await context.newPage();
+  await app.goto('/workout');
+  await expect(app.getByRole('heading', { level: 2, name: row })).toBeVisible();
+  await expect(app.getByRole('button', { name: /^Set 1[^0-9]/ })).toBeVisible();
+  await expect(app.getByRole('button', { name: /^Set 2[^0-9]/ })).toBeVisible();
+});
+
+test('changes the server refuses are kept until discarding them is confirmed', async ({
+  page,
+  context,
+  request,
+}) => {
+  const press = unique('Overhead press');
+  await createExercise(request, press);
+  let refuseSets = false;
+  await context.route('**/api/**', (route) =>
+    refuseSets && route.request().method() === 'POST' && route.request().url().endsWith('/sets')
+      ? route.fulfill({
+          status: 404,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            error: { code: 'not_found', message: 'Workout exercise not found.' },
+          }),
+        })
+      : route.continue(),
+  );
+  await loadData(page, press);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await pickExercise(page, press);
+
+  refuseSets = true;
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  const notice = page.getByText("1 change couldn't be saved.");
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+
+  const dismiss = page
+    .getByRole('alert')
+    .filter({ hasText: "couldn't be saved" })
+    .getByRole('button', { name: 'Dismiss' });
+  await dismiss.click();
+  const confirm = page.getByRole('dialog', { name: 'Discard the unsaved change?' });
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await expect(notice).toBeVisible();
+
+  await dismiss.click();
+  await confirm.getByRole('button', { name: 'Discard' }).click();
+  await expect(notice).toBeHidden();
+});
+
 test.describe('device offline', () => {
   // Playwright's WebKit does not run service workers; the iPhone is checked by hand.
   test.skip(({ browserName }) => browserName === 'webkit', 'Service workers need Chromium here');

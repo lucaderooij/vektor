@@ -1,9 +1,10 @@
 import { CircleAlert, CloudOff, CloudUpload, RefreshCw, Share, WifiOff, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '../components/Button.tsx';
-import { outbox } from '../sync/index.ts';
+import { Dialog } from '../components/Dialog.tsx';
+import { outbox, storage } from '../sync/index.ts';
 import { SyncTriggers } from '../sync/SyncTriggers.tsx';
 import { useOutbox } from '../sync/useOutbox.ts';
 import { shouldShowIosInstallHint } from './install-hint.ts';
@@ -94,6 +95,8 @@ function ConnectionNotice() {
 function RejectedNotice() {
   const { t } = useTranslation();
   const { rejected } = useOutbox();
+  const [confirming, setConfirming] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   if (rejected === 0) return null;
   return (
     <div role="alert">
@@ -105,13 +108,62 @@ function RejectedNotice() {
           <span className="text-mute">{t('pwa.rejectedBody', { count: rejected })}</span>
         </p>
         <Button
+          ref={opener}
           variant="ghost"
           onClick={() => {
-            void outbox.dismissRejected();
+            setConfirming(true);
           }}
         >
           {t('pwa.dismiss')}
         </Button>
+      </Notice>
+      {/* Discarding can't be undone: the changes exist only on this device. */}
+      <Dialog
+        open={confirming}
+        onClose={() => {
+          setConfirming(false);
+        }}
+        title={t('pwa.discardTitle', { count: rejected })}
+        description={t('pwa.discardBody', { count: rejected })}
+        returnFocusRef={opener}
+        actions={
+          <>
+            <Button
+              autoFocus
+              onClick={() => {
+                setConfirming(false);
+              }}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setConfirming(false);
+                void outbox.dismissRejected();
+              }}
+            >
+              {t('pwa.discard')}
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+/** IndexedDB couldn't be opened: changes live only as long as this page does. */
+function StorageNotice() {
+  const { t } = useTranslation();
+  const state = useSyncExternalStore(storage.subscribe, storage.state);
+  if (state !== 'memory') return null;
+  return (
+    <div role="alert">
+      <Notice icon={<CircleAlert size={18} strokeWidth={1.75} aria-hidden="true" />}>
+        <p>
+          <strong className="font-semibold text-ink">{t('pwa.memoryOnly')}</strong>{' '}
+          <span className="text-mute">{t('pwa.memoryOnlyBody')}</span>
+        </p>
       </Notice>
     </div>
   );
@@ -197,6 +249,7 @@ export function Notices() {
     <div>
       <SyncTriggers />
       <ConnectionNotice />
+      <StorageNotice />
       <RejectedNotice />
       <UpdateNotice />
       <IosInstallHint />
