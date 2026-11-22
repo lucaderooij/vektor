@@ -2,6 +2,37 @@
 
 One entry per completed step, newest first.
 
+## Step 8 — Backups (2026-11-22) · version 1 complete
+
+**What changed**
+- A `backup` service on its own small image (the official Postgres image plus four scripts; no
+  third-party backup tool) writes a `pg_dump` to `D:ektor-backup` every day after 03:00
+  (Amsterdam time).
+- Catch-up when the newest backup is over 24 hours old, checked at start-up and every hour, so a
+  sleeping PC doesn't miss days.
+- 14 days are kept. A failed dump never replaces or deletes a good backup.
+- On demand: `docker compose exec backup backup.sh`.
+- Check a backup: `docker compose exec backup verify.sh /backups/<file>`. This restores it into
+  a throwaway database and compares every table.
+- Restore into the live database: stop the app, run `restore.sh <file> vektor --force`, start the
+  app (see the README).
+- CI checks all of this on every validation:
+  - the start-up catch-up and the daily 03:00 rule;
+  - no duplicate backups;
+  - 14-day retention;
+  - failure handling;
+  - a full restore that matches every table's row count and checksum.
+- [PR #12](https://github.com/Alpacode-projects/vektor/pull/12), Validate green.
+
+**How to see it**
+- `D:ektor-backup` exists and holds the first backups, one from start-up and one on demand.
+  A restore check of the on-demand backup matched every table.
+
+**Needs attention**
+- Backups stay on this PC only. Copies elsewhere and encryption are on the To do list (Future 5).
+- The 03:00 run itself hasn't happened yet. CI checks its rule by simulating the hour, and the
+  folder should show a new file each morning.
+
 ## Step 7 — History (2026-11-22)
 
 **What changed**
