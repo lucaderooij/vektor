@@ -49,15 +49,17 @@ for real once the exercise knowledge base exists (a later step).
   and delete sets with weight (kg, 2.5 kg steps, 0 = bodyweight), reps and optional RIR (0.5
   steps); remove an exercise; finish or discard a workout; history newest first with detail,
   edit and delete. Deletes ask for confirmation; there is no undo.
-- Effort is stored as RPE and shown as RIR (RIR = 10 − RPE).
-- Metric units only. English UI for now; every user-facing string goes through i18n (Dutch
-  later).
+- Effort is stored as RPE and shown as RIR or RPE, as chosen in Settings (RIR = 10 − RPE).
+- Settings (per user, Future 2): units metric or imperial (weights always stored in kg),
+  effort RIR or RPE, theme dark (Night) or light (Day), language English or Dutch. Every
+  user-facing string goes through i18n and exists in both languages.
 - No paid services, analytics, trackers, ads or telemetry; nothing that can't be self-hosted.
   No third-party font or asset CDNs at runtime.
-- Later (designed for, not built): home tab, routine builder, workout-session extras, progress
-  tab with charts, PRs, favourites and badges, knowledge base, accounts, settings (theme incl.
-  dark mode, language, RIR/RPE, timezone), offline saving. Navigation must leave room for Home,
-  Routines, Progress, Knowledge and Settings beside Workouts and Exercises.
+- Built since version 1: offline saving (Future 1) and settings (Future 2).
+- Later (designed for, not built): automatic timezone, home tab, routine builder,
+  workout-session extras, progress tab with charts, PRs, favourites and badges, knowledge base,
+  accounts. Navigation must leave room for Home, Routines, Progress and Knowledge beside
+  Workouts, Exercises and Settings.
 
 ## Brand Commitments
 

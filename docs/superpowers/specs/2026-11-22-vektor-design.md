@@ -66,7 +66,7 @@ public internet access, own domain.
   means `fnm install 24` and updating that PATH entry. Git and Docker Desktop are present.
 - **Devices:** the owner uses an iPhone 17 (iOS 27.2.1, Safari 27.2). The PWA must work on both
   iPhone and Android, and on desktop browsers.
-- **Units:** metric only (kg).
+- **Units:** metric only (kg) in v1. Future 2 adds a metric/imperial setting; weights stay stored in kg.
 - **Language:** English in v1; Dutch later. All UI text goes through the translation layer from day one.
 - **Tools:** Superpowers workflow (brainstorm → plan → TDD → verification); Impeccable for all
   UI work, starting with `/impeccable init` once the project exists.
@@ -182,11 +182,12 @@ offline queue can retry requests safely. Every table also has `updated_at`, so o
 | `exercises` | id, user_id (nullable), name, source (`custom`), created_at, archived_at | knowledge-base exercises: `user_id` null, `source = library`, plus muscles, equipment, form, tips, alternatives, citations in related tables |
 | `workouts` | id, user_id, started_at, ended_at (null = in progress), timezone, created_at | `routine_id` / `planned_workout_id`, duration and volume stats |
 | `workout_exercises` | id, workout_id, exercise_id, position, created_at | reordering uses `position`; notes |
-| `sets` | id, workout_exercise_id, position, weight_kg numeric(6,2) ≥ 0, reps int ≥ 0, rpe numeric(3,1) null, created_at | planned vs completed fields added by migration |
+| `sets` | id, workout_exercise_id, position, weight_kg numeric(6,2) ≥ 0 (numeric(8,4) since Future 2), reps int ≥ 0, rpe numeric(3,1) null, created_at | planned vs completed fields added by migration |
+| `user_settings` (Future 2) | user_id (PK), weight_unit kg/lb, effort_unit rir/rpe, theme dark/light, language en/nl | no row = defaults (kg, RIR, dark, English); timezone joins in Future 3 |
 
 Rules:
 - Exercise names are unique per user, case-insensitive, trimmed, 1–80 characters.
-- `weight_kg` is the **added** load; 0 = bodyweight only. Up to 2 decimals (1.25 kg plates).
+- `weight_kg` is the **added** load; 0 = bodyweight only. Up to 2 decimals (1.25 kg plates) in v1; 4 decimals since Future 2, so a weight entered in pounds (1 lb = 0.45359237 kg exactly) shows the same number again.
 - **Effort:** stored once as RPE on the RIR-based RPE scale (RPE 10 = 0 reps in reserve,
   RPE 9 = 1 RIR, …; half points allowed), so RIR = 10 − RPE. Source: Zourdos et al. (2016),
   *J Strength Cond Res* 30(1):267–275. v1 shows effort as **RIR** with +/− buttons; the later
@@ -208,6 +209,7 @@ with proper status codes. All input validated with the shared Zod schemas.
 - `POST /api/workouts` (start) · `GET /api/workouts/active` · `GET /api/workouts?status=completed&cursor=` (newest first, paginated) · `GET /api/workouts/:id` (with exercises and sets) · `PATCH /api/workouts/:id` (finish) · `DELETE /api/workouts/:id`
 - `POST /api/workouts/:id/exercises` · `DELETE /api/workouts/:id/exercises/:weId`
 - `POST /api/workout-exercises/:weId/sets` · `PATCH /api/sets/:id` · `DELETE /api/sets/:id`
+- `GET /api/settings` · `PATCH /api/settings` (Future 2; partial, upserts, returns all settings)
 
 Exact route shapes are the builder's call as long as the behaviour above holds.
 
@@ -226,6 +228,7 @@ DESIGN.md); the text below is structure only.
 - **Workout detail:** exercises and sets of a completed workout; edit/delete sets, remove
   exercises, delete the workout.
 - **Exercises:** list, add, rename, delete.
+- **Settings (Future 2):** units, effort unit, theme and language; see `docs/superpowers/specs/2026-11-22-future-2-settings-design.md`.
 - Touch targets ≥ 44 px, WCAG 2.2 AA, usable one-handed.
 - *(Builder's call:)* +/− steps are 2.5 kg for weight, 1 for reps, 0.5 for RIR; any value can
   also be typed. A new set is pre-filled with the previous set of the same exercise in this
