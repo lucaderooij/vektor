@@ -188,6 +188,17 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     height: "44px"
+  back-link:
+    textColor: "{colors.violet}"
+    height: "44px"
+  text-link:
+    textColor: "{colors.violet}"
+    height: "44px"
+  notice:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    padding: "12px 20px"
 ---
 
 # Design System: Vektor
@@ -219,12 +230,12 @@ A dark, violet-cast neutral field with two disciplined accents: a soft lavender 
 - **Ember Tint** (orange-soft): the ground of the Now cell on the workout screen, and nothing else. Signal Orange, Night Ink and Mist on it are tested pairs.
 
 ### Secondary
-- **Catalogue Violet** (violet): identity and control. Letter chips, stepper minus and plus signs, ghost buttons, active-tab hairline and icon, focus ring.
+- **Catalogue Violet** (violet): identity and control. Letter chips, stepper minus and plus signs, ghost buttons, back and text links, active-tab hairline and icon, focus ring.
 - **Violet Dusk** (violet-soft): chip ground, text selection (pages and inputs alike), the active rail item's tint (at 40 %) and the open exercise's tint (at 25 %). Night Ink and Mist on it are tested pairs.
 
 ### Neutral
 - **Night Ground** (ground): the page, the tab bar, the rail, stepper wells.
-- **Raised Plum** (raised): dialogs and hover/pressed surfaces. Never a card behind content at rest.
+- **Raised Plum** (raised): dialogs, hover/pressed surfaces and the full-width notice band above the screen. Never a card behind content at rest.
 - **Hairline** (line): every rule and divider; also the pressed state of quiet buttons.
 - **Control Edge** (control): the border of secondary buttons; 3:1 against the ground (WCAG 1.4.11).
 - **Night Ink** (ink): primary text.
@@ -254,14 +265,14 @@ A dark, violet-cast neutral field with two disciplined accents: a soft lavender 
 ### Hierarchy
 - **Display** (300, 36px, 1.15, -0.04em): the numbers you log: stepper values for kg, reps and RIR.
 - **Headline** (600, 22px, -0.02em): the screen title (the page's h1).
-- **Headline** also names the open exercise on the workout screen (its h2), so the exercise being trained reads at screen-title weight.
-- **Title** (600, 18px, -0.01em): dialog titles. Row titles are 500 at 16px; empty-state headings 500 at 16px.
+- **Headline** also names the open exercise on the workout screen (its h2), so the exercise being trained reads at screen-title weight; on the workout detail the Headline is the workout's date.
+- **Title** (600, 18px, -0.01em): dialog titles. Row titles are 500 at 16px (exercise names, history dates, exercise names on the workout detail); empty-state headings 500 at 16px.
 - **Cell figure** (300, 21px, line-height 1, -0.03em): the weight inside a set cell: a small echo of the Display numeral.
 - **Cell reps** (400, 12px, Mist, normal tracking): the "× reps" that follows the cell figure on the same baseline.
 - **Cell note** (400, 11px, Mist, sentence case): the bottom line of a set cell ("RIR 2", "no RIR", or "Set 3" in the Now cell). Unlike Label it is not uppercase or tracked.
 - **Body** (400, 15px): descriptions and empty-state copy in Mist, capped near 42ch.
-- **Meta** (400, 13px): row subtitles in Mist (sets, top set, planned).
-- **Label** (500, 11px/16px, 0.08em, uppercase, Mist): units above stepper values, header metadata (e.g. the workout's elapsed minutes), set-cell labels ("Set 1"; "Now" in Signal Orange), section labels on the component reference.
+- **Meta** (400, 13px): row subtitles in Mist (sets, top set, planned; start time, exercises, sets and duration on history rows).
+- **Label** (500, 11px/16px, 0.08em, uppercase, Mist): units above stepper values, header metadata (e.g. the workout's elapsed minutes, or "16:04 · 58 min" on the detail), set-cell labels ("Set 1"; "Now" in Signal Orange), section labels such as History, and field labels.
 - **Wordmark** (600, 13px, 0.32em, uppercase, Ink): "VEKTOR" at the top of the desktop rail only.
 
 ### Named Rules
@@ -281,10 +292,10 @@ The letter column: every letter chip in a list sits on the 20 px gutter, includi
 
 ## Elevation & Depth
 
-Flat. There are no shadows. Depth is tonal and linear: hairline rules separate rows and sections, Raised Plum lifts only dialogs and hover/pressed states, and the native dialog backdrop dims the page to near-black at 72 %. The one framed area is the open exercise on the workout screen: a faint Violet Dusk tint inside a violet hairline, marking the exercise in hand; it replaces the row hairlines above and below it rather than adding to them.
+Flat. There are no shadows. Depth is tonal and linear: hairline rules separate rows and sections, Raised Plum lifts only dialogs, hover/pressed states and app notices, and the native dialog backdrop dims the page to near-black at 72 %. The one framed area is the open exercise on the workout screen: a faint Violet Dusk tint inside a violet hairline, marking the exercise in hand; it replaces the row hairlines above and below it rather than adding to them.
 
 ### Named Rules
-**The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception, and there is only ever one.
+**The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices above the screen are full-width Raised Plum bands closed by a hairline, never boxed panels.
 
 ### Motion
 One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out). Nothing else animates.
@@ -328,7 +339,12 @@ Quiet, confident, 48 px tall.
 ### Navigation
 - **Tab bar (under 768 px):** full width, top hairline, two equal items (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Workouts is also active on the workout in progress (/workout).
 - **Rail (from 768 px):** 224 px, right hairline, wordmark, 44 px items with icon and 14 px label; the active item gets a 60 % Violet border and a 40 % Violet Dusk tint with 6 px corners.
+- **Back link:** on screens below a tab (an installed iPhone app has no browser back): an 18 px chevron-left and the parent's name in 14 px medium Violet, 44 px tall, sitting just above the screen header on the letter column.
+- **Text link:** a 44 px tall Violet underlined link (4 px underline offset) under an empty state, e.g. back to Workouts when a workout is missing or none is in progress.
 - Icons are lucide-react, bundled, at 1.75 stroke.
+
+### Notices
+App-wide notices sit above the screen inside the main column: connection lost (offline or Vektor unreachable), an update ready after a deploy, and the iPhone install hint. Each is a full-width Raised Plum band with a bottom hairline, 12 px by 20 px padding and 15 px text: an 18 px leading icon, a semibold Ink lead followed by a Mist sentence, and its actions inline (Later as ghost, Reload as secondary; the install hint has a 44 px Mist dismiss cross, Ink on hover). Connection notices are a polite live region. An update never reloads by itself, so a workout is never interrupted.
 
 ### Dialog
 The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface, no focus outline on the dialog itself. Title, optional Mist description and an optional body (a form) over a hairline-topped action row; body and actions share the 20 px inset.
@@ -355,14 +371,14 @@ The workout in progress, at /workout. Header: Headline "Workout" with the elapse
 ### Workouts screen
 Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it.
 
-- **History:** a "History" section label (the section's h2, Label style), then completed workouts newest first as list rows: title is the date in the workout's own timezone ("Sun 22 Nov"; the year is added when it is not this year: "Sat, 22 Nov 2025"); Meta reads start time, exercises, sets and duration ("16:04 · 2 exercises · 5 sets · 58 min"); a Mist chevron. Rows link to the detail. 20 per page; "Show older workouts" (ghost) loads the next page. Empty: one Mist sentence on a top hairline.
+- **History:** a "History" section label (the section's h2, Label style), then completed workouts newest first as list rows: title is the date in the workout's own timezone ("Sun 22 Nov"; the year is added when it is not this year: "Sat, 22 Nov 2025"); Meta reads start time, exercises, sets and duration ("16:04 · 2 exercises · 5 sets · 58 min"); a Mist chevron; no letter chip. Rows link to the detail and the list closes with a bottom hairline. 20 per page; "Show older workouts" (ghost, not full width) 16 px under the list loads the next page. Empty: one 15 px Mist sentence on a top hairline, capped near 42ch; a load failure is a Mist sentence on a top hairline.
 - Dates and times use British English conventions for English (22 Nov, 16:04).
 
 ### Workout detail screen
-- **Header:** a 44 px violet "‹ Workouts" back link above the Headline (an installed iPhone app has no browser back), the date as the Headline, and Label meta with the start time and duration ("16:04 · 58 min").
-- **Exercises:** each on a top hairline with 16 px vertical padding: letter chip on the 20 px column, the name (16 px medium, h2), and a 44 px Mist trash button (Alarm Rose on hover) that removes the exercise after a confirmation. Under it the set cells (as on the workout screen, without a Now cell); tapping a cell opens the edit-set dialog (Save, Cancel, Delete). An exercise without sets says "No sets yet".
+- **Header:** the "‹ Workouts" Back link above the Headline, the date as the Headline, and Label meta with the start time and duration ("16:04 · 58 min").
+- **Exercises:** each on a top hairline with 16 px vertical padding: letter chip on the 20 px column, the name (16 px medium, h2), and a 44 px Mist trash button (Alarm Rose on hover) that removes the exercise after a confirmation. Under it the set cells (as on the workout screen, without a Now cell); tapping a cell opens the edit-set dialog (Save, Cancel, Delete). An exercise without sets says "No sets yet" in 13 px Mist; a workout without exercises shows it as an empty state.
 - **Closing action:** Delete workout (danger-quiet, full width) on a top hairline, confirming with Cancel focused; afterwards the screen returns to Workouts. No orange appears on this screen.
-- **Missing workout:** "This workout doesn't exist." with a link back to Workouts.
+- **Missing workout:** the header reads "Workout", an empty state says "This workout doesn't exist.", and a Text link "Back to Workouts" follows.
 
 ## Do's and Don'ts
 
@@ -380,7 +396,7 @@ Headline "Workouts", then one full-width primary action in a 20 px inset: Start 
 - **Do** turn the logged-set entrance off under reduced motion; it is the only authored animation.
 
 ### Don't:
-- **Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception, and only one is open at a time.
+- **Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception within a screen, and only one is open at a time (app notices are full-width bands, not panels).
 - **Don't** mark more than one set cell as Now, or use Ember Tint anywhere but the Now cell.
 - **Don't** use radii other than 4 or 6 px (the done tick's circle is the only exception).
 - **Don't** put one-sided coloured stripes on rows, cells or panels; the active tab's full-width top hairline is the only edge accent.
