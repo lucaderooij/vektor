@@ -6,7 +6,7 @@ One entry per completed step, newest first.
 
 **What changed**
 - A `backup` service on its own small image (the official Postgres image plus four scripts; no
-  third-party backup tool) writes a `pg_dump` to `D:ektor-backup` every day after 03:00
+  third-party backup tool) writes a `pg_dump` to `D:\vektor-backup` every day after 03:00
   (Amsterdam time).
 - Catch-up when the newest backup is over 24 hours old, checked at start-up and every hour, so a
   sleeping PC doesn't miss days.
@@ -25,7 +25,7 @@ One entry per completed step, newest first.
 - [PR #12](https://github.com/Alpacode-projects/vektor/pull/12), Validate green.
 
 **How to see it**
-- `D:ektor-backup` exists and holds the first backups, one from start-up and one on demand.
+- `D:\vektor-backup` exists and holds the first backups, one from start-up and one on demand.
   A restore check of the on-demand backup matched every table.
 
 **Needs attention**
