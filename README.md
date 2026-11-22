@@ -28,5 +28,6 @@ From a validated, clean `main`, with `.env` filled in from `.env.example`:
 docker compose up -d --build --wait
 ```
 
-The app is on http://127.0.0.1:3080 on this PC (`VEKTOR_LOCAL_PORT`). Migrations run on start-up.
+The app is on https://vektor.<tailnet>.ts.net from any device on the tailnet (Tailscale serve, HTTPS),
+and on http://127.0.0.1:3080 on this PC (`VEKTOR_LOCAL_PORT`). Migrations run on start-up.
 The development database is a separate Compose project (`vektor-dev`) and never touches this data.
