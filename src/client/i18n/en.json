@@ -15,7 +15,21 @@
   "exercises": {
     "title": "Exercises",
     "emptyTitle": "No exercises yet",
-    "emptyBody": "Exercises you add are listed here."
+    "emptyBody": "Exercises you add are listed here.",
+    "count_one": "{{count}} exercise",
+    "count_other": "{{count}} exercises",
+    "newLabel": "New exercise",
+    "newPlaceholder": "e.g. Bench press",
+    "add": "Add",
+    "editTitle": "Edit exercise",
+    "nameLabel": "Name",
+    "save": "Save",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "This can't be undone.",
+    "loading": "Loading exercises…",
+    "loadFailed": "Exercises couldn't be loaded.",
+    "retry": "Try again",
+    "savingOff": "Saving is off while Vektor can't be reached."
   },
   "fields": {
     "weight": {
@@ -76,5 +90,13 @@
     "installTitle": "Install Vektor",
     "installBody": "Tap Share, then Add to Home Screen.",
     "dismiss": "Dismiss"
+  },
+  "errors": {
+    "name_taken": "You already have an exercise with this name.",
+    "exercise_in_use": "This exercise is used in a workout, so it can't be deleted.",
+    "not_found": "This exercise no longer exists.",
+    "invalid_input": "Enter a name of 1 to 80 characters.",
+    "network": "Couldn't reach Vektor. Try again when you're back online.",
+    "unknown": "Something went wrong. Try again."
   }
 }

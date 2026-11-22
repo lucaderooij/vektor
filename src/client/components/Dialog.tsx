@@ -7,6 +7,8 @@ export interface DialogProps {
   description?: string;
   /** Buttons; put `autoFocus` on the safe choice (e.g. Cancel). */
   actions: ReactNode;
+  /** Optional body between the description and the actions, e.g. a form field. */
+  children?: ReactNode;
   /**
    * Element to focus when the dialog closes. Browsers return focus to the element that was
    * focused before opening, but WebKit (iPhone, Safari) does not focus a button on tap or click.
@@ -24,6 +26,7 @@ export function Dialog({
   title,
   description,
   actions,
+  children,
   returnFocusRef,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -46,7 +49,8 @@ export function Dialog({
         onClose();
         returnFocusRef?.current?.focus();
       }}
-      className="m-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 text-ink"
+      // Phones: near the top, so the actions stay above the on-screen keyboard. Wider: centred.
+      className="mx-auto mt-[max(env(safe-area-inset-top),16px)] mb-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 text-ink outline-none md:m-auto"
     >
       <div className="flex flex-col gap-2 px-5 pt-5">
         <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
@@ -57,8 +61,11 @@ export function Dialog({
             {description}
           </p>
         )}
+        {children}
       </div>
-      <div className="mt-5 flex justify-end gap-2 border-t border-line p-3">{actions}</div>
+      <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">
+        {actions}
+      </div>
     </dialog>
   );
 }

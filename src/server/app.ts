@@ -1,8 +1,12 @@
 import { Hono } from 'hono';
 import { apiError } from '../shared/api-error.ts';
+import { OWNER_USER_ID } from '../shared/owner.ts';
 import { mountClient } from './client.ts';
 import type { Db } from './db/types.ts';
+import { exerciseRoutes } from './features/exercises/routes.ts';
 import { mountHealth } from './health.ts';
+import type { ApiEnv } from './http.ts';
+import { ApiProblem } from './problem.ts';
 
 export interface AppOptions {
   db: Db;
@@ -14,10 +18,17 @@ function notFound() {
   return apiError('not_found', 'No such API route.');
 }
 
-function createApi(db: Db): Hono {
-  const api = new Hono();
+function createApi(db: Db): Hono<ApiEnv> {
+  const api = new Hono<ApiEnv>();
+
+  // No login in v1: every request is the owner. Accounts later set this from the session.
+  api.use('*', async (c, next) => {
+    c.set('userId', OWNER_USER_ID);
+    await next();
+  });
 
   mountHealth(api, db);
+  api.route('/exercises', exerciseRoutes(db));
 
   api.all('*', (c) => c.json(notFound(), 404));
 
@@ -33,6 +44,9 @@ export function createApp(options: AppOptions): Hono {
   if (options.clientDir !== undefined) mountClient(app, options.clientDir);
 
   app.onError((err, c) => {
+    if (err instanceof ApiProblem) {
+      return c.json(apiError(err.code, err.message), err.status);
+    }
     console.error(err);
     return c.json(apiError('internal', 'Internal server error.'), 500);
   });

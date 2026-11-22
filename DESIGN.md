@@ -189,14 +189,14 @@ A dark, violet-cast neutral field with two disciplined accents: a soft lavender 
 - **Night Ink-Black** (on-orange): text and the tick on orange.
 
 ### Destructive
-- **Alarm Rose** (danger): destructive actions only (delete), as text and a 70 % border; hover tints at 10 %, pressed at 15 %.
+- **Alarm Rose** (danger): destructive actions (delete), as text and a 70 % border; hover tints at 10 %, pressed at 15 %. Also the colour of inline validation and refusal messages (13 px text) and of an invalid field's border.
 
 ### Named Rules
 **The One Now Rule.** Orange appears only for Now, the single primary action on a screen, progress and the done tick. If two unrelated things are orange, one of them is wrong.
 
 **The Violet Hand Rule.** Violet names things and marks what you can operate: letter chips, control signs, active navigation, focus. It is never used for status or emphasis of prose.
 
-**The Danger Is Rare Rule.** Alarm Rose appears only on actions that destroy data, and those always confirm in a dialog.
+**The Danger Is Rare Rule.** Alarm Rose appears only where something is destroyed or refused: actions that destroy data (which always confirm in a dialog), inline validation and refusal messages, and the border of an invalid field. Never for emphasis or decoration.
 
 **The Tested Pair Rule.** Every text/background pair meets WCAG AA 4.5:1, enforced by `src/client/styles/tokens.test.ts`; hairlines keep at least 1.4:1 and control borders 3:1 against the ground. A new pair is added to that test before it ships.
 
@@ -264,6 +264,9 @@ Quiet, confident, 48 px tall.
 
 ### Inputs / Fields
 - **Number stepper:** a 6 px bordered well on Night Ground: Label unit on top, the Display numeral (typable, selected on focus, decimal or numeric keyboard, comma accepted), then a hairline and two 44 px sign buttons (minus, plus) in Violet split by a hairline. Focus turns the border violet with a 1 px violet ring. Values step and clamp without float noise: weight 2.5 kg steps to two decimals, reps whole numbers, RIR 0.5 steps from 0 to 9. Signs disable at the range ends (Ash at 50 %).
+- **Text field:** a Label-style label above a 48 px field: 6 px corners, Control Edge border, Night Ground, 16 px Ink text, 12 px side padding, Ash placeholder. Focus turns the border Violet with a 1 px Violet ring. An error shows as 13 px Alarm Rose text under the field (announced as an alert) and an Alarm Rose border; the field is marked invalid.
+- **Inline add:** a text field with its primary button beside it, the button top-aligned with the field (22 px below the label row). The button stays enabled while saving is possible; submitting an empty field focuses the field instead of adding.
+- **Status line:** 13 px Mist text under a form when an action is unavailable for a reason the owner can't see, e.g. "Saving is off while Vektor can't be reached."
 - Inputs are at least 16 px; the caret is orange.
 
 ### Navigation
@@ -272,7 +275,10 @@ Quiet, confident, 48 px tall.
 - Icons are lucide-react, bundled, at 1.75 stroke.
 
 ### Dialog
-The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface. Title and Mist description over a hairline-topped action row aligned right; the safe choice (Cancel) is focused first and focus returns to the opener on close, including on WebKit.
+The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface, no focus outline on the dialog itself. Title, optional Mist description and an optional body (a form) over a hairline-topped action row; body and actions share the 20 px inset.
+- **Placement:** on phones the dialog sits near the top (16 px or the safe area), so its actions stay above the on-screen keyboard; from 768 px it is centred.
+- **Focus:** a confirmation focuses the safe choice (Cancel) first; a form dialog focuses its field first. Focus returns to the opener on close, including on WebKit.
+- **Actions:** right-aligned; a destructive action in a form dialog sits on the left, apart from Cancel and the primary action. After a refusal (e.g. an exercise used in a workout) that action stays disabled for the rest of the dialog, with the refusal message shown in the body.
 
 ### Screen header and empty state
 - **Screen header:** Headline title left, optional Label metadata right, baseline-aligned.
@@ -306,6 +312,6 @@ The owner's layout rules for the active workout, to be built in step 6:
 - **Don't** put one-sided coloured stripes on rows, cells or panels; the active tab's full-width top hairline is the only edge accent.
 - **Don't** use hand-drawn or sketched marks, pen circles or scribbles.
 - **Don't** use orange for decoration, headings or a second action, or violet for status.
-- **Don't** use Alarm Rose for anything but destructive actions.
+- **Don't** use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.
 - **Don't** add a light theme yet; Night is the only theme in version 1.
 - **Don't** load fonts or icons from a CDN at runtime.
