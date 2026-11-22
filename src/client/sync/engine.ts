@@ -126,8 +126,14 @@ interface LockManagerLike {
   request(name: string, callback: () => Promise<void>): Promise<void>;
 }
 
-/** One sync at a time: a kick during a run asks for exactly one more run after it. */
-export function createSyncRunner(deps: EngineDeps): { kick(): void; running(): boolean } {
+/**
+ * One sync at a time: a kick during a run asks for exactly one more run after it.
+ * `onResult` hears how each run ended.
+ */
+export function createSyncRunner(
+  deps: EngineDeps,
+  onResult: (result: 'idle' | 'drained' | 'blocked') => void = () => undefined,
+): { kick(): void; running(): boolean } {
   let running = false;
   // Kicks asked for and kicks served: a kick during a run is served by one more run.
   let requested = 0;
@@ -143,7 +149,7 @@ export function createSyncRunner(deps: EngineDeps): { kick(): void; running(): b
         await exclusive(async () => {
           // Other tabs may have added ops since this tab last looked.
           await deps.outbox.load();
-          await syncOnce(deps);
+          onResult(await syncOnce(deps));
         });
       }
     } catch {

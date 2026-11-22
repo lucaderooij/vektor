@@ -258,4 +258,14 @@ describe('createSyncRunner', () => {
     expect(sends).toBe(2);
     expect(outbox.snapshot().pending).toBe(0);
   });
+
+  it("reports each run's result", async () => {
+    const { outbox, deps } = setup(() => ({ kind: 'retry' }));
+    const results: string[] = [];
+    await outbox.enqueue(start);
+    const runner = createSyncRunner(deps, (result) => results.push(result));
+    runner.kick();
+    await expect.poll(() => runner.running()).toBe(false);
+    expect(results).toEqual(['blocked']);
+  });
 });

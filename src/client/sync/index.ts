@@ -46,13 +46,20 @@ async function findExerciseIdByName(name: string): Promise<string | null> {
   return exercises.find((e) => e.name.toLowerCase() === wanted)?.id ?? null;
 }
 
-const runner = createSyncRunner({
-  outbox,
-  send: httpSend,
-  findExerciseIdByName,
-  refetch: refetchAll,
-  now: () => Date.now(),
-});
+const runner = createSyncRunner(
+  {
+    outbox,
+    send: httpSend,
+    findExerciseIdByName,
+    refetch: refetchAll,
+    now: () => Date.now(),
+  },
+  (result) => {
+    // A sync just learned whether the server answers: recheck now, so the connection notice
+    // agrees ("Can't reach Vektor" rather than "Syncing", and gone once it's back).
+    if (result !== 'idle') void queryClient.invalidateQueries({ queryKey: ['health'] });
+  },
+);
 
 /** Ask for a sync now; harmless when one is running or nothing is pending. */
 export function kickSync(): void {

@@ -102,7 +102,7 @@ function RejectedNotice() {
           <strong className="font-semibold text-ink">
             {t('pwa.rejected', { count: rejected })}
           </strong>{' '}
-          <span className="text-mute">{t('pwa.rejectedBody')}</span>
+          <span className="text-mute">{t('pwa.rejectedBody', { count: rejected })}</span>
         </p>
         <Button
           variant="ghost"
