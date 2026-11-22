@@ -144,10 +144,11 @@ One entry per completed step, newest first.
   in Airplane Mode.
 
 **Needs attention**
-- This PC can't open the address. Windows refuses outgoing connections to the node, most likely
-  because of the `codex_sandbox_offline_block_*` outbound rules a Codex sandbox added to
-  Windows Firewall. Remove them if you want the address on this PC too; I didn't change them.
-  On this PC the app is also at http://127.0.0.1:3080.
+- This PC can't open the address: Windows refuses the outgoing connection to the node (the
+  iPhone and other devices are not affected). The cause is not yet known. A first guess, the
+  `codex_sandbox_offline_block_*` firewall rules, was wrong: they apply only to the separate
+  `CodexSandboxOffline` account, not to your account or the Tailscale service. On this PC the
+  app is at http://127.0.0.1:3080.
 
 ## Step 3 — Design foundation (2026-11-22)
 
