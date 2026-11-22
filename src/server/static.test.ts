@@ -4,11 +4,16 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { apiErrorSchema } from '../shared/api-error.ts';
 import { createApp } from './app.ts';
+import type { Db } from './db/types.ts';
+import { createTestDb } from './test/db.ts';
 
 let root: string;
 let clientDir: string;
+let db: Db;
+let closeDb: () => Promise<void>;
 
-beforeAll(() => {
+beforeAll(async () => {
+  ({ db, close: closeDb } = await createTestDb());
   // A secret file next to (outside) the client directory, to prove traversal can't reach it.
   root = mkdtempSync(join(tmpdir(), 'vektor-static-'));
   writeFileSync(join(root, 'secret.txt'), 'top secret');
@@ -18,11 +23,12 @@ beforeAll(() => {
   writeFileSync(join(clientDir, 'assets', 'app.js'), 'console.log("app");');
 });
 
-afterAll(() => {
+afterAll(async () => {
   rmSync(root, { recursive: true, force: true });
+  await closeDb();
 });
 
-const app = () => createApp({ clientDir });
+const app = () => createApp({ db, clientDir });
 
 describe('serving the built client', () => {
   it.each(['/', '/workouts', '/workouts/2026.11.22', '/exercises/abc/edit'])(

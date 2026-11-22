@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.github
+.claude
+.env
+.env.*
+test-results
+playwright-report
+coverage
+e2e
+docs
+*.md
