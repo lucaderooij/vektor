@@ -1,0 +1,9 @@
+node_modules/
+dist/
+package-lock.json
+src/client/routeTree.gen.ts
+test-results/
+playwright-report/
+.claude/
+# Prose docs are hand-wrapped; Prettier covers code and config only.
+*.md

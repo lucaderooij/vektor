@@ -1,0 +1,17 @@
+{
+  "app": {
+    "name": "Vektor"
+  },
+  "placeholder": {
+    "tagline": "Strength-training log. Under construction.",
+    "server": {
+      "checking": "Server: checking…",
+      "ok": "Server: online",
+      "unreachable": "Server: unreachable"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "Go to the start page"
+  }
+}

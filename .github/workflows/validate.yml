@@ -1,0 +1,22 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Queue runs rather than cancelling a check used by a deployment gate.
+concurrency:
+  group: central-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Required validation
+    uses: Alpacode-projects/ci-infrastructure/.github/workflows/validate.yml@6a3cedc22d62b122e3a38545b1f91271614033cf # v1
+    with:
+      validation-script: ci/validate.sh
+      working-directory: .

@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+/* Placeholder base styles; the design system (DESIGN.md, tokens) arrives in step 3. */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
