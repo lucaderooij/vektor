@@ -55,4 +55,14 @@ fi
 [[ "$(count_dumps)" == "$before" ]] || fail 'a failed backup changed the dumps'
 in_box sh -c '! ls /backups/*.partial 2>/dev/null' || fail 'a partial file was left behind'
 
+echo '6. Daily schedule: past the backup hour with only a recent backup from yesterday, back up once'
+in_box sh -c 'rm -f /backups/vektor-*.dump
+  touch "/backups/vektor-$(date -d "@$(( $(date +%s) - 86400 ))" +%Y%m%d)-230000.dump"'
+docker exec -e BACKUP_HOUR=24 "$BACKUP_CONTAINER" scheduler.sh --once # before the hour: nothing
+[[ "$(count_dumps)" == 1 ]] || fail 'the scheduler backed up before the daily hour'
+docker exec -e BACKUP_HOUR=0 "$BACKUP_CONTAINER" scheduler.sh --once # after it: today's backup
+[[ "$(count_dumps)" == 2 ]] || fail 'the scheduler did not make the daily backup'
+docker exec -e BACKUP_HOUR=0 "$BACKUP_CONTAINER" scheduler.sh --once # and only once
+[[ "$(count_dumps)" == 2 ]] || fail 'the scheduler made a second backup on the same day'
+
 echo 'Backup checks passed.'
