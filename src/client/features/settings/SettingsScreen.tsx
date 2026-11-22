@@ -40,8 +40,12 @@ export function SettingsScreen() {
           { value: 'rpe', label: t('fields.rpe.short') },
         ]}
       >
-        <p className="mt-3 max-w-[48ch] text-[13px] text-pretty text-mute">{t('settings.effortNote')}</p>
-        <p className="mt-1 max-w-[48ch] text-[13px] text-pretty text-faint">{t('settings.effortSource')}</p>
+        <p className="mt-3 max-w-[48ch] text-[13px] text-pretty text-mute">
+          {t('settings.effortNote')}
+        </p>
+        <p className="mt-1 max-w-[48ch] text-[13px] text-pretty text-faint">
+          {t('settings.effortSource')}
+        </p>
       </Segmented>
 
       <Segmented
