@@ -2,8 +2,8 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** version 1 is complete (steps 1–8), and Future 1 (offline saving) is
-built. Next: Future 2, settings.
+**Status (2026-11-22):** version 1 is complete (steps 1–8), and Future 1 (offline saving) and
+Future 2 (settings) are built. Next: Future 3, automatic timezone.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -106,7 +106,7 @@ Done when:
 Items 2–12 are the former "Extra functionality", one feature each. They are ordered so that a
 feature comes after the features it builds on (decided 2026-11-22).
 
-### 2. Settings
+### 2. Settings ✓
 A settings screen. Every choice is saved per user, so it carries over to accounts (item 12) later.
 - **Units:** metric or imperial (decided 2026-11-22). Weights are always stored in kg. Imperial
   shows and enters pounds: values are converted when shown and entered, and the steppers move in
@@ -117,6 +117,17 @@ A settings screen. Every choice is saved per user, so it carries over to account
 - **Language:** English or Dutch. Every later feature adds its Dutch strings too.
 
 Comes first because every later screen shows weights, volume and effort through these settings.
+Design: `docs/superpowers/specs/2026-11-22-future-2-settings-design.md`. Plan:
+`docs/superpowers/plans/2026-11-22-future-2-settings.md`.
+
+Done when:
+- [x] Each choice applies at once on every screen, is saved per user on the server, and works
+      offline (synced later). End-to-end on iPhone, Android and desktop viewports.
+- [x] A weight typed in pounds shows the same number again (unit test over every 0.01 lb step
+      to 2204 lb; end-to-end with 45 lb).
+- [x] The light theme passes axe and the token contrast test, and is on the first frame.
+- [x] Every English string has a Dutch one (test).
+- [ ] The owner checks the light theme and the settings in the installed app on the iPhone.
 
 ### 3. Automatic timezone
 On every app load, Vektor quietly reads the device's timezone in the background and saves it to

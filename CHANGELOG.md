@@ -2,6 +2,38 @@
 
 One entry per completed step, newest first.
 
+## Future 2 — Settings (2026-11-22)
+
+**What changed**
+- **A Settings tab** (gear icon, after Exercises). Every choice applies at once, also without a
+  connection, and is saved for your account, so it follows you to other devices:
+  - **Units:** metric (kg) or imperial (lb). Weights are still stored in kg, now precisely
+    enough that a weight typed in pounds always shows the same number again. In pounds the
+    + and − buttons move 5 lb.
+  - **Effort:** RIR or RPE. RPE runs 1–10; + on an empty field starts at RPE 8 (the same as
+    RIR 2). The screen explains the scale with its source (Zourdos et al. 2016).
+  - **Theme:** dark (Night, as before) or light (new: Day). Both meet WCAG AA contrast.
+  - **Language:** English or Nederlands. Everything is translated.
+- [PR #21](https://github.com/Alpacode-projects/vektor/pull/21), Validate green.
+
+**How to see it**
+- Open Vektor and tap Settings. Choose Imperial and RPE, start a workout and log a set: the
+  steppers say LB and RPE, and the set reads e.g. "45 × 8, RPE 8". Choose Light and
+  Nederlands: the whole app switches at once and stays that way after closing it.
+
+**Calls I made (tell me if you want them different)**
+- Pounds step by 5 (a 2.5 lb plate per side); any value can still be typed.
+- Only Dark and Light, no "follow the phone" option (you asked for light or dark; it's easy to
+  add).
+- Set cells keep showing bare numbers ("45 × 8"); the unit is on the stepper label.
+- The app icon and the splash screen when the app opens stay dark.
+
+**Needs attention**
+- **Please check on the iPhone,** in the installed app: switch to Light, close Vektor fully
+  and reopen it. The status bar (clock, battery) should be readable on the light background,
+  and the app should open in Light and in the language you chose. iOS decides when it reads
+  the status-bar style, which CI can't check.
+
 ## Future 1 — Offline saving (2026-11-22)
 
 **What changed**
