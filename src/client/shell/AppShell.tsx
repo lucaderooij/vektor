@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import { ClipboardList, Dumbbell, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,13 +6,15 @@ import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
   to: '/workouts' | '/exercises';
+  /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
+  also?: string[];
   labelKey: 'nav.workouts' | 'nav.exercises';
   Icon: LucideIcon;
 }
 
 // Later tabs (Home, Routines, Progress, Knowledge, Settings) slot into this list.
 const tabs: Tab[] = [
-  { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList },
+  { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
 ];
 
@@ -22,6 +24,7 @@ const tabs: Tab[] = [
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
 
   return (
     <div className="min-h-dvh md:pl-56">
@@ -33,23 +36,27 @@ export function AppShell({ children }: { children: ReactNode }) {
           {t('app.name').toUpperCase()}
         </p>
         <ul className="flex md:flex-col md:gap-1 md:px-3">
-          {tabs.map(({ to, labelKey, Icon }) => (
-            <li key={to} className="flex-1 md:flex-none">
-              <Link
-                to={to}
-                activeProps={{ 'aria-current': 'page', className: 'is-active' }}
-                className="group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink [&.is-active]:shadow-[inset_0_1px_0_var(--color-violet)] md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 md:[&.is-active]:shadow-none"
-              >
-                <Icon
-                  size={20}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  className="group-[.is-active]:text-violet"
-                />
-                {t(labelKey)}
-              </Link>
-            </li>
-          ))}
+          {tabs.map(({ to, labelKey, Icon, also = [] }) => {
+            const active =
+              pathname === to || pathname.startsWith(`${to}/`) || also.includes(pathname);
+            return (
+              <li key={to} className="flex-1 md:flex-none">
+                <Link
+                  to={to}
+                  {...(active ? { 'aria-current': 'page' as const } : {})}
+                  className={`group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink [&.is-active]:shadow-[inset_0_1px_0_var(--color-violet)] md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 md:[&.is-active]:shadow-none ${active ? 'is-active' : ''}`}
+                >
+                  <Icon
+                    size={20}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="group-[.is-active]:text-violet"
+                  />
+                  {t(labelKey)}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
       <main className="mx-auto max-w-2xl pt-[env(safe-area-inset-top)] pb-[calc(57px+env(safe-area-inset-bottom))] md:pb-12">

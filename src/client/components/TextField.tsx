@@ -20,7 +20,7 @@ export function TextField({ label, error, ...props }: TextFieldProps) {
         type="text"
         aria-invalid={error === undefined ? undefined : true}
         aria-describedby={error === undefined ? undefined : errorId}
-        className="h-12 w-full rounded-md border border-control bg-ground px-3 text-base text-ink placeholder:text-faint focus:border-violet focus:ring-1 focus:ring-violet focus:outline-none aria-invalid:border-danger"
+        className="h-12 w-full rounded-md border border-control bg-ground px-3 text-base text-ink placeholder:text-faint selection:bg-violet-soft selection:text-ink focus:border-violet focus:ring-1 focus:ring-violet focus:outline-none aria-invalid:border-danger"
         {...props}
       />
       {error !== undefined && (

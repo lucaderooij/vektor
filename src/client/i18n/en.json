@@ -10,7 +10,11 @@
   "workouts": {
     "title": "Workouts",
     "emptyTitle": "No workouts yet",
-    "emptyBody": "Completed workouts are listed here, newest first."
+    "emptyBody": "Completed workouts are listed here, newest first.",
+    "start": "Start workout",
+    "resume": "Resume workout",
+    "inProgressSince": "In progress since {{time}}",
+    "historyTitle": "Completed workouts"
   },
   "exercises": {
     "title": "Exercises",
@@ -97,6 +101,43 @@
     "not_found": "This exercise no longer exists.",
     "invalid_input": "Enter a name of 1 to 80 characters.",
     "network": "Couldn't reach Vektor. Try again when you're back online.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "workout_empty": "A workout without sets can't be saved.",
+    "workout_in_progress": "Another workout is already in progress."
+  },
+  "workout": {
+    "title": "Workout",
+    "elapsed": "{{minutes}} min",
+    "elapsedLong": "{{hours}} h {{minutes}} min",
+    "noSets": "No sets yet",
+    "setsSummary_one": "{{count}} set · top {{top}}",
+    "setsSummary_other": "{{count}} sets · top {{top}}",
+    "addExercise": "Add exercise",
+    "finish": "Finish workout",
+    "discard": "Discard workout",
+    "now": "Now",
+    "setLabel": "Set {{n}}",
+    "rirValue": "RIR {{rir}}",
+    "noRir": "no RIR",
+    "logSet": "Log set {{n}}",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "Its sets in this workout are removed too.",
+    "removeConfirm": "Remove",
+    "editSetTitle": "Edit set {{n}}",
+    "save": "Save",
+    "pickerTitle": "Add exercise",
+    "pickerSearch": "Search or create",
+    "pickerCreate": "Create “{{name}}”",
+    "pickerEmpty": "No exercises yet. Type a name to create one.",
+    "discardTitle": "Discard this workout?",
+    "discardBody": "Its exercises and sets are deleted. This can't be undone.",
+    "discardConfirm": "Discard",
+    "emptyFinishTitle": "Nothing logged yet",
+    "emptyFinishBody": "A workout without sets can't be saved. Discard it?",
+    "savingOff": "Saving is off while Vektor can't be reached.",
+    "noneTitle": "No workout in progress",
+    "noneBody": "Start one from Workouts.",
+    "loadFailed": "The workout couldn't be loaded."
   }
 }

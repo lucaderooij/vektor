@@ -5,11 +5,16 @@ export const apiErrorSchema = z.object({
   error: z.object({
     code: z.string().min(1),
     message: z.string(),
+    details: z.record(z.string(), z.unknown()).optional(),
   }),
 });
 
 export type ApiErrorBody = z.infer<typeof apiErrorSchema>;
 
-export function apiError(code: string, message: string): ApiErrorBody {
-  return { error: { code, message } };
+export function apiError(
+  code: string,
+  message: string,
+  details?: Record<string, unknown>,
+): ApiErrorBody {
+  return { error: details === undefined ? { code, message } : { code, message, details } };
 }

@@ -9,11 +9,17 @@ export interface NumberStepperProps {
   shortLabel: string;
   increaseLabel: string;
   decreaseLabel: string;
-  value: number;
-  onChange: (value: number) => void;
+  value: number | null;
+  onChange: (value: number | null) => void;
   options: StepOptions;
   /** "decimal" for kg and RIR, "numeric" for reps. */
   inputMode: 'decimal' | 'numeric';
+  /**
+   * The value may be empty (e.g. RIR not recorded): shown as "–", reached by stepping below the
+   * minimum or clearing the field; + from empty starts at `startAt`.
+   */
+  nullable?: { startAt: number };
+  disabled?: boolean;
 }
 
 /** A big tappable number with − and + below it; the number can also be typed. */
@@ -26,23 +32,39 @@ export function NumberStepper({
   onChange,
   options,
   inputMode,
+  nullable,
+  disabled = false,
 }: NumberStepperProps) {
   const id = useId();
-  const shown = formatNumber(value, options);
+  const shown = value === null ? '' : formatNumber(value, options);
   // While typing, the field holds a draft; it settles to a valid value on blur.
   const [draft, setDraft] = useState<string | null>(null);
 
   function commit() {
     if (draft === null) return;
-    const parsed = parseTypedNumber(draft, options);
     setDraft(null);
+    if (nullable && draft.trim() === '') {
+      if (value !== null) onChange(null);
+      return;
+    }
+    const parsed = parseTypedNumber(draft, options);
     if (parsed !== null && parsed !== value) onChange(parsed);
   }
 
-  function step(direction: 1 | -1) {
+  function decrease() {
     setDraft(null);
-    onChange(stepValue(value, direction, options));
+    if (value === null) return;
+    if (nullable && value <= options.min) onChange(null);
+    else onChange(stepValue(value, -1, options));
   }
+
+  function increase() {
+    setDraft(null);
+    onChange(value === null ? (nullable?.startAt ?? options.min) : stepValue(value, 1, options));
+  }
+
+  const canDecrease = value !== null && (nullable !== undefined || value > options.min);
+  const canIncrease = value === null || value < options.max;
 
   return (
     <div className="flex flex-col overflow-hidden rounded-md border border-line bg-ground has-[input:focus]:border-violet has-[input:focus]:ring-1 has-[input:focus]:ring-violet">
@@ -56,6 +78,8 @@ export function NumberStepper({
         inputMode={inputMode}
         autoComplete="off"
         enterKeyHint="done"
+        placeholder={nullable ? '–' : undefined}
+        disabled={disabled}
         value={draft ?? shown}
         onFocus={(event) => {
           event.currentTarget.select();
@@ -67,16 +91,14 @@ export function NumberStepper({
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.blur();
         }}
-        className="w-full bg-transparent px-1 pb-1 text-center text-[36px] leading-[1.15] font-light tracking-[-0.04em] text-ink focus:outline-none"
+        className="w-full bg-transparent px-1 pb-1 text-center text-[36px] leading-[1.15] font-light tracking-[-0.04em] text-ink placeholder:text-mute selection:bg-violet-soft selection:text-ink focus:outline-none disabled:opacity-40"
       />
       <div className="flex border-t border-line">
         <button
           type="button"
           aria-label={decreaseLabel}
-          onClick={() => {
-            step(-1);
-          }}
-          disabled={value <= options.min}
+          onClick={decrease}
+          disabled={disabled || !canDecrease}
           className="flex min-h-11 flex-1 items-center justify-center text-violet hover:bg-raised active:bg-line disabled:text-faint/50"
         >
           <Minus size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -84,10 +106,8 @@ export function NumberStepper({
         <button
           type="button"
           aria-label={increaseLabel}
-          onClick={() => {
-            step(1);
-          }}
-          disabled={value >= options.max}
+          onClick={increase}
+          disabled={disabled || !canIncrease}
           className="flex min-h-11 flex-1 items-center justify-center border-l border-line text-violet hover:bg-raised active:bg-line disabled:text-faint/50"
         >
           <Plus size={20} strokeWidth={1.75} aria-hidden="true" />

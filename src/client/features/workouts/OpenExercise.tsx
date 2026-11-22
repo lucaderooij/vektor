@@ -1,0 +1,172 @@
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { WorkoutExercise, WorkoutSet } from '../../../shared/workouts.ts';
+import { errorMessageKey } from '../../api/request.ts';
+import { Button } from '../../components/Button.tsx';
+import { CodeChip } from '../../components/ListRow.tsx';
+import { useLogSet } from './api.ts';
+import { formatReps, formatRir, formatWeight } from './format.ts';
+import { SetFields, type SetDraft } from './SetFields.tsx';
+
+// A first set starts empty-handed: bodyweight, a common rep target, effort not recorded.
+const FIRST_SET: SetDraft = { weightKg: 0, reps: 8, rir: null };
+
+interface Props {
+  exercise: WorkoutExercise;
+  letter: string;
+  canSave: boolean;
+  onEditSet: (set: WorkoutSet, index: number, opener: HTMLElement) => void;
+  onRemove: (opener: HTMLElement) => void;
+  /** The set that was just logged: only that cell animates in. */
+  justLoggedId: string | null;
+  onLogged: (setId: string) => void;
+}
+
+function SetCell({
+  set,
+  index,
+  animate,
+  onEdit,
+}: {
+  set: WorkoutSet;
+  index: number;
+  animate: boolean;
+  onEdit: (el: HTMLElement) => void;
+}) {
+  const { t } = useTranslation();
+  const effort =
+    set.rir === null ? t('workout.noRir') : t('workout.rirValue', { rir: formatRir(set.rir) });
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        onEdit(event.currentTarget);
+      }}
+      className={`flex h-[84px] flex-col rounded-sm border border-line bg-ground px-2 py-2 text-left hover:border-control ${animate ? 'animate-[enter_180ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none' : ''}`}
+    >
+      {/* The visible text is the accessible name; hidden separators make it read as
+          "Set 1: 80 × 8, RIR 2". */}
+      <span className="label">{t('workout.setLabel', { n: index + 1 })}</span>
+      <span className="sr-only">: </span>
+      <span className="mt-1 text-[21px] leading-none font-light tracking-[-0.03em]">
+        {formatWeight(set.weightKg)}{' '}
+        <span className="text-xs font-normal tracking-normal text-mute">
+          × {formatReps(set.reps)}
+        </span>
+      </span>
+      <span className="sr-only">, </span>
+      <span className="mt-auto text-[11px] text-mute">{effort}</span>
+    </button>
+  );
+}
+
+/**
+ * The open exercise: its logged sets, the one "Now" cell for the set being worked on, the
+ * steppers and Log set. Keyed by the parent on exercise id + set count, so the draft (and its
+ * client id) starts fresh, pre-filled from the previous set, after each logged set.
+ */
+export function OpenExercise({
+  exercise,
+  letter,
+  canSave,
+  onEditSet,
+  onRemove,
+  justLoggedId,
+  onLogged,
+}: Props) {
+  const { t } = useTranslation();
+  const logSet = useLogSet();
+  const last = exercise.sets.at(-1);
+  const [draft, setDraft] = useState<SetDraft>(
+    last ? { weightKg: last.weightKg, reps: last.reps, rir: last.rir } : FIRST_SET,
+  );
+  const [setId] = useState(() => crypto.randomUUID());
+  const nowNumber = exercise.sets.length + 1;
+
+  return (
+    <section
+      aria-labelledby={`we-${exercise.id}`}
+      // 8 px inset + 1 px border + 11 px padding keeps the chip on the 20 px letter column.
+      className="mx-2 my-2 rounded-md border border-violet/50 bg-violet-soft/25 px-[11px] py-4"
+    >
+      <div className="flex items-center gap-3">
+        <CodeChip code={letter} />
+        <h2
+          id={`we-${exercise.id}`}
+          className="min-w-0 flex-1 truncate text-[22px] font-semibold tracking-[-0.02em]"
+        >
+          {exercise.name}
+        </h2>
+        <button
+          type="button"
+          aria-label={t('workout.remove', { name: exercise.name })}
+          disabled={!canSave}
+          onClick={(event) => {
+            onRemove(event.currentTarget);
+          }}
+          className="-mr-2 flex size-11 flex-none items-center justify-center rounded-md text-mute hover:bg-raised hover:text-danger disabled:opacity-40"
+        >
+          <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="mt-4 grid grid-cols-4 gap-1.5">
+        {exercise.sets.map((set, index) => (
+          <SetCell
+            key={set.id}
+            set={set}
+            index={index}
+            animate={set.id === justLoggedId}
+            onEdit={(el) => {
+              onEditSet(set, index, el);
+            }}
+          />
+        ))}
+        <div
+          className="flex h-[84px] flex-col rounded-sm border-[1.5px] border-orange bg-orange-soft px-2 py-2"
+          aria-hidden="true"
+        >
+          <span className="label text-orange">{t('workout.now')}</span>
+          <span className="mt-1 text-[21px] leading-none font-light tracking-[-0.03em]">
+            {formatWeight(draft.weightKg)}{' '}
+            <span className="text-xs font-normal tracking-normal text-mute">
+              × {formatReps(draft.reps)}
+            </span>
+          </span>
+          <span className="mt-auto text-[11px] text-mute">
+            {t('workout.setLabel', { n: nowNumber })}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <SetFields value={draft} onChange={setDraft} disabled={!canSave} />
+      </div>
+
+      <Button
+        variant="primary"
+        block
+        className="mt-3"
+        disabled={!canSave || logSet.isPending}
+        onClick={() => {
+          logSet.mutate(
+            { workoutExerciseId: exercise.id, set: { id: setId, ...draft } },
+            {
+              onSuccess: () => {
+                onLogged(setId);
+              },
+            },
+          );
+        }}
+      >
+        {t('workout.logSet', { n: nowNumber })}
+      </Button>
+      {logSet.isError && (
+        <p role="alert" className="mt-2 text-[13px] text-danger">
+          {t(errorMessageKey(logSet.error))}
+        </p>
+      )}
+    </section>
+  );
+}
