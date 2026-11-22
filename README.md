@@ -31,3 +31,26 @@ docker compose up -d --build --wait
 The app is on https://vektor.<tailnet>.ts.net from any device on the tailnet (Tailscale serve, HTTPS),
 and on http://127.0.0.1:3080 on this PC (`VEKTOR_LOCAL_PORT`). Migrations run on start-up.
 The development database is a separate Compose project (`vektor-dev`) and never touches this data.
+
+## Backups
+
+The `backup` service writes a `pg_dump` (custom format) to `D:\vektor-backup` every day after
+03:00 (Amsterdam time). It catches up whenever the newest backup is over 24 hours old, because
+the PC may be asleep at 03:00, and keeps 14 days of backups. Files are named
+`vektor-YYYYMMDD-HHMMSS.dump`. Change the folder with `VEKTOR_BACKUP_DIR` in `.env`.
+
+```powershell
+docker compose exec backup backup.sh                                   # back up now
+docker compose exec backup verify.sh /backups/vektor-20261122-030000.dump   # check a backup restores (scratch database)
+```
+
+Restore a backup into the live database (this replaces all current data):
+
+```powershell
+docker compose stop app
+docker compose exec backup restore.sh /backups/vektor-20261122-030000.dump vektor --force
+docker compose start app
+```
+
+CI runs the same scripts on every validation: it backs up, checks the schedule and retention,
+and restores into a scratch database, comparing every table.

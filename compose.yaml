@@ -35,6 +35,27 @@ services:
     ports:
       - '127.0.0.1:${VEKTOR_LOCAL_PORT:-3080}:3000'
 
+  # Daily backups (pg_dump, custom format) into the host folder, kept 14 days; catches up when
+  # the newest backup is over 24 hours old (the PC may sleep at the scheduled time).
+  backup:
+    build: ./docker/backup
+    image: vektor-backup:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGUSER: vektor
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATABASE: vektor
+      BACKUP_HOUR: '3'
+      RETENTION_DAYS: '14'
+      TZ: Europe/Amsterdam
+    volumes:
+      - ${VEKTOR_BACKUP_DIR:-D:/vektor-backup}:/backups
+
   # Remote access: joins the owner's tailnet as "vektor" and serves https://vektor.<tailnet>.ts.net
   # (HTTPS certificate from Tailscale) to the app. Tailscale only; Funnel stays off.
   tailscale:
