@@ -2,7 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** building version 1. Steps 1–4 done; step 5 next.
+**Status (2026-11-22):** building version 1. Steps 1–5 done; step 6 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -50,12 +50,12 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] Vektor installs to the iPhone home screen and opens as an app.
   - [x] With mobile data off, the installed app opens and shows the offline state.
 
-- [ ] **5. Exercises**
+- [x] **5. Exercises**
   API and screen to add, rename and delete exercises (names unique, case-insensitive; used
   exercises cannot be deleted).
   Done when:
-  - [ ] Tests pass.
-  - [ ] An exercise added on the phone is still there after closing and reopening the app.
+  - [x] Tests pass.
+  - [x] An exercise added on the phone is still there after closing and reopening the app.
 
 - [ ] **6. Logging a workout**
   Start or resume a workout; add exercises (including creating one inline); log, edit and delete

@@ -2,6 +2,33 @@
 
 One entry per completed step, newest first.
 
+## Step 5 — Exercises (2026-11-22)
+
+**What changed**
+- The Exercises screen:
+  - add from the field at the top;
+  - tap an exercise to rename or delete it, with deleting confirmed first;
+  - an error message appears right under the field when something is wrong.
+- Rules:
+  - names are 1 to 80 characters, trimmed, and unique ignoring case;
+  - an exercise used in a workout can't be deleted (you're told why, and Delete stays off);
+  - while Vektor can't be reached, saving is off and the screen says so.
+- API: `GET/POST /api/exercises`, `PATCH/DELETE /api/exercises/:id`. Creates are idempotent:
+  the app picks the id, so a retried save can't make a duplicate. Another user's exercises can't
+  be seen, which prepares for accounts.
+- New base text field; the dialog now holds a form, sits near the top on phones (above the
+  keyboard) and lines up its buttons with its content. DESIGN.md describes both.
+- [PR #6](https://github.com/Alpacode-projects/vektor/pull/6), Validate green: 136 unit and API
+  tests and 75 end-to-end tests. Impeccable's review covered every state and asked for six fixes,
+  all resolved.
+
+**How to see it**
+- Open Vektor → Exercises. You checked this: an added exercise is still there after closing and
+  reopening the app.
+
+**Needs attention**
+- Nothing.
+
 ## Step 4 — Remote access and PWA (2026-11-22)
 
 **What changed**
