@@ -2,6 +2,33 @@
 
 One entry per completed step, newest first.
 
+## Step 7 — History (2026-11-22)
+
+**What changed**
+- **History** on the Workouts tab: completed workouts listed newest first. Each row shows the
+  date in the workout's own timezone, then the start time, exercises, sets and duration. The
+  year appears only for other years. "Show older workouts" loads 20 more at a time.
+- **Workout detail:**
+  - a "‹ Workouts" back link;
+  - tap a set to change or delete it;
+  - remove an exercise;
+  - Delete workout.
+
+  Every delete asks for confirmation first. An unknown link says the workout doesn't exist.
+- Dates and times use British English conventions (22 Nov, 16:04).
+- [PR #10](https://github.com/Alpacode-projects/vektor/pull/10), Validate green: 176 unit tests
+  and 93 end-to-end tests. Impeccable's review asked for a back link, start times plus the year
+  for older entries, and the DESIGN.md update; all done, verdict "ship".
+
+**How to see it**
+- Workouts → History. You checked this on the iPhone: your workout is listed and editable after
+  closing and reopening the app.
+- Restart check: after `docker compose down` and `up`, your workout (6 sets) was still there,
+  read back through the API. This also settles the API persistence check left open in step 2.
+
+**Needs attention**
+- Nothing.
+
 ## Step 6 — Logging a workout (2026-11-22)
 
 **What changed**

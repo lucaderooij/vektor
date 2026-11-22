@@ -2,7 +2,7 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** building version 1. Steps 1–6 done; step 7 next.
+**Status (2026-11-22):** building version 1. Steps 1–7 done; step 8 next.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -67,11 +67,11 @@ owner's iPhone, reachable over Tailscale, backed up daily.
   - [x] Reloading mid-workout resumes the workout.
   - [x] The owner can log a workout on the iPhone.
 
-- [ ] **7. History**
+- [x] **7. History**
   Completed workouts by date, newest first; workout detail with edit and delete.
   Done when:
-  - [ ] A completed workout is listed and editable after closing the app.
-  - [ ] It is still there after restarting the containers.
+  - [x] A completed workout is listed and editable after closing the app.
+  - [x] It is still there after restarting the containers.
 
 - [ ] **8. Backups**
   `backup` service: daily `pg_dump` into `D:\vektor-backup` (create the folder if missing),
