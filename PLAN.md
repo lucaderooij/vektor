@@ -2,7 +2,8 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** version 1 is complete (steps 1–8). Next: the Future list, in order.
+**Status (2026-11-22):** version 1 is complete (steps 1–8), and Future 1 (offline saving) is
+built. Next: Future 2, extra functionality.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -85,9 +86,22 @@ owner's iPhone, reachable over Tailscale, backed up daily.
 
 Not built in version 1, but the design leaves room for each. In the owner's priority order:
 
-### 1. Offline saving
+### 1. Offline saving ✓
 Log and edit workouts without a connection; changes sync when back online. Prepared for by
-client-generated IDs, idempotent creates and `updated_at` on every table.
+client-generated IDs, idempotent creates and `updated_at` on every table. Plan:
+`docs/superpowers/plans/2026-11-22-future-1-offline-saving.md`.
+
+Done when:
+- [x] A whole workout can be logged with the server unreachable, survives closing and
+      reopening the app, and syncs once the server is back. The end-to-end test does this on
+      iPhone, Android and desktop viewports; on Chromium it also does it fully offline with
+      the service worker.
+- [x] A workout started online stays visible when the app is reopened with the server down
+      (end-to-end).
+- [x] Changes the server refuses are reported and kept until a confirmed discard
+      (end-to-end).
+- [ ] The owner logs a set on the iPhone with mobile data off, reopens the app, turns data
+      back on, and sees the set synced.
 
 ### 2. Extra functionality
 - **Home tab:** week days at the top with planned sessions marked and today highlighted; today's
@@ -105,7 +119,8 @@ client-generated IDs, idempotent creates and `updated_at` on every table.
   its own logo, name and progress); easy, intuitive customisable progress charts that can be
   saved and update with new data.
 - **Accounts:** multiple users, email + password login, persistent login. Still reachable only
-  over Tailscale until the owner says otherwise.
+  over Tailscale until the owner says otherwise. Signing out must clear the device's saved
+  data and outbox (IndexedDB database `vektor`, from offline saving).
 - **Settings:** light/dark mode, language (English/Dutch), effort unit (RIR/RPE), timezone
   (detected automatically at login).
 
