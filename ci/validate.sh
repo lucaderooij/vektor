@@ -27,10 +27,13 @@ db_url() { echo "postgres://vektor:vektor@$1:${db_port}/$2"; }
 if [[ "$(uname -s)" == Linux ]]; then
   db_net=(--network host)
   app_net=(--network host)
+  # Build containers on the CI daemon's bridge network cannot resolve DNS; the job's can.
+  build_net=(--network host)
   db_host_from_app=127.0.0.1
 else
   db_net=(-p "127.0.0.1:${db_port}:${db_port}")
   app_net=(-p "127.0.0.1:${app_port}:${app_port}")
+  build_net=()
   db_host_from_app=host.docker.internal
 fi
 
@@ -86,7 +89,7 @@ fi
 E2E_DATABASE_URL="$(db_url 127.0.0.1 vektor_e2e)" npm run test:e2e
 
 step 'Build the app image'
-docker build -t "$app_image" .
+docker build "${build_net[@]}" -t "$app_image" .
 
 step 'Smoke-test the image: migrations on start-up, healthy, serves the app'
 docker run -d --name "$app_container" "${app_net[@]}" \
