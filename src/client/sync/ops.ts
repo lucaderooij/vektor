@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { settingsPatchSchema } from '../../shared/settings.ts';
 import { timezoneSchema } from '../../shared/timezone.ts';
-import { rirSchema, setInputSchema, updateSetSchema } from '../../shared/workouts.ts';
+import {
+  orderExercisesSchema,
+  rirSchema,
+  setInputSchema,
+  updateSetSchema,
+} from '../../shared/workouts.ts';
 
 const id = z.uuid();
 const time = z.iso.datetime({ offset: true });
@@ -29,6 +34,11 @@ export const opBodySchema = z.discriminatedUnion('type', [
     name: z.string(),
   }),
   z.object({ type: z.literal('removeWorkoutExercise'), workoutId: id, workoutExerciseId: id }),
+  z.object({
+    type: z.literal('orderExercises'),
+    workoutId: id,
+    workoutExerciseIds: orderExercisesSchema.shape.ids,
+  }),
   z.object({
     type: z.literal('addSet'),
     workoutId: id,

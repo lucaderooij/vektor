@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../shared/exercises.ts';
-import type { WorkoutDetail, WorkoutHistoryPage } from '../../shared/workouts.ts';
+import type { LastTime, WorkoutDetail, WorkoutHistoryPage } from '../../shared/workouts.ts';
 import { newOp, type Op, type OpBody } from './ops.ts';
 import {
+  lastTimeFor,
   overlayActive,
   overlayExercises,
   overlayHistory,
+  overlayLastTimes,
   overlaySettings,
   overlayWorkout,
   summarize,
@@ -115,6 +117,54 @@ describe('overlayWorkout', () => {
       ops({ type: 'removeWorkoutExercise', workoutId: W, workoutExerciseId: WE1 }),
     );
     expect(w?.exercises).toEqual([]);
+  });
+
+  it('orderExercises takes the new order, numbered from 0, and can be repeated', () => {
+    const two = base({
+      exercises: [
+        ...base().exercises,
+        { id: WE2, exerciseId: EX2, name: 'Row', position: 4, sets: [] },
+      ],
+    });
+    const order: OpBody = {
+      type: 'orderExercises',
+      workoutId: W,
+      workoutExerciseIds: [WE2, WE1],
+    };
+    const shown = (w: WorkoutDetail | null | undefined) =>
+      w?.exercises.map((e) => [e.name, e.position]);
+
+    expect(shown(overlayWorkout(W, two, ops(order)))).toEqual([
+      ['Row', 0],
+      ['Bench', 1],
+    ]);
+    expect(shown(overlayWorkout(W, two, ops(order, order)))).toEqual([
+      ['Row', 0],
+      ['Bench', 1],
+    ]);
+    // The cached base is shared with TanStack Query: it must never be changed.
+    expect(two.exercises.map((e) => e.position)).toEqual([0, 4]);
+  });
+
+  it('an exercise added after a reorder comes last', () => {
+    const w = overlayWorkout(
+      W,
+      base(),
+      ops(
+        { type: 'orderExercises', workoutId: W, workoutExerciseIds: [WE1] },
+        {
+          type: 'addWorkoutExercise',
+          workoutId: W,
+          workoutExerciseId: WE2,
+          exerciseId: EX2,
+          name: 'Row',
+        },
+      ),
+    );
+    expect(w?.exercises.map((e) => [e.name, e.position])).toEqual([
+      ['Bench', 0],
+      ['Row', 1],
+    ]);
   });
 
   it('ignores ops for other workouts and rejected ops', () => {
@@ -228,6 +278,139 @@ describe('overlayHistory', () => {
       setCount: 1,
       endedAt: '2026-11-22T09:00:00.000Z',
     });
+  });
+});
+
+describe('overlayLastTimes', () => {
+  const entry = (overrides: Partial<LastTime> = {}): LastTime => ({
+    exerciseId: EX1,
+    workoutId: W2,
+    startedAt: '2026-11-21T08:00:00.000Z',
+    timezone: 'Europe/Amsterdam',
+    sets: [{ weightKg: 75, reps: 8, rir: 3 }],
+    ...overrides,
+  });
+  const finishedW = base({ endedAt: '2026-11-22T09:00:00.000Z' });
+  const fromW: LastTime = {
+    exerciseId: EX1,
+    workoutId: W,
+    startedAt: '2026-11-22T08:00:00.000Z',
+    timezone: 'Europe/Amsterdam',
+    sets: [{ weightKg: 80, reps: 8, rir: 2 }],
+  };
+  const finish: OpBody = {
+    type: 'finishWorkout',
+    workoutId: W,
+    endedAt: '2026-11-22T09:00:00.000Z',
+  };
+  const only = (id: string, w: WorkoutDetail | null) => (wanted: string) =>
+    wanted === id ? w : undefined;
+
+  it("is the server's answer when this device changed nothing", () => {
+    const server = [entry()];
+    expect(overlayLastTimes(server, [], () => undefined)).toBe(server);
+    expect(overlayLastTimes(undefined, [], () => undefined)).toBeUndefined();
+  });
+
+  it('includes a workout finished on this device, also when nothing is cached', () => {
+    expect(overlayLastTimes(undefined, ops(finish), only(W, finishedW))).toEqual([fromW]);
+  });
+
+  it('a workout finished here replaces an older one', () => {
+    expect(overlayLastTimes([entry()], ops(finish), only(W, finishedW))).toEqual([fromW]);
+  });
+
+  it('a workout finished here does not replace a newer one', () => {
+    const newer = entry({ startedAt: '2026-11-23T08:00:00.000Z' });
+    expect(overlayLastTimes([newer], ops(finish), only(W, finishedW))).toEqual([newer]);
+  });
+
+  it('leaves other exercises as they were', () => {
+    const other = entry({ exerciseId: EX2 });
+    const result = overlayLastTimes([other], ops(finish), only(W, finishedW));
+    expect(result).toHaveLength(2);
+    expect(result).toContainEqual(other);
+  });
+
+  it('drops a workout deleted here', () => {
+    const deleted = ops({ type: 'deleteWorkout', workoutId: W2 });
+    expect(overlayLastTimes([entry()], deleted, only(W2, null))).toEqual([]);
+  });
+
+  it('shows a set edited here in the last workout', () => {
+    const edited = base({
+      id: W2,
+      startedAt: '2026-11-21T08:00:00.000Z',
+      endedAt: '2026-11-21T09:00:00.000Z',
+    });
+    const result = overlayLastTimes(
+      [entry()],
+      ops({ type: 'updateSet', workoutId: W2, setId: S1, patch: { weightKg: 80 } }),
+      only(W2, edited),
+    );
+    expect(result).toEqual([entry({ sets: [{ weightKg: 80, reps: 8, rir: 2 }] })]);
+  });
+
+  it("keeps the server's answer for a workout this device doesn't know", () => {
+    const changed = ops({ type: 'deleteSet', workoutId: W2, setId: S1 });
+    expect(overlayLastTimes([entry()], changed, () => undefined)).toEqual([entry()]);
+  });
+
+  it('ignores the workout in progress and exercises without sets', () => {
+    expect(overlayLastTimes([entry()], ops(addSet(S1)), only(W, base()))).toEqual([entry()]);
+    const noSets = base({
+      endedAt: '2026-11-22T09:00:00.000Z',
+      exercises: base().exercises.map((e) => ({ ...e, sets: [] })),
+    });
+    expect(overlayLastTimes([entry()], ops(finish), only(W, noSets))).toEqual([entry()]);
+  });
+
+  it('joins the sets when the exercise appears twice', () => {
+    const twice = base({
+      endedAt: '2026-11-22T09:00:00.000Z',
+      exercises: [
+        ...base().exercises,
+        {
+          id: WE2,
+          exerciseId: EX1,
+          name: 'Bench',
+          position: 1,
+          sets: [{ id: S2, position: 0, weightKg: 60, reps: 12, rir: null }],
+        },
+      ],
+    });
+    const [result] = overlayLastTimes(undefined, ops(finish), only(W, twice)) ?? [];
+    expect(result?.sets).toEqual([
+      { weightKg: 80, reps: 8, rir: 2 },
+      { weightKg: 60, reps: 12, rir: null },
+    ]);
+  });
+});
+
+describe('lastTimeFor', () => {
+  const entry: LastTime = {
+    exerciseId: EX1,
+    workoutId: W2,
+    startedAt: '2026-11-21T08:00:00.000Z',
+    timezone: 'Europe/Amsterdam',
+    sets: [{ weightKg: 75, reps: 8, rir: 3 }],
+  };
+  const now = { id: W, startedAt: '2026-11-22T08:00:00.000Z' };
+
+  it('finds the entry of an exercise', () => {
+    expect(lastTimeFor([entry], EX1, now)).toBe(entry);
+    expect(lastTimeFor([entry], EX2, now)).toBeNull();
+    expect(lastTimeFor(undefined, EX1, now)).toBeNull();
+  });
+
+  it('is never the workout itself or a later one', () => {
+    expect(lastTimeFor([entry], EX1, { ...now, id: W2 })).toBeNull();
+    expect(lastTimeFor([entry], EX1, { id: W, startedAt: '2026-11-20T08:00:00.000Z' })).toBeNull();
+  });
+
+  it('compares moments, not their spelling', () => {
+    const offset = { ...entry, startedAt: '2026-11-22T09:30:00.000+02:00' };
+    expect(lastTimeFor([offset], EX1, now)).toBe(offset);
   });
 });
 

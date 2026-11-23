@@ -1,6 +1,8 @@
 import type { Exercise } from '../../shared/exercises.ts';
+import { applyOrder } from '../../shared/order.ts';
 import { applySettingsPatch, type Settings } from '../../shared/settings.ts';
 import type {
+  LastTime,
   WorkoutDetail,
   WorkoutExercise,
   WorkoutHistoryPage,
@@ -64,6 +66,14 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
       };
     case 'removeWorkoutExercise':
       return { ...w, exercises: w.exercises.filter((e) => e.id !== op.workoutExerciseId) };
+    case 'orderExercises':
+      return {
+        ...w,
+        exercises: applyOrder(w.exercises, op.workoutExerciseIds).map((e, position) => ({
+          ...e,
+          position,
+        })),
+      };
     case 'addSet':
       return mapExercises(w, (e) =>
         e.id !== op.workoutExerciseId || e.sets.some((s) => s.id === op.setId)
@@ -201,6 +211,77 @@ function insertSummary(pages: WorkoutHistoryPage[], summary: WorkoutSummary): Wo
     );
     return { ...p, workouts };
   });
+}
+
+/** What a completed workout holds per exercise, as last-time entries. */
+function lastTimesIn(w: WorkoutDetail): LastTime[] {
+  const entries = new Map<string, LastTime>();
+  for (const e of w.exercises) {
+    if (e.sets.length === 0) continue;
+    const sets = e.sets.map(({ weightKg, reps, rir }) => ({ weightKg, reps, rir }));
+    const entry = entries.get(e.exerciseId);
+    if (entry) entry.sets.push(...sets);
+    else {
+      entries.set(e.exerciseId, {
+        exerciseId: e.exerciseId,
+        workoutId: w.id,
+        startedAt: w.startedAt,
+        timezone: w.timezone,
+        sets,
+      });
+    }
+  }
+  return [...entries.values()];
+}
+
+/** The server's order: newest start, then highest id. */
+function isNewer(a: LastTime, b: LastTime): boolean {
+  const difference = Date.parse(a.startedAt) - Date.parse(b.startedAt);
+  return difference === 0 ? a.workoutId > b.workoutId : difference > 0;
+}
+
+/**
+ * Each exercise's last time with this device's changes: a workout changed here counts as it is
+ * on this device. When that leaves an exercise without an entry (its last workout was deleted
+ * here), it has none until the next sync brings the workout before it.
+ */
+export function overlayLastTimes(
+  base: LastTime[] | undefined,
+  ops: Op[],
+  workoutFor: (id: string) => WorkoutDetail | null | undefined,
+): LastTime[] | undefined {
+  const touched = new Map<string, WorkoutDetail | null>();
+  for (const op of live(ops)) {
+    if (!('workoutId' in op) || touched.has(op.workoutId)) continue;
+    const w = workoutFor(op.workoutId);
+    if (w !== undefined) touched.set(op.workoutId, w);
+  }
+  if (touched.size === 0) return base;
+
+  const latest = new Map<string, LastTime>();
+  const candidates = [
+    ...(base ?? []).filter((entry) => !touched.has(entry.workoutId)),
+    ...[...touched.values()].flatMap((w) => (w && w.endedAt !== null ? lastTimesIn(w) : [])),
+  ];
+  for (const entry of candidates) {
+    const known = latest.get(entry.exerciseId);
+    if (!known || isNewer(entry, known)) latest.set(entry.exerciseId, entry);
+  }
+  return [...latest.values()];
+}
+
+/** An exercise's last time seen from a workout: from another workout that started before it. */
+export function lastTimeFor(
+  lastTimes: LastTime[] | undefined,
+  exerciseId: string,
+  workout: { id: string; startedAt: string },
+): LastTime | null {
+  const entry = lastTimes?.find((l) => l.exerciseId === exerciseId);
+  return entry &&
+    entry.workoutId !== workout.id &&
+    Date.parse(entry.startedAt) < Date.parse(workout.startedAt)
+    ? entry
+    : null;
 }
 
 /** The server's order: case-insensitive name, then name. */
