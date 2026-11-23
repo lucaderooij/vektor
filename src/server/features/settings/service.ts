@@ -16,6 +16,7 @@ function toSettings(row: SettingsRow): Settings {
     effortUnit: row.effortUnit,
     theme: row.theme,
     language: row.language,
+    timezone: row.timezone,
   };
 }
 
