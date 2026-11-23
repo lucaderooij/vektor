@@ -8,10 +8,40 @@
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--color-line) var(--color-ground);
+  --app-height: 100dvh;
+}
+
+/*
+ * The installed iPhone app. At launch iOS counts the screen without the status bar (dvh, and the
+ * area fixed elements are placed in) until the page is taller or scrolls; a page of only dvh then
+ * leaves the tab bar raised by that height. lvh is the whole screen from the start, and there is
+ * no browser bar to leave room for.
+ */
+:root[data-standalone] {
+  --app-height: 100lvh;
+}
+
+/*
+ * iOS 26 and later blur the top of an installed app, past the status bar. WebKit leaves that out
+ * when it finds, 4 px under the middle of the top edge, a fixed box nearly as wide as the page,
+ * over 10 px tall, with a background and no backdrop filter (fixedContainerEdges in its source).
+ * No meta tag or property turns it off.
+ */
+.edge-strip {
+  display: none;
+}
+
+:root[data-standalone] .edge-strip {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: max(env(safe-area-inset-top), 11px);
+  background-color: var(--color-ground);
 }
 
 body {
-  min-height: 100dvh;
+  min-height: var(--app-height);
   background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);

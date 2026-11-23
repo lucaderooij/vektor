@@ -4,8 +4,7 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 
 **Status (2026-11-23):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone) and Future 4 (workout session: last time, and
-editing) are built; Future 4 waits for the owner's iPhone check. Next: Future 5, the routine
-builder tab.
+editing) are built. Next: Future 5, the routine builder tab.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -178,7 +177,7 @@ Done when:
       server unreachable (end-to-end).
 - [x] An exercise and its sets are added to a finished workout (end-to-end).
 - [x] The new parts pass axe; last time also in the light theme.
-- [ ] The owner checks it in the installed app on the iPhone.
+- [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-23.
 
 ### 5. Routine builder tab
 Create, customise and manage workout sessions (routines). Each has exercises with planned sets,
