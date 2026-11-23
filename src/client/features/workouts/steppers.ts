@@ -21,3 +21,5 @@ const EFFORT: Record<EffortUnit, { options: StepOptions; startAt: number }> = {
 export const weightOptions = (unit: WeightUnit): StepOptions => WEIGHT[unit];
 export const effortOptions = (unit: EffortUnit) => EFFORT[unit];
 export const repsOptions: StepOptions = { step: 1, min: 0, max: 999, decimals: 0 };
+/** A planned set has at least one rep. */
+export const plannedRepsOptions: StepOptions = { ...repsOptions, min: 1 };

@@ -2,25 +2,27 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyOrder, moveItem } from '../../../shared/order.ts';
-import type { WorkoutDetail } from '../../../shared/workouts.ts';
 import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
-import { useOrderExercises } from './api.ts';
-import { exerciseLetter } from './format.ts';
+import { exerciseLetter } from '../workouts/format.ts';
 
 interface Props {
-  workout: WorkoutDetail;
+  /** The exercises of a workout or routine, in their current order. */
+  items: readonly { id: string; name: string }[];
+  isPending: boolean;
+  error: Error | null;
+  /** Called with the new order of ids; not when nothing moved. */
+  onSave: (ids: string[]) => void;
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
-/** Reorder a workout's exercises with up and down buttons; saved as one change. */
-export function ReorderDialog({ workout, returnFocusRef, onClose }: Props) {
+/** Reorder exercises with up and down buttons; saved as one change. */
+export function ReorderDialog({ items, isPending, error, onSave, returnFocusRef, onClose }: Props) {
   const { t } = useTranslation();
-  const save = useOrderExercises();
-  const [order, setOrder] = useState(() => workout.exercises.map((e) => e.id));
+  const [order, setOrder] = useState(() => items.map((e) => e.id));
   const [announcement, setAnnouncement] = useState('');
   // The browser drops focus from a button whose row moves: give it back.
   const refocus = useRef<HTMLElement | null>(null);
@@ -29,10 +31,10 @@ export function ReorderDialog({ workout, returnFocusRef, onClose }: Props) {
     refocus.current = null;
   }, [order]);
 
-  // Laid over the workout as it is now, so one added or removed meanwhile shows up.
-  const exercises = applyOrder(workout.exercises, order);
+  // Laid over the exercises as they are now, so one added or removed meanwhile shows up.
+  const exercises = applyOrder(items, order);
   const ids = exercises.map((e) => e.id);
-  const changed = ids.some((id, index) => id !== workout.exercises[index]?.id);
+  const changed = ids.some((id, index) => id !== items[index]?.id);
 
   function move(from: number, to: number, button: HTMLElement) {
     const exercise = exercises[from];
@@ -58,9 +60,9 @@ export function ReorderDialog({ workout, returnFocusRef, onClose }: Props) {
           <Button onClick={onClose}>{t('common.cancel')}</Button>
           <Button
             variant="primary"
-            disabled={save.isPending}
+            disabled={isPending}
             onClick={() => {
-              if (changed) save.mutate({ workoutId: workout.id, ids }, { onSuccess: onClose });
+              if (changed) onSave(ids);
               else onClose();
             }}
           >
@@ -111,9 +113,9 @@ export function ReorderDialog({ workout, returnFocusRef, onClose }: Props) {
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      {save.isError && (
+      {error !== null && (
         <p role="alert" className="mt-3 text-[13px] text-danger">
-          {t(errorMessageKey(save.error))}
+          {t(errorMessageKey(error))}
         </p>
       )}
     </Dialog>

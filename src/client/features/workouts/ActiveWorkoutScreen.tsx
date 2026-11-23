@@ -22,7 +22,7 @@ import { EditSetDialog } from './EditSetDialog.tsx';
 import { useDisplay } from '../settings/useDisplay.ts';
 import { exerciseLetter } from './format.ts';
 import { OpenExercise } from './OpenExercise.tsx';
-import { ReorderDialog } from './ReorderDialog.tsx';
+import { ReorderWorkoutDialog } from './ReorderWorkoutDialog.tsx';
 
 /** Minutes since the start, refreshed every 30 seconds. */
 function useElapsedMinutes(startedAt: string | undefined): number {
@@ -244,7 +244,7 @@ function WorkoutBody({
       />
 
       {reordering && (
-        <ReorderDialog
+        <ReorderWorkoutDialog
           workout={workout}
           returnFocusRef={opener}
           onClose={() => {

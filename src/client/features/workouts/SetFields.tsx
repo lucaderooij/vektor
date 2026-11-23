@@ -3,7 +3,7 @@ import { fromKg, toKg } from '../../../shared/units.ts';
 import { NumberStepper } from '../../components/NumberStepper.tsx';
 import { useDisplay } from '../settings/useDisplay.ts';
 import { effortToRir, effortValue } from './format.ts';
-import { effortOptions, repsOptions, weightOptions } from './steppers.ts';
+import { effortOptions, plannedRepsOptions, repsOptions, weightOptions } from './steppers.ts';
 
 /** Always in storage units (kg, RIR); the steppers convert to the user's units at their edge. */
 export interface SetDraft {
@@ -12,15 +12,51 @@ export interface SetDraft {
   rir: number | null;
 }
 
-/** The weight, reps and effort steppers side by side. */
+/** A planned set's values: the weight may be left open. */
+export interface PlanDraft extends Omit<SetDraft, 'weightKg'> {
+  weightKg: number | null;
+}
+
+/** The weight, reps and effort steppers of a logged set, side by side. */
 export function SetFields({
   value,
   onChange,
-  disabled = false,
 }: {
   value: SetDraft;
   onChange: (value: SetDraft) => void;
-  disabled?: boolean;
+}) {
+  return (
+    <Fields
+      value={value}
+      onChange={(draft) => {
+        onChange({ ...draft, weightKg: draft.weightKg ?? 0 });
+      }}
+    />
+  );
+}
+
+/** The same steppers for a planned set: an empty weight is left open, and it has reps to do. */
+export function PlanFields({
+  value,
+  onChange,
+  startWeightKg,
+}: {
+  value: PlanDraft;
+  onChange: (value: PlanDraft) => void;
+  /** Where + starts from an empty weight. */
+  startWeightKg: number;
+}) {
+  return <Fields value={value} onChange={onChange} plan={{ startWeightKg }} />;
+}
+
+function Fields({
+  value,
+  onChange,
+  plan,
+}: {
+  value: PlanDraft;
+  onChange: (value: PlanDraft) => void;
+  plan?: { startWeightKg: number };
 }) {
   const { t } = useTranslation();
   const { weightUnit, effortUnit } = useDisplay();
@@ -37,13 +73,13 @@ export function SetFields({
         label={t('fields.weight.label', { unit })}
         shortLabel={unit}
         {...accessible(t('fields.weight.name'))}
-        value={fromKg(value.weightKg, weightUnit)}
+        value={value.weightKg === null ? null : fromKg(value.weightKg, weightUnit)}
         onChange={(weight) => {
-          onChange({ ...value, weightKg: toKg(weight ?? 0, weightUnit) });
+          onChange({ ...value, weightKg: weight === null ? null : toKg(weight, weightUnit) });
         }}
         options={weightOptions(weightUnit)}
         inputMode="decimal"
-        disabled={disabled}
+        {...(plan ? { nullable: { startAt: fromKg(plan.startWeightKg, weightUnit) } } : {})}
       />
       <NumberStepper
         label={t('fields.reps.label')}
@@ -51,11 +87,10 @@ export function SetFields({
         {...accessible(t('fields.reps.name'))}
         value={value.reps}
         onChange={(reps) => {
-          onChange({ ...value, reps: reps ?? 0 });
+          onChange({ ...value, reps: reps ?? value.reps });
         }}
-        options={repsOptions}
+        options={plan ? plannedRepsOptions : repsOptions}
         inputMode="numeric"
-        disabled={disabled}
       />
       <NumberStepper
         label={t(`fields.${effortUnit}.label`)}
@@ -68,7 +103,6 @@ export function SetFields({
         options={effort.options}
         inputMode="decimal"
         nullable={{ startAt: effort.startAt }}
-        disabled={disabled}
       />
     </div>
   );
