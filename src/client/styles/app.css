@@ -25,7 +25,8 @@
  * iOS 26 and later blur the top of an installed app, past the status bar. WebKit leaves that out
  * when it finds, 4 px under the middle of the top edge, a fixed box nearly as wide as the page,
  * over 10 px tall, with a background and no backdrop filter (fixedContainerEdges in its source).
- * No meta tag or property turns it off.
+ * No meta tag or property turns it off. Behind an open dialog everything is inert, the page's
+ * strip too, so each dialog has its own (below, in the colour of the dimmed ground).
  */
 .edge-strip {
   display: none;
@@ -81,9 +82,17 @@ dialog::backdrop {
   background: rgb(5 3 8 / 0.72);
 }
 
+:root[data-standalone] dialog .edge-strip {
+  background-color: color-mix(in srgb, rgb(5 3 8) 72%, var(--color-ground));
+}
+
 /* On paper the dim is lighter: enough to set the dialog apart, not a blackout. */
 :root[data-theme='light'] dialog::backdrop {
   background: rgb(23 18 31 / 0.4);
+}
+
+:root[data-standalone][data-theme='light'] dialog .edge-strip {
+  background-color: color-mix(in srgb, rgb(23 18 31) 40%, var(--color-ground));
 }
 
 /* New items arrive with one short ease-out; reduced motion skips it. */

@@ -95,9 +95,70 @@ for (const theme of ['dark', 'light']) {
   });
 }
 
+for (const theme of ['dark', 'light']) {
+  test(`an open dialog in the installed app keeps the iOS blur away too (${theme})`, async ({
+    page,
+  }) => {
+    await asInstalledApp(page);
+    await page.goto('/design');
+    await page.evaluate((chosen) => {
+      document.documentElement.dataset['theme'] = chosen;
+    }, theme);
+    await page.getByRole('button', { name: 'Delete workout' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete this workout?' });
+    await expect(dialog).toBeVisible();
+
+    // Everything behind an open dialog is inert, the page's strip too: the dialog has its own.
+    const edge = await topEdge(page);
+    expect(edge).toMatchObject({ top: 0, wide: true, tall: true, backdropFilter: 'none' });
+    // Its colour is the dimmed ground around it, and solid: it can't be seen.
+    const colours = await page.evaluate(() => {
+      const context = document.createElement('canvas').getContext('2d');
+      const strip = document.querySelector('dialog .edge-strip');
+      const open = document.querySelector('dialog');
+      if (!context || !strip || !open) return null;
+      const paint = (...fills: string[]) => {
+        context.clearRect(0, 0, 1, 1);
+        for (const fill of fills) {
+          context.fillStyle = fill;
+          context.fillRect(0, 0, 1, 1);
+        }
+        return [...context.getImageData(0, 0, 1, 1).data];
+      };
+      return {
+        strip: paint(getComputedStyle(strip).backgroundColor),
+        around: paint(
+          getComputedStyle(document.body).backgroundColor,
+          getComputedStyle(open, '::backdrop').backgroundColor,
+        ),
+      };
+    });
+    expect(colours?.strip[3]).toBe(255);
+    for (const channel of [0, 1, 2]) {
+      expect(
+        Math.abs((colours?.strip[channel] ?? 0) - (colours?.around[channel] ?? 255)),
+      ).toBeLessThanOrEqual(1);
+    }
+
+    // It leaves the dialog alone, and goes with it.
+    const strip = await page.locator('dialog .edge-strip').boundingBox();
+    const box = await dialog.boundingBox();
+    expect(box?.y).toBeGreaterThanOrEqual((strip?.y ?? 0) + (strip?.height ?? 0));
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('dialog .edge-strip')).toBeHidden();
+    expect((await topEdge(page))?.background).toBe((await topEdge(page))?.ground);
+  });
+}
+
 test('a browser tab has no strip', async ({ page }) => {
   await page.goto('/workouts');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   await expect(page.locator('.edge-strip')).toBeHidden();
+
+  await page.goto('/design');
+  await page.getByRole('button', { name: 'Delete workout' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('dialog .edge-strip')).toBeHidden();
 });

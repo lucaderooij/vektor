@@ -287,7 +287,7 @@ The same roles on paper, set by `data-theme="light"` on `<html>` (tokens.css ove
 
 Mobile first. Under 768 px: content in a single column with a 20 px side gutter, above a full-width bottom tab bar (56 px items) that clears the iOS home indicator via `env(safe-area-inset-bottom)`; main content pads its bottom by 57 px plus the safe area. The screen header respects the top safe area (at least 20 px).
 
-In the installed iPhone app (`data-standalone` on the root, set before the first frame) a page is at least `100lvh` tall, not `100dvh`: at launch iOS leaves the status bar out of `dvh` and would raise the tab bar by that height. A solid Night (or Day) Ground strip is fixed over the status bar (`.edge-strip`, the top safe area, at least 11 px, full width, no backdrop filter): without it iOS 26 and later blur the top of the page. Never make that strip translucent or narrower, or remove it.
+In the installed iPhone app (`data-standalone` on the root, set before the first frame) a page is at least `100lvh` tall, not `100dvh`: at launch iOS leaves the status bar out of `dvh` and would raise the tab bar by that height. A solid Night (or Day) Ground strip is fixed over the status bar (`.edge-strip`, the top safe area, at least 11 px, full width, no backdrop filter): without it iOS 26 and later blur the top of the page. Every dialog has its own strip in the dimmed ground's colour, because everything behind an open dialog is inert. Never make a strip translucent or narrower, or remove it.
 
 From 768 px: the same tabs become a 224 px left rail with the wordmark, and content sits in a centred column at most 672 px wide; the header gains 40 px top padding.
 

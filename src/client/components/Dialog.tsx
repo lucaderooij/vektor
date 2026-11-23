@@ -68,6 +68,7 @@ export function Dialog({
       // Phones: near the top, so the actions stay above the on-screen keyboard. Wider: centred.
       className="mx-auto mt-[max(env(safe-area-inset-top),16px)] mb-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 text-ink outline-none md:m-auto"
     >
+      <div className="edge-strip" aria-hidden="true" />
       <div className="flex flex-col gap-2 px-5 pt-5">
         <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
           {title}
