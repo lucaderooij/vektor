@@ -13,7 +13,9 @@ One entry per completed step, newest first.
 3. **Shorter waits** in the tests that waited for the sync retry without checking it. The retry
    stays covered on Android.
 4. **A test version**, "Vektor test" with a violet icon, on port 8443 of the same address, with its
-   own data. It can run code that isn't validated yet and can't reach production.
+   own data. It can run code that isn't validated yet and can't reach production: in its first hour
+   it still could, through this PC (it ran only validated code then); that is closed, and checked at
+   every start (`scripts/preview.sh`).
 5. **A standing yes for deploys**, recorded in CLAUDE.md.
 
 **Fixed on the way**

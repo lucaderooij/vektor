@@ -88,8 +88,10 @@ services:
       start_period: 30s
 
 networks:
+  # Internal: whatever is on it has no way out, also not to this PC, where the app listens too.
   vektor-preview:
     name: vektor-preview
+    internal: true
 
 volumes:
   vektor-db:

@@ -77,9 +77,14 @@ describe('the test version', () => {
     }
   });
 
-  it('opens no port beyond this PC', () => {
-    const ports = preview.match(/^ +- '[^']*:\d+'$/gm) ?? [];
-    expect(ports).toHaveLength(1);
-    expect(ports[0]).toContain("'127.0.0.1:");
+  it('has no way out: not to this PC (where production listens too), not to the internet', () => {
+    // Docker Desktop gives containers a way to the PC, unless every network of theirs is internal.
+    const network = (yaml: string, name: string) =>
+      new RegExp(`^networks:\\n(?:  .*\\n)*?  ${name}:\\n((?:    .*\\n)*)`, 'm').exec(yaml)?.[1] ??
+      '';
+    expect(network(preview, 'default')).toContain('    internal: true\n');
+    expect(network(production, 'vektor-preview')).toContain('    internal: true\n');
+    expect(network(preview, 'vektor-preview')).toBe('    external: true\n');
+    expect(preview).not.toContain('ports:');
   });
 });

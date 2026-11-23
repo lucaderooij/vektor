@@ -1,11 +1,13 @@
 # The test version, for trying something on the owner's iPhone before it is validated. Built from
-# whatever is checked out, with its own data: https://vektor.<tailnet>.ts.net:8443, and
-# http://127.0.0.1:3081 on this PC. Needs the production stack (its Tailscale container).
-#   docker compose -f compose.preview.yaml up -d --build --wait
+# whatever is checked out, with its own data: https://vektor.<tailnet>.ts.net:8443. Needs the
+# production stack (its Tailscale container).
+#   bash scripts/preview.sh                          # build, start, prove it can't reach production
 #   docker compose -f compose.preview.yaml down      # stop it
 #   docker compose -f compose.preview.yaml down -v   # and throw its data away
-# It can't reach production: another database, no production secret, and a network it shares with
-# the Tailscale container only. Never name a service here app or db (see deployment.test.ts).
+# It can't reach production: another database, no production secret, a network it shares with the
+# Tailscale container only, and no way out to this PC, where production's app (which has no login
+# yet) listens too. So every network here is internal, which also means no port on this PC. Never
+# name a service here app or db. Checked by deployment.test.ts and, when started, by preview.sh.
 name: vektor-preview
 
 services:
@@ -41,10 +43,10 @@ services:
     networks:
       - default
       - vektor-preview
-    ports:
-      - '127.0.0.1:3081:3000'
 
 networks:
+  default:
+    internal: true
   vektor-preview:
     external: true
 
