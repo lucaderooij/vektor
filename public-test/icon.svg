@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Vektor app icon: one mitred V, violet on the left and orange on the right, on the Night
+       ground. This is the test version: Night on a violet ground, so it is never taken for Vektor. Authored by hand for Vektor (2026-11-22); the PNG icons are rendered from this file.
+       Regular variant with a larger mark; icon-maskable.svg keeps it inside the safe zone. -->
+  <defs>
+    <clipPath id="right"><rect x="256" y="0" width="256" height="512"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#a78bfa"/>
+  <path d="M132 132 L256 384 L380 132" stroke="#0d0a12" stroke-width="54" stroke-linejoin="miter" stroke-miterlimit="8" fill="none"/>
+  <path d="M132 132 L256 384 L380 132" stroke="#ff6b1a" stroke-width="54" stroke-linejoin="miter" stroke-miterlimit="8" fill="none" clip-path="url(#right)"/>
+</svg>
