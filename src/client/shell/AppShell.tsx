@@ -1,21 +1,22 @@
 import { Link, useLocation } from '@tanstack/react-router';
-import { ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConnectionLabel, ConnectionStatusProvider } from '../pwa/ConnectionStatus.tsx';
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
-  to: '/workouts' | '/exercises' | '/settings';
+  to: '/workouts' | '/routines' | '/exercises' | '/settings';
   /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
   also?: string[];
-  labelKey: 'nav.workouts' | 'nav.exercises' | 'nav.settings';
+  labelKey: 'nav.workouts' | 'nav.routines' | 'nav.exercises' | 'nav.settings';
   Icon: LucideIcon;
 }
 
-// Later tabs (Home, Routines, Progress, Knowledge) slot into this list, before Settings.
+// Later tabs (Home, Progress, Knowledge) slot into this list, before Settings.
 const tabs: Tab[] = [
   { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
+  { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];

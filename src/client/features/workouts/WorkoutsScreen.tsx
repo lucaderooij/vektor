@@ -5,6 +5,7 @@ import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { ScreenHeader } from '../../shell/AppShell.tsx';
 import { exercisesQuery } from '../exercises/api.ts';
+import { routinesQuery } from '../routines/api.ts';
 import { lastTimesQuery, useActiveWorkout, useStartWorkout } from './api.ts';
 import { displayLocale } from './format.ts';
 import { HistoryList } from './HistoryList.tsx';
@@ -15,9 +16,10 @@ export function WorkoutsScreen() {
   const active = useActiveWorkout();
   const start = useStartWorkout();
   // The start page loads the exercise list and last times too, so a workout started without a
-  // connection can still add exercises and show them.
+  // connection can still add exercises and show them; and the routines, to plan without one.
   useQuery(exercisesQuery);
   useQuery(lastTimesQuery);
+  useQuery(routinesQuery);
 
   const goToWorkout = () => navigate({ to: '/workout' });
   const inProgress = active.data ?? null;
