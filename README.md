@@ -25,12 +25,14 @@ bash ci/validate.sh  # everything CI runs
 From a validated, clean `main`, with `.env` filled in from `.env.example`:
 
 ```sh
-docker compose up -d --build --wait
+bash scripts/deploy.sh              # checks, backs up, deploys
+bash scripts/deploy.sh --rollback   # the previous version of the app again
 ```
 
 The app is on https://vektor.<tailnet>.ts.net from any device on the tailnet (Tailscale serve, HTTPS),
 and on http://127.0.0.1:3080 on this PC (`VEKTOR_LOCAL_PORT`). Migrations run on start-up.
-The development database is a separate Compose project (`vektor-dev`) and never touches this data.
+The test version (`compose.preview.yaml`, "Vektor test") is on port 8443 of the same name, with its
+own data; see the top of that file. The development database is a separate Compose project (`vektor-dev`) and never touches this data.
 
 ## Backups
 

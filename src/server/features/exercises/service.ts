@@ -60,6 +60,16 @@ export async function listExercises(db: Db, userId: string): Promise<Exercise[]>
   return rows.map(toExercise);
 }
 
+/** The exercise with this id, when it is the user's; an id in use by someone else is refused. */
+async function sentBefore(db: Db, userId: string, id: string): Promise<Exercise | null> {
+  const [row] = await db.select().from(exercises).where(eq(exercises.id, id));
+  if (!row) return null;
+  if (row.userId !== userId) {
+    throw new ApiProblem(409, 'id_conflict', 'This id is already in use.');
+  }
+  return toExercise(row);
+}
+
 /** Idempotent: sending the same id again returns the existing exercise unchanged. */
 export async function createExercise(
   db: Db,
@@ -68,22 +78,20 @@ export async function createExercise(
 ): Promise<{ exercise: Exercise; created: boolean }> {
   const name = exerciseNameSchema.parse(input.name);
 
-  const [existing] = await db.select().from(exercises).where(eq(exercises.id, input.id));
-  if (existing) {
-    if (existing.userId !== userId) {
-      throw new ApiProblem(409, 'id_conflict', 'This id is already in use.');
-    }
-    return { exercise: toExercise(existing), created: false };
-  }
+  const sent = await sentBefore(db, userId, input.id);
+  if (sent) return { exercise: sent, created: false };
 
-  await assertNameFree(db, userId, name);
+  await assertNameFree(db, userId, name, input.id);
   try {
     const [row] = await db.insert(exercises).values({ id: input.id, userId, name }).returning();
     if (!row) throw new Error('Insert returned no row');
     return { exercise: toExercise(row), created: true };
   } catch (error) {
-    if (pgErrorCode(error) === UNIQUE_VIOLATION) throw nameTaken();
-    throw error;
+    if (pgErrorCode(error) !== UNIQUE_VIOLATION) throw error;
+    // The same exercise, sent again while the first was still being saved?
+    const saved = await sentBefore(db, userId, input.id);
+    if (saved) return { exercise: saved, created: false };
+    throw nameTaken();
   }
 }
 

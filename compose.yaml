@@ -1,5 +1,5 @@
 # Production stack. Deploy only from a validated, clean `main`:
-#   docker compose up -d --build --wait
+#   bash scripts/deploy.sh
 # Needs .env with POSTGRES_PASSWORD (see .env.example).
 name: vektor
 
@@ -57,7 +57,8 @@ services:
       - ${VEKTOR_BACKUP_DIR:-D:/vektor-backup}:/backups
 
   # Remote access: joins the owner's tailnet as "vektor" and serves https://vektor.<tailnet>.ts.net
-  # (HTTPS certificate from Tailscale) to the app. Tailscale only; Funnel stays off.
+  # (HTTPS certificate from Tailscale) to the app, and port 8443 to the test version when it runs
+  # (compose.preview.yaml). Tailscale only; Funnel stays off.
   tailscale:
     image: tailscale/tailscale:v1.104.7
     hostname: vektor
@@ -72,6 +73,10 @@ services:
       TS_SERVE_CONFIG: /config/serve.json
       TS_USERSPACE: 'true'
       TS_AUTH_ONCE: 'true'
+    # Not the app or the database: the test version can run code that isn't validated.
+    networks:
+      - default
+      - vektor-preview
     volumes:
       - vektor-tailscale:/var/lib/tailscale
       - ./docker/tailscale/serve.json:/config/serve.json:ro
@@ -81,6 +86,10 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
+
+networks:
+  vektor-preview:
+    name: vektor-preview
 
 volumes:
   vektor-db:

@@ -1,0 +1,52 @@
+# The test version, for trying something on the owner's iPhone before it is validated. Built from
+# whatever is checked out, with its own data: https://vektor.<tailnet>.ts.net:8443, and
+# http://127.0.0.1:3081 on this PC. Needs the production stack (its Tailscale container).
+#   docker compose -f compose.preview.yaml up -d --build --wait
+#   docker compose -f compose.preview.yaml down      # stop it
+#   docker compose -f compose.preview.yaml down -v   # and throw its data away
+# It can't reach production: another database, no production secret, and a network it shares with
+# the Tailscale container only. Never name a service here app or db (see deployment.test.ts).
+name: vektor-preview
+
+services:
+  preview-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    # Throwaway data on a network of its own: no secret needed.
+    environment:
+      POSTGRES_USER: vektor
+      POSTGRES_PASSWORD: vektor
+      POSTGRES_DB: vektor_preview
+    volumes:
+      - vektor-preview-db:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vektor -d vektor_preview']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  preview-app:
+    build:
+      context: .
+      args:
+        VEKTOR_VARIANT: test
+    image: vektor-app:preview
+    restart: unless-stopped
+    depends_on:
+      preview-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://vektor:vektor@preview-db:5432/vektor_preview
+    networks:
+      - default
+      - vektor-preview
+    ports:
+      - '127.0.0.1:3081:3000'
+
+networks:
+  vektor-preview:
+    external: true
+
+volumes:
+  vektor-preview-db:

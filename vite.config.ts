@@ -3,10 +3,16 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { appVariant } from './src/client/pwa/variant.ts';
 
 const NIGHT_GROUND = '#0d0a12';
+const variant = appVariant(process.env['VEKTOR_VARIANT']);
+
+// Vite's own %VITE_…% replacement, for the name in index.html.
+process.env['VITE_APP_NAME'] = variant.name;
 
 export default defineConfig({
+  publicDir: variant.publicDir,
   plugins: [
     // Must come before the React plugin.
     tanstackRouter({
@@ -23,8 +29,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Vektor',
-        short_name: 'Vektor',
+        name: variant.name,
+        short_name: variant.name,
         description: 'Strength-training log',
         lang: 'en',
         display: 'standalone',

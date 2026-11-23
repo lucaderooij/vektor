@@ -97,6 +97,8 @@ async function refuse(outbox: Outbox, op: Op, code: string): Promise<void> {
  */
 export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | 'blocked'> {
   const { outbox } = deps;
+  // An op was folded into one the server has: the cached lists may not show that yet.
+  let folded = false;
   for (;;) {
     const op = outbox.snapshot().ops.find((o) => o.status === 'pending');
     if (!op) break;
@@ -120,10 +122,16 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
       } catch {
         return 'blocked';
       }
+      if (existing === op.exerciseId) {
+        // This very exercise, from an earlier try: shown until the lists are refetched.
+        await outbox.markSynced(op.opId, deps.now());
+        continue;
+      }
       if (existing !== null) {
         // Use the exercise the server already has; the create itself is no longer needed.
         await outbox.replaceExerciseId(op.exerciseId, existing);
         await outbox.discard(op.opId);
+        folded = true;
         continue;
       }
     }
@@ -149,7 +157,7 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
     await refuse(outbox, op, result.code);
   }
 
-  if (!outbox.snapshot().ops.some((o) => o.status === 'synced')) return 'idle';
+  if (!folded && !outbox.snapshot().ops.some((o) => o.status === 'synced')) return 'idle';
   const refetchStart = deps.now();
   let refreshed: boolean;
   try {

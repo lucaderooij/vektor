@@ -5,6 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY . .
+# "test" builds the test version (compose.preview.yaml): another name and icons.
+ARG VEKTOR_VARIANT=
+ENV VEKTOR_VARIANT=$VEKTOR_VARIANT
 # Ends itself when it hangs, sooner than CI's limit on `docker build`: a cancelled build can keep
 # running in a daemon that is short of memory. `|| exit 1` keeps a shell as process 1, which ends
 # everything the step started; as process 1 itself, the command would ignore the KILL.

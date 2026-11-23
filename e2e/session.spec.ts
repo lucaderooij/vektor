@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { announceOnline } from './online.ts';
 
 // Future 4: last time, reordering, and adding to a finished workout.
 
@@ -213,10 +214,31 @@ test("a workout finished while the server can't be reached is the next one's las
   await pickExercise(page, press);
   await expect(page.getByRole('list', { name: /^Last time/ })).toHaveText('42.5 × 8');
   await expect(weight(page)).toHaveValue('42.5');
+
+  // Both workouts reach the server. (It also leaves nothing unsynced that could still arrive
+  // during the next test.)
+  serverDown = false;
+  await announceOnline(page);
+  await expect
+    .poll(async () => {
+      const { workout } = (await (await request.get('/api/workouts/active')).json()) as {
+        workout: { exercises: { name: string }[] } | null;
+      };
+      const { lastTimes } = (await (await request.get('/api/workouts/last-times')).json()) as {
+        lastTimes: { exerciseId: string; sets: { weightKg: number }[] }[];
+      };
+      return {
+        // Finished: the first workout. (While it is in progress it looks like the second.)
+        lastTime: lastTimes
+          .find((l) => l.exerciseId === exerciseId)
+          ?.sets.map((set) => set.weightKg),
+        inProgress: workout?.exercises.map((e) => e.name),
+      };
+    })
+    .toEqual({ lastTime: [42.5], inProgress: [press] });
 });
 
 test('reorders the exercises of the workout in progress', async ({ page, context, request }) => {
-  test.setTimeout(60_000);
   const names = [unique('Alpha'), unique('Bravo'), unique('Charlie')];
   const [alpha = '', bravo = '', charlie = ''] = names;
   const content = [];
@@ -283,9 +305,8 @@ test('reorders the exercises of the workout in progress', async ({ page, context
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect(await onServer(request, id)).toEqual([charlie, alpha, bravo]);
   serverDown = false;
-  await expect
-    .poll(() => onServer(request, id), { timeout: 40_000, intervals: [500, 1000, 2000] })
-    .toEqual([charlie, bravo, alpha]);
+  await announceOnline(page);
+  await expect.poll(() => onServer(request, id)).toEqual([charlie, bravo, alpha]);
 });
 
 test('a workout with one exercise offers no reordering', async ({ page, request }) => {

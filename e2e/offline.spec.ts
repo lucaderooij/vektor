@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { announceOnline } from './online.ts';
 
 const unique = (base: string) => `${base} ${randomUUID().slice(0, 8)}`;
 
@@ -105,7 +106,7 @@ test("logs a whole workout while the server can't be reached, then syncs", async
   context,
   request,
   browserName,
-}) => {
+}, testInfo) => {
   test.setTimeout(90_000);
   const bench = unique('Bench press');
   const created = unique('Ring row');
@@ -153,8 +154,9 @@ test("logs a whole workout while the server can't be reached, then syncs", async
 
   const id = await finishAndFindId(app, /2 exercises · 3 sets/);
 
-  // The PC is back.
+  // The PC is back. On Android nothing tells the app: it finds out by its own retry.
   serverDown = false;
+  if (testInfo.project.name !== 'android') await announceOnline(app);
   await expectOnServer(request, id, {
     endedAt: 'set',
     exercises: [

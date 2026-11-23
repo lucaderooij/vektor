@@ -2,6 +2,35 @@
 
 One entry per completed step, newest first.
 
+## Shorter feedback (2026-11-23)
+
+**What changed** (your five measures)
+1. **Deploy after one green run.** `scripts/deploy.sh` deploys when `main` has exactly the files that
+   passed Validate on the branch. The run on `main` still follows; if it fails I tell you and roll
+   back (`--rollback`).
+2. **Local end-to-end tests run the three devices side by side**, each on a new database: about
+   135 seconds instead of 420. CI is unchanged.
+3. **Shorter waits** in the tests that waited for the sync retry without checking it. The retry
+   stays covered on Android.
+4. **A test version**, "Vektor test" with a violet icon, on port 8443 of the same address, with its
+   own data. It can run code that isn't validated yet and can't reach production.
+5. **A standing yes for deploys**, recorded in CLAUDE.md.
+
+**Fixed on the way**
+- A new exercise could briefly be missing from the list when the app reloaded, or a slow request
+  was retried, while it was being saved. No data was lost; it came back at the next refresh. The
+  faster tests showed it.
+- One end-to-end test could leave a workout that arrived during the next test.
+
+**How to see it**
+- In Safari on your iPhone, open `https://vektor.<tailnet>.ts.net:8443`, then Share → Add to Home
+  Screen: "Vektor test" with the violet icon. It starts empty.
+
+**Calls I made (tell me if you want them different)**
+- I still ask before a deploy that could lose data or couldn't be rolled back.
+- There is no marker inside the test version; its name and icon tell it apart. Don't log real
+  workouts in it: its data can be thrown away.
+
 ## Fix — iPhone tab bar and blur at the top (2026-11-23)
 
 **What changed**
@@ -30,8 +59,8 @@ One entry per completed step, newest first.
   accept the blur there, so the band is gone.
 
 **Needs attention**
-- **Checked on the real iPhone (2026-11-23): passed** for the tab bar and for titles, notices and
-  pop-ups at rest. Scrolling without the band came after that check.
+- **Checked on the real iPhone (2026-11-23): passed:** the tab bar, titles, notices and pop-ups at
+  rest, and scrolling.
 - While scrolling, content behind the clock is softened only by iOS's blur.
 
 ## Future 4 — Workout session: last time, and editing (2026-11-23)

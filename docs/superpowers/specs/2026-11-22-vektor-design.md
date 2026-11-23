@@ -128,8 +128,8 @@ phone / desktop browser (on tailnet)
 - `/api/health` checks database connectivity; used by the Docker healthcheck.
 - **Dev and production are separate**: the dev database is a different Compose project and
   volume, so development and tests never touch real data.
-- Images are built locally from the repo (no registry). Deploy = on a clean `main`, rebuild and
-  restart the stack (a small script that refuses to deploy from a dirty tree or another branch).
+- Images are built locally from the repo (no registry). Deploy = on a clean, validated `main`,
+  rebuild and restart the stack (`scripts/deploy.sh` refuses anything else and can roll back).
 - Secrets (Tailscale auth key, DB password) live in an untracked `.env`; `.env.example` is committed.
 
 ### Project structure (single package, organised by feature)
@@ -291,7 +291,11 @@ DESIGN.md); the text below is structure only.
 - The builder stops and waits only when it needs the owner: an action only they can take (e.g.
   Tailscale admin settings, a check on the real iPhone), a decision that changes what gets built,
   or a failure it cannot fix without weakening a check.
-- Deploys are only made from a validated `main`.
+- Deploys are only made from a validated `main`: exactly the files of a commit that passed
+  Validate (2026-11-23, see `2026-11-23-shorter-feedback-design.md`). The run on `main` follows; a
+  failure there is reported and rolled back.
+- The test version (`compose.preview.yaml`) may run unvalidated code, with its own data, apart from
+  production, on the tailnet only.
 
 ## 12. Version 1 steps
 
