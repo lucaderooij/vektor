@@ -47,7 +47,6 @@ export function applySettingsPatch(settings: Settings, patch: SettingsPatch): Se
     effortUnit: patch.effortUnit ?? settings.effortUnit,
     theme: patch.theme ?? settings.theme,
     language: patch.language ?? settings.language,
-    // `?? null`: cached settings from before the timezone existed have none.
-    timezone: patch.timezone ?? settings.timezone ?? null,
+    timezone: patch.timezone ?? settings.timezone,
   };
 }
