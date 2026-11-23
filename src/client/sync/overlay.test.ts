@@ -293,11 +293,10 @@ describe('overlaySettings', () => {
   });
 
   it('reads settings cached before the timezone existed as having none', () => {
-    const { timezone: _, ...old } = DEFAULT_SETTINGS;
-    expect(overlaySettings(old as typeof DEFAULT_SETTINGS, []).timezone).toBeNull();
+    const old = { weightUnit: 'kg', effortUnit: 'rir', theme: 'dark', language: 'en' } as const;
+    expect(overlaySettings(old, []).timezone).toBeNull();
     expect(
-      overlaySettings(old as typeof DEFAULT_SETTINGS, ops({ type: 'updateSettings', patch: { theme: 'light' } }))
-        .timezone,
+      overlaySettings(old, ops({ type: 'updateSettings', patch: { theme: 'light' } })).timezone,
     ).toBeNull();
   });
 

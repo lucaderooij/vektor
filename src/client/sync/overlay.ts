@@ -226,11 +226,16 @@ export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exerc
   return added.length === 0 ? list : [...list, ...added].sort(compareNames);
 }
 
+/** Settings as cached on a device, possibly from before the timezone existed (Future 3). */
+export type CachedSettings = Omit<Settings, 'timezone'> & { timezone?: Settings['timezone'] };
+
+const hasTimezone = (settings: CachedSettings): settings is Settings =>
+  settings.timezone !== undefined;
+
 /** The settings with this device's changes, applied in the order they were made. */
-export function overlaySettings(settings: Settings, ops: Op[]): Settings {
-  // Settings cached before the timezone existed (Future 3) have none: read it as not known.
-  let result: Settings =
-    settings.timezone === undefined ? { ...settings, timezone: null } : settings;
+export function overlaySettings(settings: CachedSettings, ops: Op[]): Settings {
+  // Without a timezone, it reads as not known.
+  let result: Settings = hasTimezone(settings) ? settings : { ...settings, timezone: null };
   for (const op of live(ops)) {
     if (op.type === 'updateSettings') result = applySettingsPatch(result, op.patch);
     if (op.type === 'setTimezone') result = { ...result, timezone: op.timezone };

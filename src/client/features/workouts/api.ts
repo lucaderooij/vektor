@@ -15,6 +15,7 @@ import {
   type WorkoutHistoryPage,
 } from '../../../shared/workouts.ts';
 import { apiRequest } from '../../api/request.ts';
+import { deviceTimezone } from '../settings/timezone.ts';
 import { queryClient } from '../../queryClient.ts';
 import type { OpBody } from '../../sync/ops.ts';
 import { overlayActive, overlayHistory, overlayWorkout } from '../../sync/overlay.ts';
@@ -140,7 +141,8 @@ export function useStartWorkout() {
           type: 'startWorkout',
           workoutId,
           startedAt: now(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          // A workout needs one; a device that reports none counts as UTC.
+          timezone: deviceTimezone() ?? 'UTC',
         },
       ],
       result: workoutId,
