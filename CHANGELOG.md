@@ -30,7 +30,8 @@ One entry per completed step, newest first.
 - The bar covers the bottom of the screen until you answer it. That is the trade-off of a page that
   never moves.
 
-Your check that "Vektor test" opens on your iPhone passed (2026-11-23).
+Your checks of this change in "Vektor test" on your iPhone all passed (2026-11-23), as did the one
+that "Vektor test" opens.
 
 ## Shorter feedback (2026-11-23)
 
