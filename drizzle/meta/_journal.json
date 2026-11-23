@@ -22,6 +22,13 @@
       "when": 1795382148103,
       "tag": "0002_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795394743606,
+      "tag": "0003_timezone",
+      "breakpoints": true
     }
   ]
 }

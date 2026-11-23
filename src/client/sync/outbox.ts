@@ -1,9 +1,10 @@
-import { newOp, opSchema, type Op, type OpBody } from './ops.ts';
+import { isQuiet, newOp, opSchema, type Op, type OpBody } from './ops.ts';
 import type { OpStore } from './storage.ts';
 
 export interface OutboxSnapshot {
   /** Pending, synced (until purged) and rejected ops, in creation order. */
   ops: Op[];
+  /** Pending and rejected ops the user made; quiet ops (`isQuiet`) are not counted. */
   pending: number;
   rejected: number;
 }
@@ -133,8 +134,8 @@ export class Outbox {
     this.#ops = [...ops].sort((a, b) => a.seq - b.seq);
     this.#snapshot = {
       ops: this.#ops,
-      pending: this.#ops.filter((op) => op.status === 'pending').length,
-      rejected: this.#ops.filter((op) => op.status === 'rejected').length,
+      pending: this.#ops.filter((op) => op.status === 'pending' && !isQuiet(op)).length,
+      rejected: this.#ops.filter((op) => op.status === 'rejected' && !isQuiet(op)).length,
     };
     for (const listener of this.#listeners) listener();
   }

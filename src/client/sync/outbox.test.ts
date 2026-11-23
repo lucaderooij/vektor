@@ -197,3 +197,17 @@ describe('Outbox', () => {
     expect(outbox.snapshot().ops.map((op) => op.type)).toEqual(['startWorkout', 'addSet']);
   });
 });
+
+describe('quiet ops (the automatic timezone)', () => {
+  const tokyo: OpBody = { type: 'setTimezone', timezone: 'Asia/Tokyo' };
+
+  it('are kept and replayed, but left out of the pending and rejected counts', async () => {
+    const outbox = new Outbox(memoryOpStore());
+    const [quiet, loud] = await outbox.enqueue(tokyo, start);
+    expect(outbox.snapshot()).toMatchObject({ pending: 1, rejected: 0 });
+    expect(outbox.snapshot().ops).toHaveLength(2);
+    await outbox.markRejected(quiet?.opId ?? '', 'invalid_input');
+    await outbox.markRejected(loud?.opId ?? '', 'invalid_input');
+    expect(outbox.snapshot()).toMatchObject({ pending: 0, rejected: 1 });
+  });
+});

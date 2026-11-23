@@ -2,6 +2,33 @@
 
 One entry per completed step, newest first.
 
+## Future 3 — Automatic timezone (2026-11-23)
+
+**What changed**
+- **Vektor now knows your timezone.** Every time the app opens, and when it comes back from the
+  background, it reads the phone's timezone and saves it to your settings if it changed. There
+  is no question, no wait and no "change waiting to sync" notice; without a connection it is
+  saved on the phone and synced later. "Today" and "this week" on the coming Home and Progress
+  tabs will use it.
+- **Settings shows it** at the bottom, read-only: e.g. "Europe/Amsterdam" with
+  "UTC+01:00 · Set automatically from this device." (Dutch too).
+- Workouts keep recording the timezone they were logged in, as before.
+
+**How to see it**
+- Open Vektor and tap Settings: the last section, Timezone, shows Europe/Amsterdam. After a
+  trip to another timezone it follows the phone the next time you open the app.
+
+**Calls I made (tell me if you want them different)**
+- It is also checked when the app comes back to the foreground, not only on a fresh start: an
+  installed iPhone app often resumes without restarting (e.g. after a flight).
+- Settings shows the current UTC offset next to the name, and the name with spaces instead of
+  underscores ("America/New York").
+- It can't be set by hand, as you asked. If the phone ever reports no usable timezone, Settings
+  shows "Not known yet" and new workouts count as UTC.
+
+**Needs attention**
+- Nothing. (Optional: open Settings in the installed app to see Europe/Amsterdam.)
+
 ## Future 2 — Settings (2026-11-22)
 
 **What changed**

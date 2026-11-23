@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { timezoneSchema } from './timezone.ts';
 
 /**
  * The user's display choices (Future 2), saved per user. Weights are always stored in kg and
@@ -10,10 +11,17 @@ export const settingsSchema = z.object({
   effortUnit: z.enum(['rir', 'rpe']),
   theme: z.enum(['dark', 'light']),
   language: z.enum(['en', 'nl']),
+  /**
+   * The device's IANA timezone, saved automatically (Future 3); null until one is known. Absent
+   * in settings saved before it existed, which read as null.
+   */
+  timezone: timezoneSchema.nullable().default(null),
 });
 
-/** A change to one or more settings; unknown fields are refused. */
+/** A change to one or more settings; unknown fields are refused. The timezone can't be cleared. */
 export const settingsPatchSchema = settingsSchema
+  .omit({ timezone: true })
+  .extend({ timezone: timezoneSchema })
   .partial()
   .strict()
   .refine((patch) => Object.keys(patch).length > 0, 'Change at least one setting.');
@@ -29,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   effortUnit: 'rir',
   theme: 'dark',
   language: 'en',
+  timezone: null,
 };
 
 /** The settings with a change applied; fields the change leaves out (or undefined) stay. */
@@ -38,5 +47,6 @@ export function applySettingsPatch(settings: Settings, patch: SettingsPatch): Se
     effortUnit: patch.effortUnit ?? settings.effortUnit,
     theme: patch.theme ?? settings.theme,
     language: patch.language ?? settings.language,
+    timezone: patch.timezone ?? settings.timezone,
   };
 }

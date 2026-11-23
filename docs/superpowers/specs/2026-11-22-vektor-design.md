@@ -183,7 +183,7 @@ offline queue can retry requests safely. Every table also has `updated_at`, so o
 | `workouts` | id, user_id, started_at, ended_at (null = in progress), timezone, created_at | `routine_id` / `planned_workout_id`, duration and volume stats |
 | `workout_exercises` | id, workout_id, exercise_id, position, created_at | reordering uses `position`; notes |
 | `sets` | id, workout_exercise_id, position, weight_kg numeric(6,2) ≥ 0 (numeric(8,4) since Future 2), reps int ≥ 0, rpe numeric(3,1) null, created_at | planned vs completed fields added by migration |
-| `user_settings` (Future 2) | user_id (PK), weight_unit kg/lb, effort_unit rir/rpe, theme dark/light, language en/nl | no row = defaults (kg, RIR, dark, English); timezone joins in Future 3 |
+| `user_settings` (Future 2) | user_id (PK), weight_unit kg/lb, effort_unit rir/rpe, theme dark/light, language en/nl, timezone (IANA, null = not known; Future 3) | no row = defaults (kg, RIR, dark, English, no timezone) |
 
 Rules:
 - Exercise names are unique per user, case-insensitive, trimmed, 1–80 characters.
@@ -209,7 +209,7 @@ with proper status codes. All input validated with the shared Zod schemas.
 - `POST /api/workouts` (start) · `GET /api/workouts/active` · `GET /api/workouts?status=completed&cursor=` (newest first, paginated) · `GET /api/workouts/:id` (with exercises and sets) · `PATCH /api/workouts/:id` (finish) · `DELETE /api/workouts/:id`
 - `POST /api/workouts/:id/exercises` · `DELETE /api/workouts/:id/exercises/:weId`
 - `POST /api/workout-exercises/:weId/sets` · `PATCH /api/sets/:id` · `DELETE /api/sets/:id`
-- `GET /api/settings` · `PATCH /api/settings` (Future 2; partial, upserts, returns all settings)
+- `GET /api/settings` · `PATCH /api/settings` (Future 2; partial, upserts, returns all settings; `timezone` from Future 3, a known IANA name, can't be cleared)
 
 Exact route shapes are the builder's call as long as the behaviour above holds.
 
@@ -229,6 +229,7 @@ DESIGN.md); the text below is structure only.
   exercises, delete the workout.
 - **Exercises:** list, add, rename, delete.
 - **Settings (Future 2):** units, effort unit, theme and language; see `docs/superpowers/specs/2026-11-22-future-2-settings-design.md`.
+- **Automatic timezone (Future 3):** saved quietly from the device on load and when the app returns to the foreground, shown read-only in Settings; see `docs/superpowers/specs/2026-11-23-future-3-timezone-design.md`.
 - Touch targets ≥ 44 px, WCAG 2.2 AA, usable one-handed.
 - *(Builder's call:)* +/− steps are 2.5 kg for weight, 1 for reps, 0.5 for RIR; any value can
   also be typed. A new set is pre-filled with the previous set of the same exercise in this

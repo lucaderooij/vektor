@@ -192,6 +192,9 @@
     "light": "Light",
     "language": "Language",
     "english": "English",
-    "dutch": "Nederlands"
+    "dutch": "Nederlands",
+    "timezone": "Timezone",
+    "timezoneAuto": "Set automatically from this device.",
+    "timezoneUnknown": "Not known yet"
   }
 }

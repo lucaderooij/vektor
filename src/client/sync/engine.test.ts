@@ -232,6 +232,27 @@ describe('syncOnce', () => {
     expect(await syncOnce(deps)).toBe('drained');
     expect(statuses(outbox)).toEqual(['rejected', 'synced']);
   });
+
+  it('drops a refused timezone instead of asking the user about it', async () => {
+    const { outbox, deps, sent } = setup((path) =>
+      path === '/settings'
+        ? { kind: 'refused', status: 400, code: 'invalid_input' }
+        : { kind: 'ok' },
+    );
+    deps.refetch = () => Promise.resolve(false);
+    await outbox.enqueue({ type: 'setTimezone', timezone: 'Asia/Tokyo' }, start);
+    expect(await syncOnce(deps)).toBe('drained');
+    expect(sent).toEqual(['PATCH /settings', 'POST /workouts']);
+    expect(outbox.snapshot().ops.map((op) => op.type)).toEqual(['startWorkout']);
+  });
+
+  it(`drops a timezone after ${String(MAX_SERVER_ERRORS)} server errors too`, async () => {
+    const { outbox, deps } = setup(() => ({ kind: 'refused', status: 500, code: 'internal' }));
+    await outbox.enqueue({ type: 'setTimezone', timezone: 'Asia/Tokyo' });
+    for (let i = 1; i < MAX_SERVER_ERRORS; i++) expect(await syncOnce(deps)).toBe('blocked');
+    expect(await syncOnce(deps)).toBe('idle');
+    expect(outbox.snapshot().ops).toEqual([]);
+  });
 });
 
 describe('classify', () => {
@@ -293,6 +314,11 @@ describe('toRequest', () => {
     ],
     [{ type: 'deleteSet', workoutId: W, setId: S1 }, `DELETE /sets/${S1}`, undefined],
     [{ type: 'updateSettings', patch: { theme: 'light' } }, 'PATCH /settings', { theme: 'light' }],
+    [
+      { type: 'setTimezone', timezone: 'Asia/Tokyo' },
+      'PATCH /settings',
+      { timezone: 'Asia/Tokyo' },
+    ],
   ];
 
   it('maps every op type to its endpoint and body', () => {

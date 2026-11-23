@@ -1,5 +1,5 @@
 import { ApiRequestError, apiRequest } from '../api/request.ts';
-import type { Op } from './ops.ts';
+import { isQuiet, type Op } from './ops.ts';
 import type { Outbox } from './outbox.ts';
 
 export interface Request {
@@ -62,6 +62,8 @@ export function toRequest(op: Op): Request {
       return { method: 'DELETE', path: `/sets/${op.setId}` };
     case 'updateSettings':
       return { method: 'PATCH', path: '/settings', body: op.patch };
+    case 'setTimezone':
+      return { method: 'PATCH', path: '/settings', body: { timezone: op.timezone } };
   }
 }
 
@@ -74,6 +76,12 @@ export const MAX_SERVER_ERRORS = 5;
 export function classify(status: number, code: string): SendResult {
   if (status === 0 || status === 408 || status === 429) return { kind: 'retry' };
   return { kind: 'refused', status, code };
+}
+
+/** Sets a refused op aside for the user to see, or drops it when the user never made it. */
+async function refuse(outbox: Outbox, op: Op, code: string): Promise<void> {
+  if (isQuiet(op)) await outbox.discard(op.opId);
+  else await outbox.markRejected(op.opId, code);
 }
 
 /**
@@ -96,7 +104,7 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
     if (result.status >= 500) {
       // The server failed; try again later, but don't let one op hold up the rest forever.
       if ((await outbox.markServerError(op.opId)) < MAX_SERVER_ERRORS) return 'blocked';
-      await outbox.markRejected(op.opId, result.code);
+      await refuse(outbox, op, result.code);
       continue;
     }
     if (op.type === 'createExercise' && result.code === 'name_taken') {
@@ -132,7 +140,7 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
       await outbox.markSynced(op.opId, deps.now());
       continue;
     }
-    await outbox.markRejected(op.opId, result.code);
+    await refuse(outbox, op, result.code);
   }
 
   if (!outbox.snapshot().ops.some((o) => o.status === 'synced')) return 'idle';

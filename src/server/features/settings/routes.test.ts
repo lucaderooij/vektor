@@ -54,6 +54,22 @@ describe('/api/settings', () => {
       effortUnit: 'rir',
       theme: 'light',
       language: 'nl',
+      timezone: null,
+    });
+  });
+
+  it('saves the timezone and keeps it through other changes', async () => {
+    const res = await call('PATCH', '/api/settings', { timezone: 'Asia/Tokyo' });
+    expect(res.status).toBe(200);
+    expect((await settings(res)).timezone).toBe('Asia/Tokyo');
+
+    await call('PATCH', '/api/settings', { theme: 'light' });
+    await call('PATCH', '/api/settings', { timezone: 'America/New_York' });
+
+    expect(await settings(await call('GET', '/api/settings'))).toEqual({
+      ...DEFAULT_SETTINGS,
+      theme: 'light',
+      timezone: 'America/New_York',
     });
   });
 
@@ -69,6 +85,9 @@ describe('/api/settings', () => {
     ['an unknown setting', { colour: 'pink' }],
     ['an unknown value', { theme: 'pink' }],
     ['a known and an unknown setting', { theme: 'light', extra: 1 }],
+    ['an unknown timezone', { timezone: 'Mars/Olympus' }],
+    ['an offset instead of a timezone', { timezone: '+01:00' }],
+    ['clearing the timezone', { timezone: null }],
   ])('refuses %s', async (_label, body) => {
     const res = await call('PATCH', '/api/settings', body);
     expect(res.status).toBe(400);
@@ -78,6 +97,9 @@ describe('/api/settings', () => {
   it('the database refuses an unknown value too', async () => {
     await expect(
       db.execute(`insert into user_settings (user_id, theme) values ('${OWNER_USER_ID}', 'pink')`),
+    ).rejects.toThrow();
+    await expect(
+      db.execute(`insert into user_settings (user_id, timezone) values ('${OWNER_USER_ID}', '')`),
     ).rejects.toThrow();
   });
 });

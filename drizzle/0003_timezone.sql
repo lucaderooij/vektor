@@ -1,0 +1,2 @@
+ALTER TABLE "user_settings" ADD COLUMN "timezone" text;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_timezone_length" CHECK ("user_settings"."timezone" is null or char_length("user_settings"."timezone") between 1 and 64);

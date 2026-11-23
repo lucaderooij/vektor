@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { settingsPatchSchema } from '../../shared/settings.ts';
+import { timezoneSchema } from '../../shared/timezone.ts';
 import { rirSchema, setInputSchema, updateSetSchema } from '../../shared/workouts.ts';
 
 const id = z.uuid();
@@ -40,6 +41,8 @@ export const opBodySchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('updateSet'), workoutId: id, setId: id, patch: updateSetSchema }),
   z.object({ type: z.literal('deleteSet'), workoutId: id, setId: id }),
   z.object({ type: z.literal('updateSettings'), patch: settingsPatchSchema }),
+  /** The device timezone, saved automatically (Future 3). Quiet: see `isQuiet`. */
+  z.object({ type: z.literal('setTimezone'), timezone: timezoneSchema }),
 ]);
 
 const opMetaSchema = z.object({
@@ -58,6 +61,15 @@ export const opSchema = z.intersection(opBodySchema, opMetaSchema);
 export type OpBody = z.infer<typeof opBodySchema>;
 export type Op = z.infer<typeof opSchema>;
 export type OpOf<T extends OpBody['type']> = Extract<Op, { type: T }>;
+
+/**
+ * Changes the app makes by itself rather than the user (the automatic timezone). They sync
+ * like any other, but no notice counts them, and a refused one is dropped without asking: the
+ * user never made it, so there is nothing for them to keep or discard.
+ */
+export function isQuiet(op: Pick<Op, 'type'>): boolean {
+  return op.type === 'setTimezone';
+}
 
 let counter = 0;
 let lastMs = 0;
