@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-(--app-height) md:pl-56">
-      <div className="edge-strip" aria-hidden="true" />
+      <div className="top-band" aria-hidden="true" />
       <nav
         aria-label={t('nav.label')}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:left-0 md:w-56 md:border-t-0 md:border-r md:pt-[max(env(safe-area-inset-top),24px)] md:pb-6"
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-      <main className="mx-auto max-w-2xl pt-[env(safe-area-inset-top)] pb-[calc(57px+env(safe-area-inset-bottom))] md:pb-12">
+      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(57px+env(safe-area-inset-bottom))] md:pb-12">
         <Notices />
         {children}
       </main>

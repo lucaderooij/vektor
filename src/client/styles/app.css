@@ -9,6 +9,9 @@
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--color-line) var(--color-ground);
   --app-height: 100dvh;
+  /* Where content may start, below the status bar. */
+  --top-inset: env(safe-area-inset-top, 0px);
+  scroll-padding-top: var(--top-inset);
 }
 
 /*
@@ -22,23 +25,36 @@
 }
 
 /*
- * iOS 26 and later blur the top of an installed app, past the status bar. WebKit leaves that out
- * when it finds, 4 px under the middle of the top edge, a fixed box nearly as wide as the page,
- * over 10 px tall, with a background and no backdrop filter (fixedContainerEdges in its source).
- * No meta tag or property turns it off. Behind an open dialog everything is inert, the page's
- * strip too, so each dialog has its own (below, in the colour of the dimmed ground).
+ * iOS 26 and later blur the top of an installed app, to 33 to 36 pt below the status bar
+ * (measured). It is drawn over the page, and nothing here turns it off: a solid strip fixed to
+ * the top edge, which WebKit's source suggests, did not on the owner's iPhone. So nothing is
+ * placed there, and a solid band fills it while scrolling: a blurred plain colour looks the same.
+ * A phone on its side has no status bar, so no zone.
  */
-.edge-strip {
+@media (orientation: portrait), (min-height: 600px) {
+  :root[data-standalone] {
+    --top-inset: calc(env(safe-area-inset-top, 0px) + 40px);
+  }
+}
+
+.top-band {
   display: none;
 }
 
-:root[data-standalone] .edge-strip {
+:root[data-standalone] .top-band {
   display: block;
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  height: max(env(safe-area-inset-top), 11px);
+  height: var(--top-inset);
   background-color: var(--color-ground);
+}
+
+/* On a phone the zone is the title's space above, unless a notice comes between them. */
+@media (max-width: 767px) and (orientation: portrait) {
+  :root[data-standalone] .notices:not(:has(.notice)) + header {
+    padding-top: 0;
+  }
 }
 
 body {
@@ -82,17 +98,9 @@ dialog::backdrop {
   background: rgb(5 3 8 / 0.72);
 }
 
-:root[data-standalone] dialog .edge-strip {
-  background-color: color-mix(in srgb, rgb(5 3 8) 72%, var(--color-ground));
-}
-
 /* On paper the dim is lighter: enough to set the dialog apart, not a blackout. */
 :root[data-theme='light'] dialog::backdrop {
   background: rgb(23 18 31 / 0.4);
-}
-
-:root[data-standalone][data-theme='light'] dialog .edge-strip {
-  background-color: color-mix(in srgb, rgb(23 18 31) 40%, var(--color-ground));
 }
 
 /* New items arrive with one short ease-out; reduced motion skips it. */

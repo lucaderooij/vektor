@@ -254,8 +254,8 @@ DESIGN.md); the text below is structure only.
 - **iPhone (Safari/WebKit) specifics:** install is via Share → Add to Home Screen, so the app
   shows a short install hint on iOS instead of relying on an install prompt; `apple-touch-icon`;
   `viewport-fit=cover` with safe-area insets (Dynamic Island, home indicator); `dvh` units
-  instead of `100vh`, except for the page height in the installed app (`lvh`, see `app.css`); a
-  solid fixed strip over the status bar there, so iOS 26+ doesn't blur the top of the page; input font size ≥ 16 px so iOS doesn't zoom on focus;
+  instead of `100vh`, except for the page height in the installed app (`lvh`, see `app.css`); content
+  there starts 40 px below the status bar, clear of the blur iOS 26+ draws (`--top-inset`); input font size ≥ 16 px so iOS doesn't zoom on focus;
   `inputmode="decimal"` / `"numeric"` for number keyboards.
 - **Android (Chrome):** standard install prompt; maskable icon.
 

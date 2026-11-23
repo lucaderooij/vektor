@@ -27,7 +27,7 @@ function isStandalone(): boolean {
 
 function Notice({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3 border-b border-line bg-raised px-5 py-3 text-[15px]">
+    <div className="notice flex items-start gap-3 border-b border-line bg-raised px-5 py-3 text-[15px]">
       <span className="mt-0.5 flex-none text-violet">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">{children}</div>
     </div>
@@ -246,7 +246,7 @@ function IosInstallHint() {
 /** App-wide notices above the screen: connection and sync, update, install. */
 export function Notices() {
   return (
-    <div>
+    <div className="notices">
       <SyncTriggers />
       <ConnectionNotice />
       <StorageNotice />

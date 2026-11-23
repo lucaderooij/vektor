@@ -9,22 +9,31 @@ One entry per completed step, newest first.
   status bar until the page scrolls or is taller than the screen (which is why Settings put it
   right). Short pages were sized to that smaller height, so the bar sat 62 points too high. In
   the installed app a page is now as tall as the whole screen.
-- **The blur at the top is gone from the pages, and meant to be gone from pop-ups.** It is an
-  effect iOS 26 and later draw over the top of installed apps. WebKit leaves it out when a solid,
-  full-width strip is fixed to the top edge. The installed app has one, in the background colour,
-  behind the status bar. The first version had none inside pop-ups, where the page's strip doesn't
-  count because everything behind an open pop-up is inert; each pop-up now has its own.
+- **Nothing is in the blurred area any more.** iOS 26 and later draw a blur over the top of
+  installed apps, to 33 to 36 points below the status bar (measured in your screenshots). Titles,
+  notices and pop-ups now start 40 points below the status bar, and a solid band in the
+  background colour fills that area while you scroll.
 - Nothing changes in a browser tab, on Android or on desktop.
 
 **How to see it**
 - Tap Reload on the update bar, then close Vektor completely and open it: the bar is at the
-  bottom, and titles and pop-ups are sharp.
+  bottom, and titles, the offline notice and pop-ups are sharp.
+
+**What I got wrong**
+- The first two versions tried to make iOS leave the blur out, with a solid strip at the top edge
+  (a rule read from WebKit's source, reported to work by another project). On your iPhone it
+  doesn't. I had called the cause confirmed after your first check; it wasn't. Both strips are
+  gone.
+
+**Calls I made (tell me if you want them different)**
+- The area stays plain while you scroll, instead of showing content blurred under the status bar.
+  It takes 40 points of the screen in portrait, 20 of them from the title's own space.
 
 **Needs attention**
-- Checked on the real iPhone (2026-11-23): the tab bar and the page titles are right.
-- **Please check the pop-ups on the real iPhone** after this update. The blur can't be reproduced
-  on the PC or in CI; the tests check WebKit's own rule for the top edge, now also with a pop-up
-  open.
+- The tab bar: checked on the real iPhone (2026-11-23), passed.
+- **Please check the top on the real iPhone** after this update: a title, the offline notice, a
+  pop-up, and scrolling. The blur can't be reproduced on the PC or in CI; the tests check that
+  nothing is in its area. Another project confirmed this approach on an iPhone.
 
 ## Future 4 — Workout session: last time, and editing (2026-11-23)
 
