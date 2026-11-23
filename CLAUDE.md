@@ -30,6 +30,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   (decided 2026-11-22).
 - In the installed iPhone app nothing rests in the area iOS blurs at the top of the screen; while
   scrolling, content may go into it. No plain band there (decided 2026-11-23).
+- Notices never move the page: the connection status (offline, unreachable, syncing) is in the
+  title row, every other notice in a bar at the bottom (decided 2026-11-23).
 - Backups go to `D:\vektor-backup`.
 - Brand colours are purple and orange. The design is minimalistic, modern and high-end
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual

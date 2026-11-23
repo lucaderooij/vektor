@@ -26,6 +26,7 @@ export function useConnection(): Connection {
   const health = useQuery({ ...healthQuery, enabled: online });
 
   if (!online) return 'offline';
-  if (health.isError && !health.isFetching) return 'unreachable';
+  // By the last check that finished: checking again is not being connected again.
+  if (health.errorUpdatedAt > health.dataUpdatedAt) return 'unreachable';
   return 'ok';
 }

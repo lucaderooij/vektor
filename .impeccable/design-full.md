@@ -235,7 +235,7 @@ A dark, violet-cast neutral field with two disciplined accents: a soft lavender 
 
 ### Neutral
 - **Night Ground** (ground): the page, the tab bar, the rail, stepper wells.
-- **Raised Plum** (raised): dialogs, hover/pressed surfaces and the full-width notice band above the screen. Never a card behind content at rest.
+- **Raised Plum** (raised): dialogs, hover/pressed surfaces and the full-width notice bands over the bottom of the screen. Never a card behind content at rest.
 - **Hairline** (line): every rule and divider; also the pressed state of quiet buttons.
 - **Control Edge** (control): the border of secondary buttons; 3:1 against the ground (WCAG 1.4.11).
 - **Night Ink** (ink): primary text.
@@ -285,9 +285,9 @@ The same roles on paper, set by `data-theme="light"` on `<html>` (tokens.css ove
 
 ## Layout
 
-Mobile first. Under 768 px: content in a single column with a 20 px side gutter, above a full-width bottom tab bar (56 px items) that clears the iOS home indicator via `env(safe-area-inset-bottom)`; main content pads its bottom by 57 px plus the safe area. The screen header respects the top safe area (at least 20 px).
+Mobile first. Under 768 px: content in a single column with a 20 px side gutter, above a full-width bottom tab bar (56 px items) that clears the iOS home indicator via `env(safe-area-inset-bottom)`; main content pads its bottom by 57 px plus the safe area (`--tab-bar`), plus the height of the notices over it (`--notices-height`); keyboard focus scrolls clear of the same. The screen header respects the top safe area (at least 20 px).
 
-In the installed iPhone app (`data-standalone` on the root, set before the first frame) a page is at least `100lvh` tall, not `100dvh`: at launch iOS leaves the status bar out of `dvh` and would raise the tab bar by that height. iOS 26 and later blur the top of an installed app, to 33 to 36 pt below the status bar, and nothing on the page turns that off. So in the installed app nothing starts higher than 40 px below the status bar at rest (`--top-inset`: pages, notices and dialogs; not on a phone on its side). While scrolling, content goes into that zone and under the status bar; nothing covers it there (decided 2026-11-23: no plain band). On a phone the zone is also the title's space above; with a notice between them the header keeps its 20 px.
+In the installed iPhone app (`data-standalone` on the root, set before the first frame) a page is at least `100lvh` tall, not `100dvh`: at launch iOS leaves the status bar out of `dvh` and would raise the tab bar by that height. iOS 26 and later blur the top of an installed app, to 33 to 36 pt below the status bar, and nothing on the page turns that off. So in the installed app nothing starts higher than 40 px below the status bar at rest (`--top-inset`: pages and dialogs; not on a phone on its side). While scrolling, content goes into that zone and under the status bar; nothing covers it there (decided 2026-11-23: no plain band). On a phone the zone is also the title's space above.
 
 From 768 px: the same tabs become a 224 px left rail with the wordmark, and content sits in a centred column at most 672 px wide; the header gains 40 px top padding.
 
@@ -300,7 +300,7 @@ The letter column: every letter chip in a list sits on the 20 px gutter, includi
 Flat. There are no shadows. Depth is tonal and linear: hairline rules separate rows and sections, Raised Plum lifts only dialogs, hover/pressed states and app notices, and the native dialog backdrop dims the page to near-black at 72 %. The one framed area is the open exercise on the workout screen: a faint Violet Dusk tint inside a violet hairline, marking the exercise in hand; it replaces the row hairlines above and below it rather than adding to them.
 
 ### Named Rules
-**The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices above the screen are full-width Raised Plum bands closed by a hairline, never boxed panels.
+**The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices over the bottom of the screen are full-width Raised Plum bands opened by a hairline, never boxed panels.
 
 ### Motion
 One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out). Nothing else animates.
@@ -350,7 +350,9 @@ Quiet, confident, 48 px tall.
 - Icons are lucide-react, bundled, at 1.75 stroke.
 
 ### Notices
-App-wide notices sit above the screen inside the main column: connection lost (offline or Vektor unreachable), an update ready after a deploy, and the iPhone install hint. Each is a full-width Raised Plum band with a bottom hairline, 12 px by 20 px padding and 15 px text: an 18 px leading icon, a semibold Ink lead followed by a Mist sentence, and its actions inline (Later as ghost, Reload as secondary; the install hint has a 44 px Mist dismiss cross, Ink on hover). Connection notices are a polite live region. An update never reloads by itself, so a workout is never interrupted.
+Notices never change the position of anything on the page, and never take a tap that began before they were there.
+- **Connection status:** offline, Vektor unreachable, or syncing (after 2 s) shows in the screen header, between the title and the metadata, 12 px from each: a 14 px icon, a short word and the number of waiting changes, as Label in Ink ("Offline · 3"), Violet on hover. Its place is always there and takes only what the title and the metadata leave over; where that is little, the count disappears first, then the word. A 44 px button that opens a dialog with the full sentences; the dialog closes when the connection returns. Screen readers hear the full sentence from a polite live region in the shell.
+- **Bar at the bottom:** what asks for something: storage unavailable, changes the server refused, an update ready after a deploy, the iPhone install hint. Fixed over the bottom of the screen, directly above the tab bar (on desktop at the bottom, from the rail to the right edge), at most half the screen high, then it scrolls. Each notice is a full-width Raised Plum band with a top hairline, its content in the 672 px column, 12 px by 20 px padding and 15 px text: an 18 px Violet leading icon, a semibold Ink lead followed by a Mist sentence, and its actions inline (Later as ghost, Reload as secondary; the install hint has a 44 px Mist dismiss cross, Ink on hover). A newer one goes on top of those already there; each lets taps through for its first 500 ms. The page ends with as much extra space as the bar is high. No shadow, no entrance animation. An update never reloads by itself, so a workout is never interrupted.
 
 ### Dialog
 The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface, no focus outline on the dialog itself. Title, optional Mist description and an optional body (a form) over a hairline-topped action row; body and actions share the 20 px inset.
@@ -359,7 +361,7 @@ The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corner
 - **Actions:** right-aligned; a destructive action in a form dialog sits on the left, apart from Cancel and the primary action. After a refusal (e.g. an exercise used in a workout) that action stays disabled for the rest of the dialog, with the refusal message shown in the body.
 
 ### Screen header and empty state
-- **Screen header:** Headline title left, optional Label metadata right, baseline-aligned.
+- **Screen header:** Headline title left, optional Label metadata right, baseline-aligned, at least 40 px apart: between them is the place of the connection status (Notices).
 - **Empty state:** a hairline-topped block with a 16 px medium heading and a 15 px Mist sentence.
 
 ### Settings screen

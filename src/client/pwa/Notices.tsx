@@ -1,5 +1,12 @@
-import { CircleAlert, CloudOff, CloudUpload, RefreshCw, Share, WifiOff, X } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { CircleAlert, RefreshCw, Share, X } from 'lucide-react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '../components/Button.tsx';
@@ -8,7 +15,6 @@ import { outbox, storage } from '../sync/index.ts';
 import { SyncTriggers } from '../sync/SyncTriggers.tsx';
 import { useOutbox } from '../sync/useOutbox.ts';
 import { shouldShowIosInstallHint } from './install-hint.ts';
-import { useConnection } from './useConnection.ts';
 
 const HINT_DISMISSED_KEY = 'vektor.iosInstallHint.dismissed';
 
@@ -25,68 +31,48 @@ function isStandalone(): boolean {
   return iosStandalone || window.matchMedia('(display-mode: standalone)').matches;
 }
 
-function Notice({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <div className="notice flex items-start gap-3 border-b border-line bg-raised px-5 py-3 text-[15px]">
-      <span className="mt-0.5 flex-none text-violet">{icon}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">{children}</div>
-    </div>
-  );
+/** A tap in progress when a notice appears is meant for what was there. */
+const TAKES_TAPS_AFTER_MS = 500;
+
+let shown = 0;
+
+interface NoticeProps {
+  icon: ReactNode;
+  children: ReactNode;
+  role: 'alert' | 'status' | 'region';
+  label?: string;
 }
 
-/** True once `value` has stayed true for `ms`: a quick sync never flashes a notice. */
-function useSustained(value: boolean, ms: number): boolean {
-  const [sustained, setSustained] = useState(false);
+function Notice({ icon, children, role, label }: NoticeProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [takesTaps, setTakesTaps] = useState(false);
+
+  // A newer notice goes on top, so the ones already there stay where they are.
+  useLayoutEffect(() => {
+    shown += 1;
+    if (ref.current) ref.current.style.order = String(-shown);
+  }, []);
+
   useEffect(() => {
-    if (!value) return;
     const timer = setTimeout(() => {
-      setSustained(true);
-    }, ms);
+      setTakesTaps(true);
+    }, TAKES_TAPS_AFTER_MS);
     return () => {
       clearTimeout(timer);
-      setSustained(false);
     };
-  }, [value, ms]);
-  return value && sustained;
-}
-
-function ConnectionNotice() {
-  const { t } = useTranslation();
-  const connection = useConnection();
-  const { pending } = useOutbox();
-  const syncing = useSustained(connection === 'ok' && pending > 0, 2000);
-  const waiting = pending > 0 && (
-    <span className="block text-mute">{t('pwa.pending', { count: pending })}</span>
-  );
+  }, []);
 
   return (
-    <div role="status" aria-live="polite">
-      {connection === 'offline' && (
-        <Notice icon={<WifiOff size={18} strokeWidth={1.75} aria-hidden="true" />}>
-          <p>
-            <strong className="font-semibold text-ink">{t('pwa.offline')}</strong>{' '}
-            <span className="text-mute">{t('pwa.offlineBody')}</span>
-            {waiting}
-          </p>
-        </Notice>
-      )}
-      {connection === 'unreachable' && (
-        <Notice icon={<CloudOff size={18} strokeWidth={1.75} aria-hidden="true" />}>
-          <p>
-            <strong className="font-semibold text-ink">{t('pwa.unreachable')}</strong>{' '}
-            <span className="text-mute">{t('pwa.unreachableBody')}</span>
-            {waiting}
-          </p>
-        </Notice>
-      )}
-      {syncing && (
-        <Notice icon={<CloudUpload size={18} strokeWidth={1.75} aria-hidden="true" />}>
-          <p>
-            <strong className="font-semibold text-ink">{t('pwa.syncing')}</strong>{' '}
-            <span className="text-mute">{t('pwa.pending', { count: pending })}</span>
-          </p>
-        </Notice>
-      )}
+    <div
+      ref={ref}
+      role={role}
+      aria-label={label}
+      className={`notice border-t border-line bg-raised text-[15px] ${takesTaps ? 'pointer-events-auto' : ''}`}
+    >
+      <div className="mx-auto flex max-w-2xl items-start gap-3 px-5 py-3">
+        <span className="mt-0.5 flex-none text-violet">{icon}</span>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">{children}</div>
+      </div>
     </div>
   );
 }
@@ -99,8 +85,8 @@ function RejectedNotice() {
   const opener = useRef<HTMLButtonElement>(null);
   if (rejected === 0) return null;
   return (
-    <div role="alert">
-      <Notice icon={<CircleAlert size={18} strokeWidth={1.75} aria-hidden="true" />}>
+    <>
+      <Notice role="alert" icon={<CircleAlert size={18} strokeWidth={1.75} aria-hidden="true" />}>
         <p className="flex-1">
           <strong className="font-semibold text-ink">
             {t('pwa.rejected', { count: rejected })}
@@ -148,7 +134,7 @@ function RejectedNotice() {
           </>
         }
       />
-    </div>
+    </>
   );
 }
 
@@ -158,14 +144,12 @@ function StorageNotice() {
   const state = useSyncExternalStore(storage.subscribe, storage.state);
   if (state !== 'memory') return null;
   return (
-    <div role="alert">
-      <Notice icon={<CircleAlert size={18} strokeWidth={1.75} aria-hidden="true" />}>
-        <p>
-          <strong className="font-semibold text-ink">{t('pwa.memoryOnly')}</strong>{' '}
-          <span className="text-mute">{t('pwa.memoryOnlyBody')}</span>
-        </p>
-      </Notice>
-    </div>
+    <Notice role="alert" icon={<CircleAlert size={18} strokeWidth={1.75} aria-hidden="true" />}>
+      <p>
+        <strong className="font-semibold text-ink">{t('pwa.memoryOnly')}</strong>{' '}
+        <span className="text-mute">{t('pwa.memoryOnlyBody')}</span>
+      </p>
+    </Notice>
   );
 }
 
@@ -179,7 +163,7 @@ function UpdateNotice() {
 
   if (!needRefresh) return null;
   return (
-    <Notice icon={<RefreshCw size={18} strokeWidth={1.75} aria-hidden="true" />}>
+    <Notice role="status" icon={<RefreshCw size={18} strokeWidth={1.75} aria-hidden="true" />}>
       <p className="flex-1 text-ink">{t('pwa.updateAvailable')}</p>
       <div className="flex gap-2">
         <Button
@@ -217,42 +201,68 @@ function IosInstallHint() {
 
   if (!show) return null;
   return (
-    <section aria-label={t('pwa.installTitle')}>
-      <Notice icon={<Share size={18} strokeWidth={1.75} aria-hidden="true" />}>
-        <p className="flex-1">
-          <strong className="font-semibold text-ink">{t('pwa.installTitle')}</strong>{' '}
-          <span className="text-mute">{t('pwa.installBody')}</span>
-        </p>
-        <button
-          type="button"
-          aria-label={t('pwa.dismiss')}
-          onClick={() => {
-            try {
-              localStorage.setItem(HINT_DISMISSED_KEY, '1');
-            } catch {
-              // Private mode: the hint simply comes back next time.
-            }
-            setShow(false);
-          }}
-          className="-my-2 -mr-3 flex size-11 flex-none items-center justify-center text-mute hover:text-ink"
-        >
-          <X size={18} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-      </Notice>
-    </section>
+    <Notice
+      role="region"
+      label={t('pwa.installTitle')}
+      icon={<Share size={18} strokeWidth={1.75} aria-hidden="true" />}
+    >
+      <p className="flex-1">
+        <strong className="font-semibold text-ink">{t('pwa.installTitle')}</strong>{' '}
+        <span className="text-mute">{t('pwa.installBody')}</span>
+      </p>
+      <button
+        type="button"
+        aria-label={t('pwa.dismiss')}
+        onClick={() => {
+          try {
+            localStorage.setItem(HINT_DISMISSED_KEY, '1');
+          } catch {
+            // Private mode: the hint simply comes back next time.
+          }
+          setShow(false);
+        }}
+        className="-my-2 -mr-3 flex size-11 flex-none items-center justify-center text-mute hover:text-ink"
+      >
+        <X size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </Notice>
   );
 }
 
-/** App-wide notices above the screen: connection and sync, update, install. */
+/**
+ * App-wide notices that ask for something, in a bar over the bottom of the screen: they never move
+ * the page. The page ends with as much extra space (app.css), so nothing stays hidden behind it.
+ * The connection status is not here but in the title row (ConnectionStatus.tsx).
+ */
 export function Notices() {
+  const bar = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+    const root = document.documentElement.style;
+    const observer = new ResizeObserver(() => {
+      root.setProperty('--notices-height', `${element.offsetHeight}px`);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.removeProperty('--notices-height');
+    };
+  }, []);
+
   return (
-    <div className="notices">
+    <>
       <SyncTriggers />
-      <ConnectionNotice />
-      <StorageNotice />
-      <RejectedNotice />
-      <UpdateNotice />
-      <IosInstallHint />
-    </div>
+      <div
+        ref={bar}
+        className="notices pointer-events-none fixed inset-x-0 bottom-(--tab-bar) z-10 flex max-h-[50dvh] flex-col overflow-y-auto overscroll-contain bg-raised empty:hidden md:left-56 md:pb-[env(safe-area-inset-bottom)]"
+      >
+        <StorageNotice />
+        <RejectedNotice />
+        <UpdateNotice />
+        <IosInstallHint />
+      </div>
+    </>
   );
 }

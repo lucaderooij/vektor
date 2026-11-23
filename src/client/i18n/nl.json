@@ -63,6 +63,7 @@
   },
   "common": {
     "done": "Klaar",
+    "close": "Sluiten",
     "cancel": "Annuleren",
     "delete": "Verwijderen",
     "increase": "{{name}} verhogen",
@@ -93,12 +94,15 @@
     "home": "Naar Trainingen"
   },
   "pwa": {
+    "offlineShort": "Offline",
     "offline": "Je bent offline.",
     "offlineBody": "Wijzigingen worden op dit apparaat bewaard en gesynchroniseerd zodra je weer online bent.",
+    "unreachableShort": "Onbereikbaar",
     "unreachable": "Vektor is niet bereikbaar.",
     "unreachableBody": "De pc waarop het draait staat misschien uit of slaapt. Wijzigingen worden op dit apparaat bewaard en gesynchroniseerd zodra hij terug is.",
     "pending_one": "{{count}} wijziging wacht op synchronisatie.",
     "pending_other": "{{count}} wijzigingen wachten op synchronisatie.",
+    "syncingShort": "Synchroniseren",
     "syncing": "Je wijzigingen worden gesynchroniseerd…",
     "rejected_one": "{{count}} wijziging kon niet worden opgeslagen.",
     "rejected_other": "{{count}} wijzigingen konden niet worden opgeslagen.",
