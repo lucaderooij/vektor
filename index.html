@@ -16,6 +16,8 @@
       // The first frame shows the theme and language saved on this device, before the app
       // loads. Same key and colours as src/client/features/settings/mirror.ts and theme.ts.
       (function () {
+        // The installed iPhone app (only iOS has navigator.standalone): see app.css.
+        if (navigator.standalone === true) document.documentElement.dataset.standalone = '';
         try {
           var saved = JSON.parse(localStorage.getItem('vektor-settings') || 'null');
           if (!saved) return;

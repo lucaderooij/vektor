@@ -2,6 +2,28 @@
 
 One entry per completed step, newest first.
 
+## Fix — iPhone tab bar and blur at the top (2026-11-23)
+
+**What changed**
+- **The tab bar is meant to be at the bottom from the start.** At launch, iOS counts the screen
+  without the status bar until the page scrolls or is taller than the screen (which is why
+  Settings put it right). Short pages were sized to that smaller height, so the bar sat 62 points
+  too high. In the installed app a page is now as tall as the whole screen.
+- **The blur at the top is meant to be gone.** It is an effect iOS 26 and later draw over the top
+  of installed apps. WebKit leaves it out when a solid, full-width strip is fixed to the top edge,
+  so the installed app now has one, in the background colour, behind the status bar.
+- Nothing changes in a browser tab, on Android or on desktop.
+
+**How to see it**
+- Close Vektor completely, open it, tap Reload on the update bar, then close and open it once
+  more: the bar is at the bottom on Workouts and Exercises, and titles and dialogs are sharp.
+
+**Needs attention**
+- **Please check on the real iPhone.** Neither effect can be reproduced on the PC or in CI. The
+  tests check the conditions that should prevent them: the page height and WebKit's own rule for
+  the top edge (read from its source). Another project confirmed the strip on an iPhone; for the
+  tab bar the cause matches your observation and other projects' measurements.
+
 ## Future 4 — Workout session: last time, and editing (2026-11-23)
 
 **What changed**
@@ -34,9 +56,9 @@ One entry per completed step, newest first.
 - An exercise without a last time shows nothing, rather than "first time".
 
 **Needs attention**
-- **Please check on the real iPhone** (after accepting the update): last time and the pre-filled
-  first set; typing a weight right after adding an exercise; Reorder exercises; Add set in a
-  finished workout.
+- **Checked on the real iPhone (2026-11-23): passed.** Last time and the pre-filled first set,
+  typing a weight right after adding an exercise, Reorder exercises, and Add set in a finished
+  workout. The check also found two older iPhone problems, fixed separately (the entry above).
 - Known gap: if you delete an exercise's last workout while offline, it shows no last time until
   the next sync.
 

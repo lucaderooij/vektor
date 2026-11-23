@@ -28,7 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
 
   return (
-    <div className="min-h-dvh md:pl-56">
+    <div className="min-h-(--app-height) md:pl-56">
+      <div className="edge-strip" aria-hidden="true" />
       <nav
         aria-label={t('nav.label')}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:left-0 md:w-56 md:border-t-0 md:border-r md:pt-[max(env(safe-area-inset-top),24px)] md:pb-6"
