@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   to={to}
                   {...(active ? { 'aria-current': 'page' as const } : {})}
-                  className={`group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink [&.is-active]:shadow-[inset_0_1px_0_var(--color-violet)] md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 md:[&.is-active]:shadow-none ${active ? 'is-active' : ''}`}
+                  className={`group relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink before:absolute before:inset-x-0 before:top-0 before:h-px [&.is-active]:before:bg-violet md:before:hidden md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 ${active ? 'is-active' : ''}`}
                 >
                   <Icon
                     size={20}
@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 export function ScreenHeader({ title, meta }: { title: string; meta?: ReactNode }) {
   return (
     <header className="flex items-baseline gap-3 px-5 pt-5 pb-4 md:pt-10">
-      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h1>
+      <h1 className="text-[22px] font-semibold tracking-[-0.02em] wrap-anywhere">{title}</h1>
       <ConnectionLabel />
       {meta !== undefined && <span className="label">{meta}</span>}
     </header>

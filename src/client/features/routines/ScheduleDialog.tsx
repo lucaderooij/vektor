@@ -137,7 +137,7 @@ export function ScheduleDialog({ routine, today, returnFocusRef, onClose }: Prop
           <div className="grid grid-cols-2 items-start gap-3">
             <NumberStepper
               label={t('routines.intervalLabel')}
-              shortLabel={t('routines.intervalShort')}
+              shortLabel={t('routines.intervalLabel')}
               increaseLabel={t('common.increase', { name: t('routines.intervalName') })}
               decreaseLabel={t('common.decrease', { name: t('routines.intervalName') })}
               value={everyDays}

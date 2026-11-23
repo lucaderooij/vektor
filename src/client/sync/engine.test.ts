@@ -218,6 +218,21 @@ describe('syncOnce', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('refetches after a refusal, so the screens show what the server has instead', async () => {
+    const { outbox, deps, refetches } = setup(() => ({
+      kind: 'refused',
+      status: 404,
+      code: 'not_found',
+    }));
+    await outbox.enqueue({ type: 'updateRoutine', routineId: R, patch: { name: 'Push' } });
+    expect(await syncOnce(deps)).toBe('drained');
+    expect(statuses(outbox)).toEqual(['rejected']);
+    expect(refetches()).toBe(1);
+    // Once: the refused change waits for the user, not for the server.
+    expect(await syncOnce(deps)).toBe('idle');
+    expect(refetches()).toBe(1);
+  });
+
   it("returns 'idle' and does not refetch when nothing was pending", async () => {
     const { deps, refetches } = setup();
     expect(await syncOnce(deps)).toBe('idle');

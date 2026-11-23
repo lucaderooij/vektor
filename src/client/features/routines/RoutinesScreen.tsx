@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -8,6 +9,8 @@ import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { TextField } from '../../components/TextField.tsx';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
+import { exercisesQuery } from '../exercises/api.ts';
+import { lastTimesQuery } from '../workouts/api.ts';
 import { useCreateRoutine, useRoutines } from './api.ts';
 import { dayText } from './format.ts';
 import { useToday } from './useToday.ts';
@@ -46,6 +49,9 @@ export function RoutinesScreen() {
   const [name, setName] = useState('');
   const nameField = useRef<HTMLInputElement>(null);
   const list = routines.data ?? [];
+  // Loaded here too, so a routine can be built without a connection.
+  useQuery(exercisesQuery);
+  useQuery(lastTimesQuery);
 
   function submit() {
     if (name.trim() === '') {
