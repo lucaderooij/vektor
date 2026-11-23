@@ -28,6 +28,10 @@ One entry per completed step, newest first.
 
 **Needs attention**
 - Nothing. (Optional: open Settings in the installed app to see Europe/Amsterdam.)
+- Known gap: going from one timezone to another and back twice without the app ever reloading
+  leaves the last change unsaved until the next load.
+- [PR #26](https://github.com/Alpacode-projects/vektor/pull/26), Validate green: 331 unit and API
+  tests, 131 end-to-end tests. Two earlier runs of the same commit stalled on the CI machine.
 
 ## Future 2 — Settings (2026-11-22)
 

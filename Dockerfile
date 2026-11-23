@@ -5,7 +5,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY . .
-RUN npm run build
+# Ends itself when it hangs, sooner than CI's limit on `docker build`: a cancelled build can keep
+# running in a daemon that is short of memory. `|| exit 1` keeps a shell as process 1, which ends
+# everything the step started; as process 1 itself, the command would ignore the KILL.
+RUN timeout -s KILL 15m npm run build || exit 1
 
 FROM node:24.22.3-alpine AS deps
 WORKDIR /app
