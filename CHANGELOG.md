@@ -5,24 +5,26 @@ One entry per completed step, newest first.
 ## Fix — iPhone tab bar and blur at the top (2026-11-23)
 
 **What changed**
-- **The tab bar is meant to be at the bottom from the start.** At launch, iOS counts the screen
-  without the status bar until the page scrolls or is taller than the screen (which is why
-  Settings put it right). Short pages were sized to that smaller height, so the bar sat 62 points
-  too high. In the installed app a page is now as tall as the whole screen.
-- **The blur at the top is meant to be gone.** It is an effect iOS 26 and later draw over the top
-  of installed apps. WebKit leaves it out when a solid, full-width strip is fixed to the top edge,
-  so the installed app now has one, in the background colour, behind the status bar.
+- **The tab bar is at the bottom from the start.** At launch, iOS counts the screen without the
+  status bar until the page scrolls or is taller than the screen (which is why Settings put it
+  right). Short pages were sized to that smaller height, so the bar sat 62 points too high. In
+  the installed app a page is now as tall as the whole screen.
+- **The blur at the top is gone from the pages, and meant to be gone from pop-ups.** It is an
+  effect iOS 26 and later draw over the top of installed apps. WebKit leaves it out when a solid,
+  full-width strip is fixed to the top edge. The installed app has one, in the background colour,
+  behind the status bar. The first version had none inside pop-ups, where the page's strip doesn't
+  count because everything behind an open pop-up is inert; each pop-up now has its own.
 - Nothing changes in a browser tab, on Android or on desktop.
 
 **How to see it**
-- Close Vektor completely, open it, tap Reload on the update bar, then close and open it once
-  more: the bar is at the bottom on Workouts and Exercises, and titles and dialogs are sharp.
+- Tap Reload on the update bar, then close Vektor completely and open it: the bar is at the
+  bottom, and titles and pop-ups are sharp.
 
 **Needs attention**
-- **Please check on the real iPhone.** Neither effect can be reproduced on the PC or in CI. The
-  tests check the conditions that should prevent them: the page height and WebKit's own rule for
-  the top edge (read from its source). Another project confirmed the strip on an iPhone; for the
-  tab bar the cause matches your observation and other projects' measurements.
+- Checked on the real iPhone (2026-11-23): the tab bar and the page titles are right.
+- **Please check the pop-ups on the real iPhone** after this update. The blur can't be reproduced
+  on the PC or in CI; the tests check WebKit's own rule for the top edge, now also with a pop-up
+  open.
 
 ## Future 4 — Workout session: last time, and editing (2026-11-23)
 
