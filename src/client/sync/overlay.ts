@@ -1,5 +1,7 @@
 import type { Exercise } from '../../shared/exercises.ts';
 import { applyOrder } from '../../shared/order.ts';
+import type { Routine, RoutineExercise } from '../../shared/routines.ts';
+import { NO_SCHEDULE } from '../../shared/schedule.ts';
 import { applySettingsPatch, type Settings } from '../../shared/settings.ts';
 import type {
   LastTime,
@@ -109,6 +111,13 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
           : e,
       );
     case 'createExercise':
+    case 'createRoutine':
+    case 'updateRoutine':
+    case 'deleteRoutine':
+    case 'addRoutineExercise':
+    case 'setPlannedSets':
+    case 'removeRoutineExercise':
+    case 'orderRoutineExercises':
     case 'updateSettings':
     case 'setTimezone':
       return w;
@@ -285,7 +294,7 @@ export function lastTimeFor(
 }
 
 /** The server's order: case-insensitive name, then name. */
-function compareNames(a: Exercise, b: Exercise): number {
+function compareNames(a: { name: string }, b: { name: string }): number {
   const la = a.name.toLowerCase();
   const lb = b.name.toLowerCase();
   if (la !== lb) return la < lb ? -1 : 1;
@@ -305,6 +314,72 @@ export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exerc
     added.push({ id: op.exerciseId, name: op.name, createdAt: at, updatedAt: at });
   }
   return added.length === 0 ? list : [...list, ...added].sort(compareNames);
+}
+
+function applyRoutineOp(list: Routine[], op: Op): Routine[] {
+  if (!('routineId' in op)) return list;
+  if (op.type === 'createRoutine') {
+    if (list.some((r) => r.id === op.routineId)) return list;
+    return [...list, { id: op.routineId, name: op.name, schedule: NO_SCHEDULE, exercises: [] }];
+  }
+  if (op.type === 'deleteRoutine') return list.filter((r) => r.id !== op.routineId);
+
+  return list.map((r) => {
+    if (r.id !== op.routineId) return r;
+    if (op.type === 'updateRoutine') {
+      return {
+        ...r,
+        name: op.patch.name ?? r.name,
+        schedule: op.patch.schedule ?? r.schedule,
+      };
+    }
+    return {
+      ...r,
+      exercises: routineExercises(r.exercises, op).map((e, position) => ({ ...e, position })),
+    };
+  });
+}
+
+type RoutineExerciseOp = Extract<
+  Op,
+  {
+    type:
+      'addRoutineExercise' | 'setPlannedSets' | 'removeRoutineExercise' | 'orderRoutineExercises';
+  }
+>;
+
+function routineExercises(list: RoutineExercise[], op: RoutineExerciseOp): RoutineExercise[] {
+  switch (op.type) {
+    case 'addRoutineExercise':
+      if (list.some((e) => e.id === op.routineExerciseId)) return list;
+      return [
+        ...list,
+        {
+          id: op.routineExerciseId,
+          exerciseId: op.exerciseId,
+          name: op.name,
+          position: list.length,
+          sets: op.sets,
+        },
+      ];
+    case 'setPlannedSets':
+      return list.map((e) => (e.id === op.routineExerciseId ? { ...e, sets: op.sets } : e));
+    case 'removeRoutineExercise':
+      return list.filter((e) => e.id !== op.routineExerciseId);
+    case 'orderRoutineExercises':
+      return applyOrder(list, op.routineExerciseIds);
+  }
+}
+
+/**
+ * The routines with this device's changes, by name. Without the server's list (not loaded yet)
+ * only those created here are known; undefined when there are none.
+ */
+export function overlayRoutines(base: Routine[] | undefined, ops: Op[]): Routine[] | undefined {
+  const changes = live(ops).filter((op) => 'routineId' in op);
+  if (changes.length === 0) return base;
+  if (base === undefined && !changes.some((op) => op.type === 'createRoutine')) return undefined;
+  return [...changes.reduce(applyRoutineOp, base ?? [])].sort(compareNames);
 }
 
 /** Settings as cached on a device, possibly from before the timezone existed (Future 3). */

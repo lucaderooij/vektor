@@ -66,6 +66,35 @@ export function toRequest(op: Op): Request {
       return { method: 'PATCH', path: `/sets/${op.setId}`, body: op.patch };
     case 'deleteSet':
       return { method: 'DELETE', path: `/sets/${op.setId}` };
+    case 'createRoutine':
+      return { method: 'POST', path: '/routines', body: { id: op.routineId, name: op.name } };
+    case 'updateRoutine':
+      return { method: 'PATCH', path: `/routines/${op.routineId}`, body: op.patch };
+    case 'deleteRoutine':
+      return { method: 'DELETE', path: `/routines/${op.routineId}` };
+    case 'addRoutineExercise':
+      return {
+        method: 'POST',
+        path: `/routines/${op.routineId}/exercises`,
+        body: { id: op.routineExerciseId, exerciseId: op.exerciseId, sets: op.sets },
+      };
+    case 'setPlannedSets':
+      return {
+        method: 'PATCH',
+        path: `/routines/${op.routineId}/exercises/${op.routineExerciseId}`,
+        body: { sets: op.sets },
+      };
+    case 'removeRoutineExercise':
+      return {
+        method: 'DELETE',
+        path: `/routines/${op.routineId}/exercises/${op.routineExerciseId}`,
+      };
+    case 'orderRoutineExercises':
+      return {
+        method: 'PUT',
+        path: `/routines/${op.routineId}/exercise-order`,
+        body: { ids: op.routineExerciseIds },
+      };
     case 'updateSettings':
       return { method: 'PATCH', path: '/settings', body: op.patch };
     case 'setTimezone':
@@ -73,7 +102,13 @@ export function toRequest(op: Op): Request {
   }
 }
 
-const DELETES = new Set<Op['type']>(['deleteWorkout', 'removeWorkoutExercise', 'deleteSet']);
+const DELETES = new Set<Op['type']>([
+  'deleteWorkout',
+  'removeWorkoutExercise',
+  'deleteSet',
+  'deleteRoutine',
+  'removeRoutineExercise',
+]);
 
 /** After this many 5xx answers to one op it is set aside, so it can't block every later op. */
 export const MAX_SERVER_ERRORS = 5;

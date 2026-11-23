@@ -20,6 +20,9 @@ const W_SERVER = '00000000-0000-4000-8000-000000000099';
 const S1 = '00000000-0000-4000-8000-0000000000b1';
 const S2 = '00000000-0000-4000-8000-0000000000b2';
 
+const R = '00000000-0000-4000-8000-0000000000c1';
+const planned = { id: S1, weightKg: null, reps: 8, rir: 2 };
+
 const start: OpBody = {
   type: 'startWorkout',
   workoutId: W,
@@ -106,6 +109,20 @@ describe('syncOnce', () => {
     );
     await syncOnce(deps);
     expect(statuses(outbox)).toEqual(['synced', 'synced', 'synced']);
+  });
+
+  it('treats 404 on deleting a routine or its exercise as done, on other routine changes as refused', async () => {
+    const { outbox, deps } = setup(() => ({ kind: 'refused', status: 404, code: 'not_found' }));
+    await outbox.enqueue(
+      { type: 'removeRoutineExercise', routineId: R, routineExerciseId: WE },
+      { type: 'deleteRoutine', routineId: R },
+    );
+    await syncOnce(deps);
+    expect(outbox.snapshot()).toMatchObject({ pending: 0, rejected: 0 });
+
+    await outbox.enqueue({ type: 'updateRoutine', routineId: R, patch: { name: 'Push' } });
+    await syncOnce(deps);
+    expect(outbox.snapshot()).toMatchObject({ pending: 0, rejected: 1 });
   });
 
   it('rejects other 4xx and carries on with the next op', async () => {
@@ -332,6 +349,44 @@ describe('toRequest', () => {
       { type: 'removeWorkoutExercise', workoutId: W, workoutExerciseId: WE },
       `DELETE /workouts/${W}/exercises/${WE}`,
       undefined,
+    ],
+    [
+      { type: 'createRoutine', routineId: R, name: 'Push' },
+      'POST /routines',
+      { id: R, name: 'Push' },
+    ],
+    [
+      { type: 'updateRoutine', routineId: R, patch: { schedule: { kind: 'none' } } },
+      `PATCH /routines/${R}`,
+      { schedule: { kind: 'none' } },
+    ],
+    [{ type: 'deleteRoutine', routineId: R }, `DELETE /routines/${R}`, undefined],
+    [
+      {
+        type: 'addRoutineExercise',
+        routineId: R,
+        routineExerciseId: WE,
+        exerciseId: EX,
+        name: 'Row',
+        sets: [planned],
+      },
+      `POST /routines/${R}/exercises`,
+      { id: WE, exerciseId: EX, sets: [planned] },
+    ],
+    [
+      { type: 'setPlannedSets', routineId: R, routineExerciseId: WE, sets: [planned] },
+      `PATCH /routines/${R}/exercises/${WE}`,
+      { sets: [planned] },
+    ],
+    [
+      { type: 'removeRoutineExercise', routineId: R, routineExerciseId: WE },
+      `DELETE /routines/${R}/exercises/${WE}`,
+      undefined,
+    ],
+    [
+      { type: 'orderRoutineExercises', routineId: R, routineExerciseIds: [WE] },
+      `PUT /routines/${R}/exercise-order`,
+      { ids: [WE] },
     ],
     [
       { type: 'orderExercises', workoutId: W, workoutExerciseIds: [WE] },
