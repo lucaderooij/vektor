@@ -223,13 +223,17 @@ test.describe('connection status', () => {
       look();
     });
 
-    // Looking at the app again makes it check: twice, a second apart.
+    // Looking at the app again makes it check, unless a check is still running: keep looking.
     const before = checks;
-    await page.evaluate(() => {
-      document.dispatchEvent(new Event('visibilitychange'));
-      window.dispatchEvent(new Event('visibilitychange'));
-    });
-    await expect.poll(() => checks).toBeGreaterThanOrEqual(before + 2);
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => {
+          document.dispatchEvent(new Event('visibilitychange'));
+          window.dispatchEvent(new Event('visibilitychange'));
+        });
+        return checks;
+      })
+      .toBeGreaterThanOrEqual(before + 2);
     await page.waitForTimeout(300);
 
     expect(await page.evaluate(() => (window as unknown as { gone: number }).gone)).toBe(0);
