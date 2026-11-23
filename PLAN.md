@@ -145,6 +145,7 @@ Done when:
       desktop viewports, in Tokyo and New York.
 - [x] A refused timezone is dropped silently and not retried in a loop (unit tests).
 - [x] Settings shows it read-only with its UTC offset, in English and Dutch, and passes axe.
+- [x] The owner checks it in the installed app on the iPhone.
 
 ### 4. Workout session: last time, and editing
 Builds on the version 1 workout screen.

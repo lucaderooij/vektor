@@ -27,7 +27,8 @@ One entry per completed step, newest first.
   shows "Not known yet" and new workouts count as UTC.
 
 **Needs attention**
-- Nothing. (Optional: open Settings in the installed app to see Europe/Amsterdam.)
+- **Checked on the real iPhone (2026-11-23): passed.** You followed the check steps for the
+  Timezone section in the installed app.
 - Known gap: going from one timezone to another and back twice without the app ever reloading
   leaves the last change unsaved until the next load.
 - [PR #26](https://github.com/Alpacode-projects/vektor/pull/26), Validate green: 331 unit and API
