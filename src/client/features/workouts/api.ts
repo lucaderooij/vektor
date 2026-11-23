@@ -7,8 +7,10 @@ import {
 import { useMemo } from 'react';
 import {
   activeWorkoutSchema,
+  lastTimesSchema,
   workoutDetailSchema,
   workoutHistoryPageSchema,
+  type LastTime,
   type SetInput,
   type SetPatch,
   type WorkoutDetail,
@@ -18,7 +20,12 @@ import { apiRequest } from '../../api/request.ts';
 import { deviceTimezone } from '../settings/timezone.ts';
 import { queryClient } from '../../queryClient.ts';
 import type { OpBody } from '../../sync/ops.ts';
-import { overlayActive, overlayHistory, overlayWorkout } from '../../sync/overlay.ts';
+import {
+  overlayActive,
+  overlayHistory,
+  overlayLastTimes,
+  overlayWorkout,
+} from '../../sync/overlay.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
 import { useQueuedAction } from '../../sync/useQueuedAction.ts';
 import { useExercises } from '../exercises/api.ts';
@@ -60,6 +67,13 @@ export const workoutHistoryQuery = infiniteQueryOptions({
   },
   initialPageParam: null as string | null,
   getNextPageParam: (lastPage) => lastPage.nextCursor,
+});
+
+/** Every exercise's last time in one answer, so each is on the device in a gym without signal. */
+export const lastTimesQuery = queryOptions({
+  queryKey: ['workouts', 'last-times'],
+  queryFn: async () =>
+    (await apiRequest('/workouts/last-times', { schema: lastTimesSchema })).lastTimes,
 });
 
 interface Read<T> {
@@ -128,6 +142,20 @@ export function useWorkoutHistory() {
     isFetchingNextPage: history.isFetchingNextPage,
     fetchNextPage: () => history.fetchNextPage(),
   };
+}
+
+/** Each exercise's last time; undefined while not known. Pick one with `lastTimeFor`. */
+export function useLastTimes(): LastTime[] | undefined {
+  const query = useQuery(lastTimesQuery);
+  const active = useQuery(activeWorkoutQuery);
+  const { ops } = useOutbox();
+  return useMemo(
+    () =>
+      overlayLastTimes(query.data, ops, (id) =>
+        overlayWorkout(id, cachedWorkout(id, active.data), ops),
+      ),
+    [query.data, active.data, ops],
+  );
 }
 
 const now = () => new Date().toISOString();
@@ -201,6 +229,13 @@ export function useAddWorkoutExercise() {
 export function useRemoveWorkoutExercise() {
   return useQueuedAction(({ workoutId, id }: { workoutId: string; id: string }) => ({
     ops: [{ type: 'removeWorkoutExercise', workoutId, workoutExerciseId: id }],
+    result: undefined,
+  }));
+}
+
+export function useOrderExercises() {
+  return useQueuedAction(({ workoutId, ids }: { workoutId: string; ids: string[] }) => ({
+    ops: [{ type: 'orderExercises', workoutId, workoutExerciseIds: ids }],
     result: undefined,
   }));
 }

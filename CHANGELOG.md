@@ -2,6 +2,44 @@
 
 One entry per completed step, newest first.
 
+## Future 4 — Workout session: last time, and editing (2026-11-23)
+
+**What changed**
+- **Last time is on the open exercise.** Under its name you see the date and the sets of the
+  most recent completed workout with that exercise, e.g. "80 × 8 RIR 2". The first set starts
+  from last time's first set instead of 0 kg × 8; later sets still copy the previous set of
+  today. It follows your units and RIR or RPE, and works without a connection.
+- **Reorder exercises:** a new row under Add exercise (with two or more exercises) opens a list
+  with up and down buttons, in a workout in progress and in a finished one.
+- **A finished workout can grow:** add an exercise to it, and add sets to any exercise in it.
+- **Effort** already followed your RIR or RPE choice everywhere since Future 2.
+- Fixed on the way:
+  - a wide set ("100 × 10", "102.5 × 8") spilled out of its cell;
+  - the Add exercise search still held your previous search;
+  - after closing some dialogs, keyboard and screen reader focus was lost.
+
+**How to see it**
+- Start a workout and add an exercise you have done before: "Last time" is under its name and the
+  steppers start there. Add a second exercise and tap Reorder exercises.
+- Open a finished workout: Add set is in each exercise, Add exercise and Reorder exercises below.
+
+**Calls I made (tell me if you want them different)**
+- Reordering uses up and down buttons and Save, not dragging: easier to hit in the gym, and it
+  works with a keyboard and screen reader. Dragging can be added later.
+- The first set also takes over last time's effort, as later sets already did from the set
+  before.
+- Adding **sets** to a finished workout is new too. You only asked for exercises, but one added
+  afterwards could never have had a set.
+- When you edit an old workout, a newer workout never counts as its "last time".
+- An exercise without a last time shows nothing, rather than "first time".
+
+**Needs attention**
+- **Please check on the real iPhone** (after accepting the update): last time and the pre-filled
+  first set; typing a weight right after adding an exercise; Reorder exercises; Add set in a
+  finished workout.
+- Known gap: if you delete an exercise's last workout while offline, it shows no last time until
+  the next sync.
+
 ## Future 3 — Automatic timezone (2026-11-23)
 
 **What changed**

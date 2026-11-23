@@ -15,7 +15,7 @@ export class ApiRequestError extends Error {
 }
 
 interface RequestOptions<T extends z.ZodType | undefined> {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** Response schema; omit for empty (204) responses. */
   schema?: T;

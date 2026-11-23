@@ -3,8 +3,9 @@
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
 **Status (2026-11-23):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
-Future 2 (settings) and Future 3 (automatic timezone) are built. Next: Future 4, last time and
-editing in the workout session.
+Future 2 (settings), Future 3 (automatic timezone) and Future 4 (workout session: last time, and
+editing) are built; Future 4 waits for the owner's iPhone check. Next: Future 5, the routine
+builder tab.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -147,7 +148,7 @@ Done when:
 - [x] Settings shows it read-only with its UTC offset, in English and Dutch, and passes axe.
 - [x] The owner checks it in the installed app on the iPhone.
 
-### 4. Workout session: last time, and editing
+### 4. Workout session: last time, and editing ✓
 Builds on the version 1 workout screen.
 
 Already in place:
@@ -157,15 +158,27 @@ Already in place:
 - editing and deleting sets during and after a workout;
 - removing an exercise.
 
-Still missing:
+Added:
 - **Last time:** last time's stats for the active exercise (sets, weight, reps, effort from the
-  most recent completed workout with that exercise). The first set is pre-filled from them;
-  today it always starts at 0 kg × 8.
-- **Effort unit:** effort shown as RIR or RPE, following the setting from item 2.
-- **Rearranging:** reorder the exercises in a workout. This needs an API for workout-exercise
-  positions.
-- **Editing a finished workout:** add an exercise to a completed workout (today only removing is
-  possible).
+  most recent completed workout with that exercise). The first set is pre-filled from them.
+- **Effort unit:** effort shown as RIR or RPE, following the setting from item 2 (already so since
+  item 2; last time follows it too).
+- **Rearranging:** reorder the exercises in a workout.
+- **Editing a finished workout:** add an exercise to a completed workout, and sets to it.
+
+Design: `docs/superpowers/specs/2026-11-23-future-4-workout-session-design.md`. Plan:
+`docs/superpowers/plans/2026-11-23-future-4-workout-session.md`.
+
+Done when:
+- [x] The open exercise shows last time in the chosen units and effort unit, in English and
+      Dutch, and the first set starts from it; a value already changed is kept. End-to-end on
+      iPhone, Android and desktop viewports.
+- [x] A workout finished with the server unreachable is the next one's last time (end-to-end).
+- [x] Exercises are reordered by tap and by keyboard, in progress and finished, also with the
+      server unreachable (end-to-end).
+- [x] An exercise and its sets are added to a finished workout (end-to-end).
+- [x] The new parts pass axe; last time also in the light theme.
+- [ ] The owner checks it in the installed app on the iPhone.
 
 ### 5. Routine builder tab
 Create, customise and manage workout sessions (routines). Each has exercises with planned sets,

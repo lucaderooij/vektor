@@ -27,6 +27,12 @@ export function AddExerciseDialog({ open, workoutId, returnFocusRef, onClose, on
 
   if (!open) return null;
 
+  // Stays mounted while closed: the next opening starts with an empty search.
+  function close() {
+    setQuery('');
+    onClose();
+  }
+
   const trimmed = query.trim();
   const list = exercises.data ?? [];
   const matches = list.filter((e) => e.name.toLowerCase().includes(trimmed.toLowerCase()));
@@ -38,7 +44,7 @@ export function AddExerciseDialog({ open, workoutId, returnFocusRef, onClose, on
       {
         onSuccess: (workoutExerciseId) => {
           onAdded(workoutExerciseId);
-          onClose();
+          close();
         },
       },
     );
@@ -50,10 +56,10 @@ export function AddExerciseDialog({ open, workoutId, returnFocusRef, onClose, on
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={close}
       title={t('workout.pickerTitle')}
       returnFocusRef={returnFocusRef}
-      actions={<Button onClick={onClose}>{t('common.cancel')}</Button>}
+      actions={<Button onClick={close}>{t('common.cancel')}</Button>}
     >
       <div className="pt-3">
         <TextField

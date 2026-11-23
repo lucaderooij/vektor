@@ -3,7 +3,7 @@ import { isQuiet, type Op } from './ops.ts';
 import type { Outbox } from './outbox.ts';
 
 export interface Request {
-  method: 'POST' | 'PATCH' | 'DELETE';
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   body?: unknown;
 }
@@ -49,6 +49,12 @@ export function toRequest(op: Op): Request {
       return {
         method: 'DELETE',
         path: `/workouts/${op.workoutId}/exercises/${op.workoutExerciseId}`,
+      };
+    case 'orderExercises':
+      return {
+        method: 'PUT',
+        path: `/workouts/${op.workoutId}/exercise-order`,
+        body: { ids: op.workoutExerciseIds },
       };
     case 'addSet':
       return {

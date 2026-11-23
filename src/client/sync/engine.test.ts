@@ -306,6 +306,11 @@ describe('toRequest', () => {
       `DELETE /workouts/${W}/exercises/${WE}`,
       undefined,
     ],
+    [
+      { type: 'orderExercises', workoutId: W, workoutExerciseIds: [WE] },
+      `PUT /workouts/${W}/exercise-order`,
+      { ids: [WE] },
+    ],
     [addSet(S1), `POST /workout-exercises/${WE}/sets`, { id: S1, weightKg: 80, reps: 8, rir: 2 }],
     [
       { type: 'updateSet', workoutId: W, setId: S1, patch: { reps: 10 } },
