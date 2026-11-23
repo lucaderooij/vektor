@@ -2,6 +2,7 @@ import { Link, useLocation } from '@tanstack/react-router';
 import { ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConnectionLabel, ConnectionStatusProvider } from '../pwa/ConnectionStatus.tsx';
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
@@ -60,19 +61,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(57px+env(safe-area-inset-bottom))] md:pb-12">
+      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(var(--tab-bar)+var(--notices-height))] md:pb-[calc(48px+var(--notices-height))]">
+        <ConnectionStatusProvider>{children}</ConnectionStatusProvider>
         <Notices />
-        {children}
       </main>
     </div>
   );
 }
 
-/** The screen's title (the page's h1) with optional metadata on the right. */
+/**
+ * The screen's title (the page's h1) with optional metadata on the right, and between them the
+ * connection status when there is something to say about it.
+ */
 export function ScreenHeader({ title, meta }: { title: string; meta?: ReactNode }) {
   return (
-    <header className="flex items-baseline justify-between gap-4 px-5 pt-5 pb-4 md:pt-10">
+    <header className="flex items-baseline gap-3 px-5 pt-5 pb-4 md:pt-10">
       <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h1>
+      <ConnectionLabel />
       {meta !== undefined && <span className="label">{meta}</span>}
     </header>
   );

@@ -63,6 +63,7 @@
   },
   "common": {
     "done": "Done",
+    "close": "Close",
     "cancel": "Cancel",
     "delete": "Delete",
     "increase": "Increase {{name}}",
@@ -93,12 +94,15 @@
     "home": "Go to Workouts"
   },
   "pwa": {
+    "offlineShort": "Offline",
     "offline": "You're offline.",
     "offlineBody": "Changes are saved on this device and sync when you're back online.",
+    "unreachableShort": "Unreachable",
     "unreachable": "Can't reach Vektor.",
     "unreachableBody": "The PC that runs it may be off or asleep. Changes are saved on this device and sync when it's back.",
     "pending_one": "{{count}} change waiting to sync.",
     "pending_other": "{{count}} changes waiting to sync.",
+    "syncingShort": "Syncing",
     "syncing": "Syncing your changes…",
     "rejected_one": "{{count}} change couldn't be saved.",
     "rejected_other": "{{count}} changes couldn't be saved.",

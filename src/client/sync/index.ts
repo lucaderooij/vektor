@@ -65,7 +65,13 @@ const runner = createSyncRunner(
   (result) => {
     // A sync just learned whether the server answers: recheck now, so the connection notice
     // agrees ("Can't reach Vektor" rather than "Syncing", and gone once it's back).
-    if (result !== 'idle') void queryClient.invalidateQueries({ queryKey: ['health'] });
+    // A check in flight goes on when nothing came through: restarted at every retry, one that
+    // gets no answer would never finish.
+    if (result === 'idle') return;
+    void queryClient.invalidateQueries(
+      { queryKey: ['health'] },
+      { cancelRefetch: result === 'drained' },
+    );
   },
 );
 

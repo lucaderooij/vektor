@@ -11,7 +11,18 @@
   --app-height: 100dvh;
   /* Where content may start, below the status bar. */
   --top-inset: env(safe-area-inset-top, 0px);
+  /* What lies over the bottom of the page: the tab bar (57 px), and the notices (Notices.tsx). */
+  --tab-bar: calc(57px + env(safe-area-inset-bottom, 0px));
+  --notices-height: 0px;
   scroll-padding-top: var(--top-inset);
+  scroll-padding-bottom: calc(var(--tab-bar) + var(--notices-height));
+}
+
+/* From 768 px the tabs are a rail on the left. */
+@media (min-width: 768px) {
+  :root {
+    --tab-bar: 0px;
+  }
 }
 
 /*
@@ -37,9 +48,9 @@
   }
 }
 
-/* On a phone the zone is the title's space above, unless a notice comes between them. */
+/* On a phone the zone is the title's space above. */
 @media (max-width: 767px) and (orientation: portrait) {
-  :root[data-standalone] .notices:not(:has(.notice)) + header {
+  :root[data-standalone] main > header:first-child {
     padding-top: 0;
   }
 }

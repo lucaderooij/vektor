@@ -2,6 +2,36 @@
 
 One entry per completed step, newest first.
 
+## Fix — notices no longer move the page (2026-11-23)
+
+**What changed**
+- **Offline is in the title row:** an icon, "Offline" and the number of changes that wait, next to
+  the workout time, in space that is always there. Tap it for the explanation. "Unreachable" and
+  "Syncing" use the same place, because they are the same status.
+- **"Can't reach Vektor" no longer comes and goes.** With the PC off and changes waiting, it went
+  away for a second every 15 seconds, while the app checked again, and moved the page each time.
+  Probably most of your lost taps. When the PC didn't answer at all, as when it sleeps, the
+  app kept saying "Syncing"; a check now gets 8 seconds, and after two in a row without an answer
+  it says "Unreachable".
+- **Every other notice is in a bar at the bottom**, above the tab bar: a new version, changes the
+  server refused, no storage, the install hint. It lies over the page, so nothing moves. It lets
+  taps through for its first half second, so a tap you had started goes where you meant it. A newer
+  notice goes on top of the ones already there.
+- The page ends with as much extra space as the bar is high, so you can always scroll its last part
+  clear of it.
+- Keyboard focus is now scrolled clear of the tab bar too; it could end up behind it.
+
+**How it was tested**
+- The lost tap was reproduced first. New tests on the three devices check that nothing on the page
+  moves, that a tap in progress lands, and that the label fits on a 320 px wide screen in both
+  languages. They failed before the change.
+
+**What needs attention**
+- The bar covers the bottom of the screen until you answer it. That is the trade-off of a page that
+  never moves.
+
+Your check that "Vektor test" opens on your iPhone passed (2026-11-23).
+
 ## Shorter feedback (2026-11-23)
 
 **What changed** (your five measures)

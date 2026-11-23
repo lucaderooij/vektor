@@ -56,20 +56,19 @@ for (const path of ['/workouts', '/exercises', '/settings']) {
   });
 }
 
-test('a notice starts below the blurred zone, and the title keeps its space under it', async ({
+test('the connection status in the title row is clear of the blurred zone', async ({
   page,
   context,
 }) => {
   await asInstalledApp(page);
   await page.goto('/exercises');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const title = await top(page, 'main h1');
   await context.setOffline(true);
-  await expect(page.getByText("You're offline.")).toBeVisible();
+  await expect(page.locator('main header').getByRole('button')).toBeVisible();
 
-  expect(await top(page, '.notice')).toBeGreaterThanOrEqual(CLEAR);
-  const notice = await page.locator('.notice').first().boundingBox();
-  const title = await page.locator('main h1').boundingBox();
-  expect((title?.y ?? 0) - ((notice?.y ?? 0) + (notice?.height ?? 0))).toBeGreaterThanOrEqual(20);
+  expect(await top(page, 'main header button svg')).toBeGreaterThanOrEqual(CLEAR);
+  expect(await top(page, 'main h1')).toBe(title);
 });
 
 test('a dialog opens below the blurred zone', async ({ page }) => {
