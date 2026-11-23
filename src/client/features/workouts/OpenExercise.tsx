@@ -1,22 +1,23 @@
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkoutExercise, WorkoutSet } from '../../../shared/workouts.ts';
+import type { LastTime, WorkoutExercise, WorkoutSet } from '../../../shared/workouts.ts';
 import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
 import { useLogSet } from './api.ts';
 import { useDisplay } from '../settings/useDisplay.ts';
+import { startingDraft } from './draft.ts';
 import { formatReps } from './format.ts';
+import { LastTimeLine } from './LastTimeLine.tsx';
 import { SetFields, type SetDraft } from './SetFields.tsx';
-
-// A first set starts empty-handed: bodyweight, a common rep target, effort not recorded.
-const FIRST_SET: SetDraft = { weightKg: 0, reps: 8, rir: null };
+import { useEffortLabel } from './useEffortLabel.ts';
 
 interface Props {
   workoutId: string;
   exercise: WorkoutExercise;
   letter: string;
+  lastTime: LastTime | null;
   onEditSet: (set: WorkoutSet, index: number, opener: HTMLElement) => void;
   onRemove: (opener: HTMLElement) => void;
   /** The set that was just logged: only that cell animates in. */
@@ -37,12 +38,7 @@ export function SetCell({
 }) {
   const { t } = useTranslation();
   const display = useDisplay();
-  const effort =
-    set.rir === null
-      ? t(display.effortUnit === 'rpe' ? 'workout.noRpe' : 'workout.noRir')
-      : t(display.effortUnit === 'rpe' ? 'workout.rpeValue' : 'workout.rirValue', {
-          value: display.effort(set.rir),
-        });
+  const effortLabel = useEffortLabel();
   return (
     <button
       type="button"
@@ -62,20 +58,22 @@ export function SetCell({
         </span>
       </span>
       <span className="sr-only">, </span>
-      <span className="mt-auto text-[11px] text-mute">{effort}</span>
+      <span className="mt-auto text-[11px] text-mute">{effortLabel(set.rir)}</span>
     </button>
   );
 }
 
 /**
- * The open exercise: its logged sets, the one "Now" cell for the set being worked on, the
- * steppers and Log set. Keyed by the parent on exercise id + set count, so the draft (and its
- * client id) starts fresh, pre-filled from the previous set, after each logged set.
+ * The open exercise: what was done last time, its logged sets, the one "Now" cell for the set
+ * being worked on, the steppers and Log set. Keyed by the parent on exercise id + set count, so
+ * the draft (and its client id) starts fresh, pre-filled from the previous set, after each
+ * logged set.
  */
 export function OpenExercise({
   workoutId,
   exercise,
   letter,
+  lastTime,
   onEditSet,
   onRemove,
   justLoggedId,
@@ -84,10 +82,9 @@ export function OpenExercise({
   const { t } = useTranslation();
   const display = useDisplay();
   const logSet = useLogSet();
-  const last = exercise.sets.at(-1);
-  const [draft, setDraft] = useState<SetDraft>(
-    last ? { weightKg: last.weightKg, reps: last.reps, rir: last.rir } : FIRST_SET,
-  );
+  // Last time may arrive after this opened: it fills in until the user changes something.
+  const [edited, setEdited] = useState<SetDraft | null>(null);
+  const draft = edited ?? startingDraft(exercise.sets, lastTime);
   const [setId] = useState(() => crypto.randomUUID());
   const nowNumber = exercise.sets.length + 1;
 
@@ -116,6 +113,8 @@ export function OpenExercise({
           <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
+
+      {lastTime !== null && <LastTimeLine lastTime={lastTime} />}
 
       <div className="mt-4 grid grid-cols-4 gap-1.5">
         {exercise.sets.map((set, index) => (
@@ -147,7 +146,7 @@ export function OpenExercise({
       </div>
 
       <div className="mt-4">
-        <SetFields value={draft} onChange={setDraft} />
+        <SetFields value={draft} onChange={setEdited} />
       </div>
 
       <Button

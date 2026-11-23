@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 
 export interface DialogProps {
   open: boolean;
@@ -30,6 +30,7 @@ export function Dialog({
   returnFocusRef,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
 
@@ -38,14 +39,28 @@ export function Dialog({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+    opener.current = returnFocusRef?.current ?? null;
+  }, [open, returnFocusRef]);
+
+  // A screen that renders its dialog only while needed removes it open: close it and return
+  // focus in that same step. Any later, it would take focus from a field already being typed in.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    return () => {
+      if (!dialog?.open) return;
+      dialog.close();
+      opener.current?.focus();
+    };
+  }, []);
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
-      onClose={() => {
+      onClose={(event) => {
+        // Already removed, above.
+        if (!event.currentTarget.isConnected) return;
         onClose();
         returnFocusRef?.current?.focus();
       }}

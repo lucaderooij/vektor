@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Check, Plus } from 'lucide-react';
+import { ArrowUpDown, Check, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkoutDetail, WorkoutSet } from '../../../shared/workouts.ts';
@@ -8,17 +8,21 @@ import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
+import { lastTimeFor } from '../../sync/overlay.ts';
+import { ActionRow } from './ActionRow.tsx';
 import { AddExerciseDialog } from './AddExerciseDialog.tsx';
 import {
   useActiveWorkout,
   useDiscardWorkout,
   useFinishWorkout,
+  useLastTimes,
   useRemoveWorkoutExercise,
 } from './api.ts';
 import { EditSetDialog } from './EditSetDialog.tsx';
 import { useDisplay } from '../settings/useDisplay.ts';
 import { exerciseLetter } from './format.ts';
 import { OpenExercise } from './OpenExercise.tsx';
+import { ReorderDialog } from './ReorderDialog.tsx';
 
 /** Minutes since the start, refreshed every 30 seconds. */
 function useElapsedMinutes(startedAt: string | undefined): number {
@@ -100,9 +104,11 @@ function WorkoutBody({
   const finish = useFinishWorkout();
   const discard = useDiscardWorkout();
   const removeExercise = useRemoveWorkoutExercise();
+  const lastTimes = useLastTimes();
   const opener = useRef<HTMLElement | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [editing, setEditing] = useState<{ set: WorkoutSet; number: number } | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [justLoggedId, setJustLoggedId] = useState<string | null>(null);
@@ -137,6 +143,7 @@ function WorkoutBody({
                   workoutId={workout.id}
                   exercise={exercise}
                   letter={letter}
+                  lastTime={lastTimeFor(lastTimes, exercise.exerciseId, workout)}
                   justLoggedId={justLoggedId}
                   onLogged={setJustLoggedId}
                   onEditSet={(set, setIndex, el) => {
@@ -181,24 +188,26 @@ function WorkoutBody({
             </li>
           );
         })}
-        <li className="border-t border-line">
-          <button
-            type="button"
-            onClick={(event) => {
-              opener.current = event.currentTarget;
-              setPicking(true);
+        <ActionRow
+          icon={Plus}
+          label={t('workout.addExercise')}
+          onClick={(el) => {
+            opener.current = el;
+            setPicking(true);
+          }}
+        />
+        {exercises.length > 1 && (
+          <ActionRow
+            icon={ArrowUpDown}
+            label={t('workout.reorder')}
+            onClick={(el) => {
+              opener.current = el;
+              // The open exercise stays open, also when it is open for being the last one.
+              setOpenId(openExercise?.id ?? null);
+              setReordering(true);
             }}
-            className="flex min-h-[58px] w-full items-center gap-3.5 px-5 text-left font-medium text-violet hover:bg-raised disabled:opacity-40"
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-6 flex-none items-center justify-center rounded-sm bg-violet-soft"
-            >
-              <Plus size={14} strokeWidth={2} />
-            </span>
-            {t('workout.addExercise')}
-          </button>
-        </li>
+          />
+        )}
       </ul>
 
       <div className="flex flex-col gap-3 px-5 pt-6 pb-4">
@@ -233,6 +242,16 @@ function WorkoutBody({
         }}
         onAdded={setOpenId}
       />
+
+      {reordering && (
+        <ReorderDialog
+          workout={workout}
+          returnFocusRef={opener}
+          onClose={() => {
+            setReordering(false);
+          }}
+        />
+      )}
 
       <EditSetDialog
         key={editing?.set.id ?? 'closed'}

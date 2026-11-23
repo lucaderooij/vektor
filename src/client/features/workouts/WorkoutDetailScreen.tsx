@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ChevronLeft, Trash2 } from 'lucide-react';
+import { ArrowUpDown, ChevronLeft, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkoutDetail, WorkoutSet } from '../../../shared/workouts.ts';
@@ -8,10 +8,15 @@ import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
-import { useDiscardWorkout, useRemoveWorkoutExercise, useWorkout } from './api.ts';
+import { lastTimeFor } from '../../sync/overlay.ts';
+import { ActionRow } from './ActionRow.tsx';
+import { AddExerciseDialog } from './AddExerciseDialog.tsx';
+import { AddSetDialog } from './AddSetDialog.tsx';
+import { useDiscardWorkout, useLastTimes, useRemoveWorkoutExercise, useWorkout } from './api.ts';
 import { EditSetDialog } from './EditSetDialog.tsx';
 import { exerciseLetter, workoutDate, workoutDuration, workoutTime } from './format.ts';
 import { SetCell } from './OpenExercise.tsx';
+import { ReorderDialog } from './ReorderDialog.tsx';
 
 export function WorkoutDetailScreen({ workoutId }: { workoutId: string }) {
   const { t } = useTranslation();
@@ -52,7 +57,12 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
   const opener = useRef<HTMLElement | null>(null);
   const [editing, setEditing] = useState<{ set: WorkoutSet; number: number } | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [reordering, setReordering] = useState(false);
+  const [addingSetTo, setAddingSetTo] = useState<string | null>(null);
+  const lastTimes = useLastTimes();
   const failed = removeExercise.error ?? deleteWorkout.error;
+  const addSetExercise = workout.exercises.find((e) => e.id === addingSetTo) ?? null;
 
   return (
     <>
@@ -102,26 +112,58 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
               <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
-          {exercise.sets.length === 0 ? (
+          {exercise.sets.length === 0 && (
             <p className="mt-2 text-[13px] text-mute">{t('workout.noSets')}</p>
-          ) : (
-            <div className="mt-3 grid grid-cols-4 gap-1.5">
-              {exercise.sets.map((set, setIndex) => (
-                <SetCell
-                  key={set.id}
-                  set={set}
-                  index={setIndex}
-                  animate={false}
-                  onEdit={(el) => {
-                    opener.current = el;
-                    setEditing({ set, number: setIndex + 1 });
-                  }}
-                />
-              ))}
-            </div>
           )}
+          <div className="mt-3 grid grid-cols-4 gap-1.5">
+            {exercise.sets.map((set, setIndex) => (
+              <SetCell
+                key={set.id}
+                set={set}
+                index={setIndex}
+                animate={false}
+                onEdit={(el) => {
+                  opener.current = el;
+                  setEditing({ set, number: setIndex + 1 });
+                }}
+              />
+            ))}
+            <button
+              type="button"
+              aria-label={t('workout.addSetTo', { name: exercise.name })}
+              onClick={(event) => {
+                opener.current = event.currentTarget;
+                setAddingSetTo(exercise.id);
+              }}
+              className="flex h-[84px] flex-col items-center justify-center gap-1.5 rounded-sm border border-line px-1 text-center text-violet hover:border-control"
+            >
+              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-[11px] font-medium">{t('workout.addSet')}</span>
+            </button>
+          </div>
         </section>
       ))}
+
+      <ul>
+        <ActionRow
+          icon={Plus}
+          label={t('workout.addExercise')}
+          onClick={(el) => {
+            opener.current = el;
+            setPicking(true);
+          }}
+        />
+        {workout.exercises.length > 1 && (
+          <ActionRow
+            icon={ArrowUpDown}
+            label={t('workout.reorder')}
+            onClick={(el) => {
+              opener.current = el;
+              setReordering(true);
+            }}
+          />
+        )}
+      </ul>
 
       <div className="flex flex-col gap-3 border-t border-line px-5 pt-6 pb-4">
         <Button
@@ -151,6 +193,39 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
           setEditing(null);
         }}
       />
+
+      {/* An exercise without sets says nothing: its first set is asked for at once. */}
+      <AddExerciseDialog
+        open={picking}
+        workoutId={workout.id}
+        returnFocusRef={opener}
+        onClose={() => {
+          setPicking(false);
+        }}
+        onAdded={setAddingSetTo}
+      />
+
+      {addSetExercise !== null && (
+        <AddSetDialog
+          workoutId={workout.id}
+          exercise={addSetExercise}
+          lastTime={lastTimeFor(lastTimes, addSetExercise.exerciseId, workout)}
+          returnFocusRef={opener}
+          onClose={() => {
+            setAddingSetTo(null);
+          }}
+        />
+      )}
+
+      {reordering && (
+        <ReorderDialog
+          workout={workout}
+          returnFocusRef={opener}
+          onClose={() => {
+            setReordering(false);
+          }}
+        />
+      )}
 
       {confirm !== null && (
         <Dialog
