@@ -59,8 +59,9 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
       onClose={(event) => {
-        // Already removed, above.
-        if (!event.currentTarget.isConnected) return;
+        // From the cleanup above: the dialog is gone, or (StrictMode's remount) open again.
+        const dialog = event.currentTarget;
+        if (!dialog.isConnected || dialog.open) return;
         onClose();
         returnFocusRef?.current?.focus();
       }}

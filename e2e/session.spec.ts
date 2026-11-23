@@ -438,3 +438,27 @@ test('a closing dialog returns focus at once, so it never takes it from a field'
 
   expect(await keptFocus).toBe(true);
 });
+
+test('a wide set stays inside its cell', async ({ page, request }) => {
+  const exerciseId = await createExercise(request, unique('Leg press'));
+  const wide: SetRow = [102.75, 12, 0.5];
+  await makeWorkout(request, 2 * DAY, [{ exerciseId, sets: [wide] }]);
+  await makeWorkout(request, 0, [{ exerciseId, sets: [wide, wide] }], true);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/workout');
+
+  const set = page.getByRole('button', { name: /^Set 1[^0-9]/ });
+  await expect(set).toBeVisible();
+  // Every line of every cell in the grid, the Now cell included.
+  const spills = await set.evaluate((cell) =>
+    [...(cell.parentElement?.children ?? [])].some((c) =>
+      [...c.querySelectorAll(':scope > span:not(.sr-only)')].some(
+        (line) =>
+          line.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 4 ||
+          line.scrollWidth > c.clientWidth,
+      ),
+    ),
+  );
+  expect(spills).toBe(false);
+});

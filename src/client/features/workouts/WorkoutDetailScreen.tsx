@@ -135,7 +135,7 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
                 opener.current = event.currentTarget;
                 setAddingSetTo(exercise.id);
               }}
-              className="flex h-[84px] flex-col items-center justify-center gap-1.5 rounded-sm border border-line px-1 text-center text-violet hover:border-control"
+              className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-sm border border-line px-1 text-center text-violet hover:border-control"
             >
               <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
               <span className="text-[11px] font-medium">{t('workout.addSet')}</span>
