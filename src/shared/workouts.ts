@@ -42,6 +42,15 @@ export const addWorkoutExerciseSchema = z.object({
   exerciseId: z.uuid(),
 });
 
+/** A new exercise order (workout exercise ids): see `applyOrder`. */
+export const orderExercisesSchema = z.object({
+  ids: z
+    .array(z.uuid())
+    .min(1)
+    .max(200)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
+
 export const workoutSetSchema = z.object({
   id: z.uuid(),
   position: z.number().int(),
@@ -91,3 +100,18 @@ export const workoutHistoryPageSchema = z.object({
 
 export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
 export type WorkoutHistoryPage = z.infer<typeof workoutHistoryPageSchema>;
+
+/** An exercise's sets in the most recent completed workout that has any. */
+export const lastTimeSchema = z.object({
+  exerciseId: z.uuid(),
+  workoutId: z.uuid(),
+  startedAt: z.iso.datetime({ offset: true }),
+  timezone: z.string(),
+  sets: z.array(
+    z.object({ weightKg: z.number(), reps: z.number().int(), rir: z.number().nullable() }),
+  ),
+});
+
+export const lastTimesSchema = z.object({ lastTimes: z.array(lastTimeSchema) });
+
+export type LastTime = z.infer<typeof lastTimeSchema>;
