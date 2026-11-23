@@ -64,7 +64,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   detailed plan per step in `docs/superpowers/plans/`) → test-driven development while building
   → verification-before-completion before calling anything done.
 - **Impeccable** for all UI work: `/impeccable init` once (step 3), then follow `DESIGN.md` for
-  every screen.
+  every screen. DESIGN.md is a short map (compacted 2026-11-22); each section's full text is in
+  `.impeccable/design-full.md`. Change the design record there and in the map together.
 - **Change flow:** one branch per step → push → `gh workflow run validate.yml --ref <branch>` →
   self-review the diff → pull request with the change log and validation result → squash-merge
   into `main` when validation passes. The owner does not review or approve steps.
