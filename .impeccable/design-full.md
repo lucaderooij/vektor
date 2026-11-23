@@ -361,7 +361,7 @@ The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corner
 - **Empty state:** a hairline-topped block with a 16 px medium heading and a 15 px Mist sentence.
 
 ### Settings screen
-At /settings, the last tab (gear icon). Screen header "Settings", then four segmented choices in this order: Units (Metric (kg) / Imperial (lb)), Effort (RIR / RPE, with a note on the scale and its citation, Zourdos et al. 2016), Theme (Dark / Light), Language (English / Nederlands). A choice applies at once, on the device first, and syncs; there is no save button.
+At /settings, the last tab (gear icon). Screen header "Settings", then four segmented choices in this order: Units (Metric (kg) / Imperial (lb)), Effort (RIR / RPE, with a note on the scale and its citation, Zourdos et al. 2016), Theme (Dark / Light), Language (English / Nederlands). A choice applies at once, on the device first, and syncs; there is no save button. Last, a read-only Timezone section in the same hairline-topped layout: the Label, the IANA name as a 16 px medium Ink line (underscores shown as spaces, "America/New York"), and a 13 px Mist line with the current UTC offset and "Set automatically from this device." ("UTC+09:00 · …", with a true minus sign for negative offsets); "Not known yet" in Mist when the device reports none. It is never a control: the app saves the device timezone by itself.
 
 ### Workout screen
 The workout in progress, at /workout. Header: Headline "Workout" with the elapsed time as Label metadata ("42 min", hours and minutes past an hour).

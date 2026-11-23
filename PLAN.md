@@ -2,8 +2,9 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-22):** version 1 is complete (steps 1–8), and Future 1 (offline saving) and
-Future 2 (settings) are built. Next: Future 3, automatic timezone.
+**Status (2026-11-23):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
+Future 2 (settings) and Future 3 (automatic timezone) are built. Next: Future 4, last time and
+editing in the workout session.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -130,11 +131,20 @@ Done when:
 - [x] The owner checks the light theme and the settings in the installed app on the iPhone.
       Passed 2026-11-22.
 
-### 3. Automatic timezone
+### 3. Automatic timezone ✓
 On every app load, Vektor quietly reads the device's timezone in the background and saves it to
 the user's settings when it has changed (decided 2026-11-22). No prompt and no visible wait. The
 settings screen shows it read-only. New workouts already record the device timezone. This one is
 used for "this week" and "today" on the Home tab and in progress stats.
+Design: `docs/superpowers/specs/2026-11-23-future-3-timezone-design.md`. Plan:
+`docs/superpowers/plans/2026-11-23-future-3-timezone.md`.
+
+Done when:
+- [x] Opening the app saves the device timezone when it differs, with no notice or sync count,
+      also when the server is unreachable (synced later). End-to-end on iPhone, Android and
+      desktop viewports, in Tokyo and New York.
+- [x] A refused timezone is dropped silently and not retried in a loop (unit tests).
+- [x] Settings shows it read-only with its UTC offset, in English and Dutch, and passes axe.
 
 ### 4. Workout session: last time, and editing
 Builds on the version 1 workout screen.
