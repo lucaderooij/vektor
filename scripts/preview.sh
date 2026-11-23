@@ -6,14 +6,19 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 compose() { docker compose -f compose.preview.yaml "$@"; }
 
-compose up -d --build --wait
+isolated() {
+  compose exec -T -e PRODUCTION_PORT="${VEKTOR_LOCAL_PORT:-3080}" preview-app \
+    node --input-type=module - <scripts/preview-isolation.js
+}
 
-if ! compose exec -T -e PRODUCTION_PORT="${VEKTOR_LOCAL_PORT:-3080}" preview-app \n  node --input-type=module - < scripts/preview-isolation.js; then
+compose up -d --build --wait
+if ! isolated; then
   compose down
   echo 'Stopped: the test version is not cut off from production.' >&2
   exit 1
 fi
 
 # As the phone reaches it: through the Tailscale container.
-docker compose exec -T tailscale wget -qO- -T 10 http://preview-app:3000/api/health | grep -q '"database":"ok"'
+docker compose exec -T tailscale wget -qO- -T 10 http://preview-app:3000/api/health |
+  grep -q '"database":"ok"'
 echo "The test version of $(git rev-parse --short HEAD) runs on port 8443, cut off from production."
