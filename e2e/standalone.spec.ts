@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The installed iPhone app. Two things iOS does there can't be reproduced here, so these tests
-// check what prevents them (see the comments in app.css): the tab bar raised by the height of the
-// status bar at launch, and a blur over the top of the page.
+// check what makes them harmless (see the comments in app.css): the tab bar raised by the height
+// of the status bar at launch, and the blur over the top of the screen.
+
+/** The blur ends 33 to 36 pt below the status bar (measured); this is kept free. */
+const CLEAR = 40;
 
 /** iOS sets navigator.standalone in an installed app, and nowhere else. */
 async function asInstalledApp(page: Page) {
@@ -11,10 +14,11 @@ async function asInstalledApp(page: Page) {
   });
 }
 
-const appHeight = (page: Page) =>
-  page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue('--app-height').trim(),
-  );
+const rootVariable = (page: Page, name: string) =>
+  page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+
+const top = async (page: Page, selector: string) =>
+  (await page.locator(selector).first().boundingBox())?.y;
 
 test('in the installed app a page is as tall as the whole screen', async ({ page }) => {
   await asInstalledApp(page);
@@ -22,7 +26,7 @@ test('in the installed app a page is as tall as the whole screen', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   // dvh leaves out the status bar at launch; lvh is the whole screen.
-  expect(await appHeight(page)).toBe('100lvh');
+  expect(await rootVariable(page, '--app-height')).toBe('100lvh');
   // The page really follows it: a short page is stretched to that height.
   await page.evaluate(() => {
     document.documentElement.style.setProperty('--app-height', '3000px');
@@ -34,131 +38,120 @@ test('in a browser tab a page is as tall as what the browser leaves visible', as
   await page.goto('/workouts');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  expect(await appHeight(page)).toBe('100dvh');
+  expect(await rootVariable(page, '--app-height')).toBe('100dvh');
 });
 
-/** WebKit's rule: what it finds 4 px under the middle of the top edge (fixedContainerEdges). */
-const topEdge = (page: Page) =>
-  page.evaluate(() => {
-    let el = document.elementFromPoint(innerWidth / 2, 4);
-    while (el && !['fixed', 'sticky'].includes(getComputedStyle(el).position)) {
-      el = el.parentElement;
-    }
-    if (!el) return null;
-    const style = getComputedStyle(el);
-    const box = el.getBoundingClientRect();
-    return {
-      top: box.top,
-      wide: box.width >= innerWidth * 0.9,
-      tall: box.height > 10,
-      background: style.backgroundColor,
-      ground: getComputedStyle(document.body).backgroundColor,
-      backdropFilter: style.backdropFilter || 'none',
-    };
-  });
-
-for (const theme of ['dark', 'light']) {
-  test(`in the installed app a solid strip keeps the iOS blur away (${theme})`, async ({
+for (const path of ['/workouts', '/exercises', '/settings']) {
+  test(`${path}: nothing is in the blurred zone, and the title follows it closely`, async ({
     page,
+    isMobile,
   }) => {
     await asInstalledApp(page);
-    await page.addInitScript(
-      (saved) => {
-        localStorage.setItem('vektor-settings', JSON.stringify(saved));
-      },
-      {
-        weightUnit: 'kg',
-        effortUnit: 'rir',
-        theme,
-        language: 'en',
-        timezone: null,
-      },
-    );
-    // The server's settings would switch the theme back.
-    await page.route('**/api/settings', (route) => route.abort('connectionrefused'));
-    await page.goto('/settings');
+    await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    const edge = await topEdge(page);
-    expect(edge).toMatchObject({ top: 0, wide: true, tall: true, backdropFilter: 'none' });
-    expect(edge?.background).toBe(edge?.ground);
-    expect(edge?.background).toBe(theme === 'dark' ? 'rgb(13, 10, 18)' : 'rgb(247, 245, 250)');
-
-    // Nothing is hidden behind it, and it stays when the page scrolls.
-    const strip = await page.locator('.edge-strip').boundingBox();
-    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
-    expect(title?.y).toBeGreaterThanOrEqual((strip?.y ?? 0) + (strip?.height ?? 0));
-    await page.evaluate(() => {
-      window.scrollTo(0, 200);
-    });
-    expect((await topEdge(page))?.top).toBe(0);
+    expect(await top(page, 'main h1')).toBeGreaterThanOrEqual(CLEAR);
+    // The zone replaces the header's own space above the title on a phone.
+    if (isMobile) expect(await top(page, 'main h1')).toBeLessThanOrEqual(CLEAR + 4);
   });
 }
 
+test('a notice starts below the blurred zone, and the title keeps its space under it', async ({
+  page,
+  context,
+}) => {
+  await asInstalledApp(page);
+  await page.goto('/exercises');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByText("You're offline.")).toBeVisible();
+
+  expect(await top(page, '.notice')).toBeGreaterThanOrEqual(CLEAR);
+  const notice = await page.locator('.notice').first().boundingBox();
+  const title = await page.locator('main h1').boundingBox();
+  expect((title?.y ?? 0) - ((notice?.y ?? 0) + (notice?.height ?? 0))).toBeGreaterThanOrEqual(20);
+});
+
+test('a dialog opens below the blurred zone', async ({ page }) => {
+  await asInstalledApp(page);
+  await page.goto('/design');
+  await page.getByRole('button', { name: 'Delete workout' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  expect(await top(page, 'dialog[open]')).toBeGreaterThanOrEqual(CLEAR);
+});
+
 for (const theme of ['dark', 'light']) {
-  test(`an open dialog in the installed app keeps the iOS blur away too (${theme})`, async ({
+  test(`scrolled content passes under a solid band, not through the blur (${theme})`, async ({
     page,
   }) => {
     await asInstalledApp(page);
     await page.goto('/design');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.evaluate((chosen) => {
       document.documentElement.dataset['theme'] = chosen;
     }, theme);
-    await page.getByRole('button', { name: 'Delete workout' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Delete this workout?' });
-    await expect(dialog).toBeVisible();
-
-    // Everything behind an open dialog is inert, the page's strip too: the dialog has its own.
-    const edge = await topEdge(page);
-    expect(edge).toMatchObject({ top: 0, wide: true, tall: true, backdropFilter: 'none' });
-    // Its colour is the dimmed ground around it, and solid: it can't be seen.
-    const colours = await page.evaluate(() => {
-      const context = document.createElement('canvas').getContext('2d');
-      const strip = document.querySelector('dialog .edge-strip');
-      const open = document.querySelector('dialog');
-      if (!context || !strip || !open) return null;
-      const paint = (...fills: string[]) => {
-        context.clearRect(0, 0, 1, 1);
-        for (const fill of fills) {
-          context.fillStyle = fill;
-          context.fillRect(0, 0, 1, 1);
-        }
-        return [...context.getImageData(0, 0, 1, 1).data];
-      };
-      return {
-        strip: paint(getComputedStyle(strip).backgroundColor),
-        around: paint(
-          getComputedStyle(document.body).backgroundColor,
-          getComputedStyle(open, '::backdrop').backgroundColor,
-        ),
-      };
+    await page.evaluate(() => {
+      window.scrollTo(0, 300);
     });
-    expect(colours?.strip[3]).toBe(255);
-    for (const channel of [0, 1, 2]) {
-      expect(
-        Math.abs((colours?.strip[channel] ?? 0) - (colours?.around[channel] ?? 255)),
-      ).toBeLessThanOrEqual(1);
-    }
 
-    // It leaves the dialog alone, and goes with it.
-    const strip = await page.locator('dialog .edge-strip').boundingBox();
-    const box = await dialog.boundingBox();
-    expect(box?.y).toBeGreaterThanOrEqual((strip?.y ?? 0) + (strip?.height ?? 0));
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator('dialog .edge-strip')).toBeHidden();
-    expect((await topEdge(page))?.background).toBe((await topEdge(page))?.ground);
+    const band = await page.evaluate((y) => {
+      const el = document.elementFromPoint(innerWidth / 2, y);
+      const box = el?.getBoundingClientRect();
+      const style = el && getComputedStyle(el);
+      return {
+        top: box?.top,
+        bottom: box?.bottom,
+        width: box?.width === innerWidth,
+        position: style?.position,
+        isGround: style?.backgroundColor === getComputedStyle(document.body).backgroundColor,
+      };
+    }, CLEAR - 1);
+    expect(band).toEqual({
+      top: 0,
+      bottom: CLEAR,
+      width: true,
+      position: 'fixed',
+      isGround: true,
+    });
   });
 }
 
-test('a browser tab has no strip', async ({ page }) => {
+test('keyboard focus is scrolled clear of the band', async ({ page }) => {
+  await asInstalledApp(page);
+  await page.goto('/design');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+
+  const first = page.locator('main button').first();
+  await first.focus();
+
+  expect((await first.boundingBox())?.y).toBeGreaterThanOrEqual(CLEAR);
+});
+
+test('on a phone on its side there is no zone: iOS hides the status bar', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Phones only');
+  await asInstalledApp(page);
+  await page.setViewportSize({ width: 874, height: 402 });
   await page.goto('/workouts');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  await expect(page.locator('.edge-strip')).toBeHidden();
+  expect(await page.locator('.top-band').evaluate((el) => el.clientHeight)).toBe(0);
+});
 
+test('a browser tab has no zone and no band', async ({ page }) => {
   await page.goto('/design');
-  await page.getByRole('button', { name: 'Delete workout' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.locator('dialog .edge-strip')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  await expect(page.locator('.top-band')).toBeHidden();
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector('main') as Element).paddingTop,
+    ),
+  ).toBe('0px');
 });
