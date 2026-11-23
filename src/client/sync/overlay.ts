@@ -100,6 +100,7 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
       );
     case 'createExercise':
     case 'updateSettings':
+    case 'setTimezone':
       return w;
   }
 }
@@ -227,9 +228,12 @@ export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exerc
 
 /** The settings with this device's changes, applied in the order they were made. */
 export function overlaySettings(settings: Settings, ops: Op[]): Settings {
-  let result = settings;
+  // Settings cached before the timezone existed (Future 3) have none: read it as not known.
+  let result: Settings =
+    settings.timezone === undefined ? { ...settings, timezone: null } : settings;
   for (const op of live(ops)) {
     if (op.type === 'updateSettings') result = applySettingsPatch(result, op.patch);
+    if (op.type === 'setTimezone') result = { ...result, timezone: op.timezone };
   }
   return result;
 }

@@ -279,6 +279,28 @@ describe('overlaySettings', () => {
     });
   });
 
+  it('applies the automatic timezone in order with other changes', () => {
+    const changes = ops(
+      { type: 'setTimezone', timezone: 'Asia/Tokyo' },
+      { type: 'updateSettings', patch: { theme: 'light' } },
+      { type: 'setTimezone', timezone: 'America/New_York' },
+    );
+    expect(overlaySettings(DEFAULT_SETTINGS, changes)).toEqual({
+      ...DEFAULT_SETTINGS,
+      theme: 'light',
+      timezone: 'America/New_York',
+    });
+  });
+
+  it('reads settings cached before the timezone existed as having none', () => {
+    const { timezone: _, ...old } = DEFAULT_SETTINGS;
+    expect(overlaySettings(old as typeof DEFAULT_SETTINGS, []).timezone).toBeNull();
+    expect(
+      overlaySettings(old as typeof DEFAULT_SETTINGS, ops({ type: 'updateSettings', patch: { theme: 'light' } }))
+        .timezone,
+    ).toBeNull();
+  });
+
   it('ignores refused changes and other ops', () => {
     const [refused] = ops({ type: 'updateSettings', patch: { language: 'nl' } });
     if (!refused) throw new Error('no op');
