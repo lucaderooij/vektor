@@ -48,6 +48,10 @@ fi
 
 step 'Remove leftovers of earlier runs'
 remove_leftovers
+# Only on the runner, which runs one job at a time; a local daemon can have other builds.
+if [[ "$(uname -s)" == Linux ]]; then
+  check_no_running_build 'node /app/node_modules/.bin/vite build'
+fi
 
 step 'Node 24'
 test "$(node -p 'process.versions.node.split(".")[0]')" = 24
