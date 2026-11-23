@@ -3,6 +3,7 @@ import {
   addWorkoutExerciseSchema,
   createSetSchema,
   finishWorkoutSchema,
+  orderExercisesSchema,
   startWorkoutSchema,
   updateSetSchema,
 } from '../../../shared/workouts.ts';
@@ -10,6 +11,7 @@ import type { Db } from '../../db/types.ts';
 import { readId, readJson, type ApiEnv } from '../../http.ts';
 import { ApiProblem } from '../../problem.ts';
 import { listCompletedWorkouts } from './history.ts';
+import { listLastTimes } from './last-times.ts';
 import {
   addSet,
   addWorkoutExercise,
@@ -18,6 +20,7 @@ import {
   finishWorkout,
   getActiveWorkout,
   getWorkout,
+  orderWorkoutExercises,
   removeWorkoutExercise,
   startWorkout,
   updateSet,
@@ -41,6 +44,10 @@ export function workoutRoutes(db: Db): Hono<ApiEnv> {
   });
 
   routes.get('/active', async (c) => c.json({ workout: await getActiveWorkout(db, c.var.userId) }));
+
+  routes.get('/last-times', async (c) =>
+    c.json({ lastTimes: await listLastTimes(db, c.var.userId) }),
+  );
 
   routes.get('/:id', async (c) => c.json(await getWorkout(db, c.var.userId, readId(c))));
 
@@ -70,6 +77,12 @@ export function workoutRoutes(db: Db): Hono<ApiEnv> {
   routes.delete('/:id/exercises/:weId', async (c) => {
     await removeWorkoutExercise(db, c.var.userId, readId(c), readId(c, 'weId'));
     return c.body(null, 204);
+  });
+
+  routes.put('/:id/exercise-order', async (c) => {
+    const workoutId = readId(c);
+    const { ids } = await readJson(c, orderExercisesSchema);
+    return c.json(await orderWorkoutExercises(db, c.var.userId, workoutId, ids));
   });
 
   return routes;

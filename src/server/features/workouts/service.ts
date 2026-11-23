@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm';
 import { rirToRpe, rpeToRir } from '../../../shared/effort.ts';
+import { applyOrder } from '../../../shared/order.ts';
 import { KG_DECIMALS } from '../../../shared/units.ts';
 import type {
   SetInput,
@@ -268,6 +269,28 @@ export async function removeWorkoutExercise(
     )
     .returning({ id: workoutExercises.id });
   if (deleted.length === 0) throw notFound('Workout exercise');
+}
+
+/** Reorders the workout's exercises (see `applyOrder`) and numbers them from 0. */
+export async function orderWorkoutExercises(
+  db: Db,
+  userId: string,
+  workoutId: string,
+  ids: string[],
+): Promise<WorkoutDetail> {
+  const workout = await ownedWorkout(db, userId, workoutId);
+  await db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ id: workoutExercises.id, position: workoutExercises.position })
+      .from(workoutExercises)
+      .where(eq(workoutExercises.workoutId, workoutId))
+      .orderBy(asc(workoutExercises.position));
+    for (const [position, row] of applyOrder(rows, ids).entries()) {
+      if (row.position === position) continue;
+      await tx.update(workoutExercises).set({ position }).where(eq(workoutExercises.id, row.id));
+    }
+  });
+  return detail(db, workout);
 }
 
 export async function addSet(

@@ -133,3 +133,39 @@ describe('workout lifecycle over HTTP', () => {
     expect((await call('PATCH', `/sets/${randomUUID()}`, { reps: 1 })).status).toBe(404);
   });
 });
+
+describe('PUT /api/workouts/:id/exercise-order', () => {
+  it('answers the workout in its new order', async () => {
+    const { workoutId, weId } = await startedWorkoutWithExercise();
+    const exerciseId = randomUUID();
+    const second = randomUUID();
+    await call('POST', '/exercises', { id: exerciseId, name: 'Row' });
+    await call('POST', `/workouts/${workoutId}/exercises`, { id: second, exerciseId });
+
+    const res = await call('PUT', `/workouts/${workoutId}/exercise-order`, {
+      ids: [second, weId],
+    });
+
+    expect(res.status).toBe(200);
+    const workout = workoutDetailSchema.parse(await res.json());
+    expect(workout.exercises.map((e) => e.id)).toEqual([second, weId]);
+  });
+
+  it('answers 400 for a repeated id', async () => {
+    const { workoutId, weId } = await startedWorkoutWithExercise();
+
+    const res = await call('PUT', `/workouts/${workoutId}/exercise-order`, { ids: [weId, weId] });
+
+    expect(res.status).toBe(400);
+    expect((await error(res)).code).toBe('invalid_input');
+  });
+
+  it('answers 404 for an unknown workout', async () => {
+    const res = await call('PUT', `/workouts/${randomUUID()}/exercise-order`, {
+      ids: [randomUUID()],
+    });
+
+    expect(res.status).toBe(404);
+    expect((await error(res)).message).toContain('Workout');
+  });
+});

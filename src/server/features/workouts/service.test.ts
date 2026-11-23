@@ -15,6 +15,7 @@ import {
   finishWorkout,
   getActiveWorkout,
   getWorkout,
+  orderWorkoutExercises,
   removeWorkoutExercise,
   startWorkout,
   updateSet,
@@ -166,6 +167,101 @@ describe('exercises in a workout', () => {
 
     expect((await getWorkout(db, owner, workoutId)).exercises).toEqual([]);
     expect(await db.select().from(sets)).toHaveLength(0);
+  });
+});
+
+describe('the order of exercises', () => {
+  /** A workout with exercises A, B and C; `pick` gives their workout exercise ids by letter. */
+  async function abc() {
+    const workoutId = await start();
+    const ids: Record<string, string> = {};
+    for (const name of ['A', 'B', 'C']) {
+      const id = randomUUID();
+      ids[name] = id;
+      await addWorkoutExercise(db, owner, workoutId, { id, exerciseId: await exercise(name) });
+    }
+    const pick = (letters: string) => Array.from(letters).map((letter) => ids[letter] ?? '');
+    return { workoutId, pick };
+  }
+
+  const order = (w: { exercises: { name: string }[] }) => w.exercises.map((e) => e.name).join('');
+
+  it('takes a new order and numbers the positions from 0', async () => {
+    const { workoutId, pick } = await abc();
+
+    const answer = await orderWorkoutExercises(db, owner, workoutId, pick('CAB'));
+
+    expect(order(answer)).toBe('CAB');
+    const stored = await getWorkout(db, owner, workoutId);
+    expect(order(stored)).toBe('CAB');
+    expect(stored.exercises.map((e) => e.position)).toEqual([0, 1, 2]);
+  });
+
+  it('keeps the place of exercises not named and ignores unknown ids', async () => {
+    const { workoutId, pick } = await abc();
+
+    await orderWorkoutExercises(db, owner, workoutId, [randomUUID(), ...pick('CB')]);
+
+    expect(order(await getWorkout(db, owner, workoutId))).toBe('ACB');
+  });
+
+  it('can be repeated', async () => {
+    const { workoutId, pick } = await abc();
+
+    await orderWorkoutExercises(db, owner, workoutId, pick('CAB'));
+    await orderWorkoutExercises(db, owner, workoutId, pick('CAB'));
+
+    expect(order(await getWorkout(db, owner, workoutId))).toBe('CAB');
+  });
+
+  it('closes the gap a removed exercise left, and later exercises come last', async () => {
+    const { workoutId, pick } = await abc();
+    await removeWorkoutExercise(db, owner, workoutId, pick('A')[0] ?? '');
+
+    await orderWorkoutExercises(db, owner, workoutId, pick('CB'));
+    await addWorkoutExercise(db, owner, workoutId, {
+      id: randomUUID(),
+      exerciseId: await exercise('D'),
+    });
+
+    const stored = await getWorkout(db, owner, workoutId);
+    expect(stored.exercises.map((e) => [e.name, e.position])).toEqual([
+      ['C', 0],
+      ['B', 1],
+      ['D', 2],
+    ]);
+  });
+
+  it("answers not_found for another user's workout and leaves it alone", async () => {
+    const { workoutId, pick } = await abc();
+
+    expect(
+      await problemCode(orderWorkoutExercises(db, await otherUser(), workoutId, pick('CAB'))),
+    ).toBe('not_found');
+    expect(order(await getWorkout(db, owner, workoutId))).toBe('ABC');
+  });
+});
+
+describe('editing a finished workout', () => {
+  it('takes another exercise, its sets and a new order, and stays finished', async () => {
+    const { workoutId, weId } = await workoutWithExercise();
+    await addSet(db, owner, weId, set(80, 8));
+    await finishWorkout(db, owner, workoutId, '2026-11-22T09:00:00.000Z');
+
+    const added = randomUUID();
+    await addWorkoutExercise(db, owner, workoutId, {
+      id: added,
+      exerciseId: await exercise('Row'),
+    });
+    await addSet(db, owner, added, set(60, 10));
+    await orderWorkoutExercises(db, owner, workoutId, [added, weId]);
+
+    const stored = await getWorkout(db, owner, workoutId);
+    expect(stored.endedAt).toBe('2026-11-22T09:00:00.000Z');
+    expect(stored.exercises.map((e) => [e.name, e.sets.length])).toEqual([
+      ['Row', 1],
+      ['Bench press', 1],
+    ]);
   });
 });
 

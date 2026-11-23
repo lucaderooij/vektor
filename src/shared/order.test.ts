@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { applyOrder, moveItem } from './order.ts';
 import { orderExercisesSchema } from './workouts.ts';
 
-const items = (letters: string) => [...letters].map((id) => ({ id }));
+const items = (letters: string) => Array.from(letters).map((id) => ({ id }));
 const letters = (list: { id: string }[]) => list.map((item) => item.id).join('');
 
 describe('applyOrder', () => {
@@ -15,7 +15,7 @@ describe('applyOrder', () => {
     ['nothing named changes nothing', 'ab', '', 'ab'],
     ['no items', '', 'ab', ''],
   ])('%s: %s by %s is %s', (_label, start, ids, expected) => {
-    expect(letters(applyOrder(items(start), [...ids]))).toBe(expected);
+    expect(letters(applyOrder(items(start), Array.from(ids)))).toBe(expected);
   });
 
   it('applied twice is the same as once', () => {
@@ -38,7 +38,7 @@ describe('moveItem', () => {
     ['before the start: unchanged', 'abc', 0, -1, 'abc'],
     ['past the end: unchanged', 'abc', 2, 3, 'abc'],
   ])('%s', (_label, start, from, to, expected) => {
-    expect(moveItem([...start], from, to).join('')).toBe(expected);
+    expect(moveItem(Array.from(start), from, to).join('')).toBe(expected);
   });
 });
 
