@@ -81,43 +81,35 @@ test('a dialog opens below the blurred zone', async ({ page }) => {
   expect(await top(page, 'dialog[open]')).toBeGreaterThanOrEqual(CLEAR);
 });
 
-for (const theme of ['dark', 'light']) {
-  test(`scrolled content passes under a solid band, not through the blur (${theme})`, async ({
-    page,
-  }) => {
-    await asInstalledApp(page);
-    await page.goto('/design');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.evaluate((chosen) => {
-      document.documentElement.dataset['theme'] = chosen;
-    }, theme);
-    await page.evaluate(() => {
-      window.scrollTo(0, 300);
-    });
+test('scrolled content goes into the zone: nothing covers it', async ({ page }) => {
+  await asInstalledApp(page);
+  await page.goto('/design');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeVisible();
+  const restingTop = (await title.boundingBox())?.y ?? 0;
+  expect(restingTop).toBeGreaterThanOrEqual(CLEAR);
 
-    const band = await page.evaluate((y) => {
-      const el = document.elementFromPoint(innerWidth / 2, y);
-      const box = el?.getBoundingClientRect();
-      const style = el && getComputedStyle(el);
-      return {
-        top: box?.top,
-        bottom: box?.bottom,
-        width: box?.width === innerWidth,
-        position: style?.position,
-        isGround: style?.backgroundColor === getComputedStyle(document.body).backgroundColor,
-      };
-    }, CLEAR - 1);
-    expect(band).toEqual({
-      top: 0,
-      bottom: CLEAR,
-      width: true,
-      position: 'fixed',
-      isGround: true,
-    });
+  // Scroll the title to the middle of the zone.
+  await page.evaluate((by) => {
+    window.scrollTo(0, by);
+  }, restingTop - 10);
+
+  const seen = await title.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    return { y, isTitle: document.elementFromPoint(box.left + 5, y) === el };
   });
-}
+  expect(seen.y).toBeLessThan(CLEAR);
+  expect(seen.isTitle).toBe(true);
 
-test('keyboard focus is scrolled clear of the band', async ({ page }) => {
+  // Back at the top it is clear of the zone again.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  expect((await title.boundingBox())?.y).toBe(restingTop);
+});
+
+test('keyboard focus is scrolled clear of the zone', async ({ page }) => {
   await asInstalledApp(page);
   await page.goto('/design');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -141,14 +133,17 @@ test('on a phone on its side there is no zone: iOS hides the status bar', async 
   await page.goto('/workouts');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  expect(await page.locator('.top-band').evaluate((el) => el.clientHeight)).toBe(0);
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector('main') as Element).paddingTop,
+    ),
+  ).toBe('0px');
 });
 
-test('a browser tab has no zone and no band', async ({ page }) => {
+test('a browser tab has no zone', async ({ page }) => {
   await page.goto('/design');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  await expect(page.locator('.top-band')).toBeHidden();
   expect(
     await page.evaluate(
       () => getComputedStyle(document.querySelector('main') as Element).paddingTop,

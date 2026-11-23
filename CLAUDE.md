@@ -28,6 +28,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   through i18n, and every feature adds its Dutch strings too (`nl.json`, checked by a test).
 - The device timezone is detected quietly on every app load and saved when it changes
   (decided 2026-11-22).
+- In the installed iPhone app nothing rests in the area iOS blurs at the top of the screen; while
+  scrolling, content may go into it. No plain band there (decided 2026-11-23).
 - Backups go to `D:\vektor-backup`.
 - Brand colours are purple and orange. The design is minimalistic, modern and high-end
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual
