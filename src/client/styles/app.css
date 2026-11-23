@@ -27,27 +27,14 @@
 /*
  * iOS 26 and later blur the top of an installed app, to 33 to 36 pt below the status bar
  * (measured). It is drawn over the page, and nothing here turns it off: a solid strip fixed to
- * the top edge, which WebKit's source suggests, did not on the owner's iPhone. So nothing is
- * placed there, and a solid band fills it while scrolling: a blurred plain colour looks the same.
- * A phone on its side has no status bar, so no zone.
+ * the top edge, which WebKit's source suggests, did not on the owner's iPhone. So nothing
+ * rests there; content only goes into it while scrolling (the owner's choice, 2026-11-23). A phone
+ * on its side has no status bar, so no zone.
  */
 @media (orientation: portrait), (min-height: 600px) {
   :root[data-standalone] {
     --top-inset: calc(env(safe-area-inset-top, 0px) + 40px);
   }
-}
-
-.top-band {
-  display: none;
-}
-
-:root[data-standalone] .top-band {
-  display: block;
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 20;
-  height: var(--top-inset);
-  background-color: var(--color-ground);
 }
 
 /* On a phone the zone is the title's space above, unless a notice comes between them. */

@@ -11,8 +11,8 @@ One entry per completed step, newest first.
   the installed app a page is now as tall as the whole screen.
 - **Nothing is in the blurred area any more.** iOS 26 and later draw a blur over the top of
   installed apps, to 33 to 36 points below the status bar (measured in your screenshots). Titles,
-  notices and pop-ups now start 40 points below the status bar, and a solid band in the
-  background colour fills that area while you scroll.
+  notices and pop-ups rest 40 points below the status bar. While you scroll, content slides into
+  the blur and under the clock.
 - Nothing changes in a browser tab, on Android or on desktop.
 
 **How to see it**
@@ -25,15 +25,14 @@ One entry per completed step, newest first.
   doesn't. I had called the cause confirmed after your first check; it wasn't. Both strips are
   gone.
 
-**Calls I made (tell me if you want them different)**
-- The area stays plain while you scroll, instead of showing content blurred under the status bar.
-  It takes 40 points of the screen in portrait, 20 of them from the title's own space.
+**Your decision**
+- A first version filled the area with a plain band while scrolling. You disliked the band and
+  accept the blur there, so the band is gone.
 
 **Needs attention**
-- The tab bar: checked on the real iPhone (2026-11-23), passed.
-- **Please check the top on the real iPhone** after this update: a title, the offline notice, a
-  pop-up, and scrolling. The blur can't be reproduced on the PC or in CI; the tests check that
-  nothing is in its area. Another project confirmed this approach on an iPhone.
+- **Checked on the real iPhone (2026-11-23): passed** for the tab bar and for titles, notices and
+  pop-ups at rest. Scrolling without the band came after that check.
+- While scrolling, content behind the clock is softened only by iOS's blur.
 
 ## Future 4 — Workout session: last time, and editing (2026-11-23)
 
