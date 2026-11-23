@@ -58,7 +58,10 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - `npm run test:e2e` — Playwright end-to-end tests
 - `npm run lint` · `npm run typecheck` · `npm run format:check` · `npm run build`
 - `bash ci/validate.sh` — the full validation the CI runner runs
-- `docker compose up -d --build` — run the stack (deploy only from a validated, clean `main`)
+- `bash scripts/deploy.sh` — deploy production (`--check`, `--rollback`); it refuses anything but a
+  validated, clean `main`
+- `docker compose -f compose.preview.yaml up -d --build --wait` — the test version, from what is
+  checked out
 
 ## How we work
 
@@ -71,6 +74,18 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - **Change flow:** one branch per step → push → `gh workflow run validate.yml --ref <branch>` →
   self-review the diff → pull request with the change log and validation result → squash-merge
   into `main` when validation passes. The owner does not review or approve steps.
+- **Deploying (decided 2026-11-23):** the owner gave a standing yes: deploy every validated, merged
+  change with `scripts/deploy.sh` without asking, and report it. Validated means: `main` has exactly
+  the files of a commit that passed Validate (the merged branch); don't wait for the run on `main`,
+  but watch it, and when it fails tell the owner and roll back. Still ask first when a change could
+  lose data or couldn't be rolled back.
+- **Test version (decided 2026-11-23):** what only the real iPhone can show (the top and bottom of
+  the screen, the keyboard, anything about the installed app) goes to the test version first
+  (`https://vektor.<tailnet>.ts.net:8443`, installed as "Vektor test"), before validation. It may
+  run unvalidated code; it has its own data and must never reach production (rules at the top of
+  `compose.preview.yaml`, checked by `deployment.test.ts`).
+- **Locally the end-to-end tests run the three devices side by side** on new databases (about
+  2 minutes); CI runs them one after another.
 - **After each step:** tick it in PLAN.md, add a change log to `CHANGELOG.md` and send it to the
   owner (what changed, how to see it, what needs attention), then continue with the next step.
 - **Stop and ask only when** the owner must act (e.g. Tailscale admin, a check on the real

@@ -1,5 +1,5 @@
 # Production stack. Deploy only from a validated, clean `main`:
-#   docker compose up -d --build --wait
+#   bash scripts/deploy.sh
 # Needs .env with POSTGRES_PASSWORD (see .env.example).
 name: vektor
 
