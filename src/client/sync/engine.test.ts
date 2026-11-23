@@ -149,6 +149,33 @@ describe('syncOnce', () => {
     expect(statuses(outbox)).toEqual(['rejected']);
   });
 
+  it('an exercise the server already has under its own id stays until refetched', async () => {
+    const own = setup((_path, method) =>
+      method === 'POST' ? { kind: 'refused', status: 409, code: 'name_taken' } : { kind: 'ok' },
+    );
+    own.deps.findExerciseIdByName = () => Promise.resolve(EX);
+    own.failRefetch();
+    await own.outbox.enqueue({ type: 'createExercise', exerciseId: EX, name: 'Row' });
+
+    expect(await syncOnce(own.deps)).toBe('drained');
+
+    // The cached list may not have it yet, so the change must keep showing it.
+    expect(statuses(own.outbox)).toEqual(['synced']);
+    expect(own.refetches()).toBe(1);
+  });
+
+  it('refetches when an exercise was folded into one made elsewhere', async () => {
+    const folded = setup((_path, method) =>
+      method === 'POST' ? { kind: 'refused', status: 409, code: 'name_taken' } : { kind: 'ok' },
+    );
+    await folded.outbox.enqueue({ type: 'createExercise', exerciseId: EX, name: 'Row' });
+
+    expect(await syncOnce(folded.deps)).toBe('drained');
+
+    expect(folded.outbox.snapshot().ops).toEqual([]);
+    expect(folded.refetches()).toBe(1);
+  });
+
   it('after draining, refetches and purges synced ops only when refetch succeeded', async () => {
     const kept = setup();
     kept.failRefetch();

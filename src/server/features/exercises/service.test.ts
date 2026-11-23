@@ -62,6 +62,30 @@ describe('createExercise', () => {
     expect(again.exercise.name).toBe('Bench press');
   });
 
+  it('answers the same exercise to a repeat that arrives while the first is being saved', async () => {
+    const id = randomUUID();
+
+    const answers = await Promise.all([
+      createExercise(db, owner, { id, name: 'Bench press' }),
+      createExercise(db, owner, { id, name: 'Bench press' }),
+    ]);
+
+    expect(answers.map((a) => a.exercise.id)).toEqual([id, id]);
+    expect(answers.filter((a) => a.created)).toHaveLength(1);
+    expect(await listExercises(db, owner)).toHaveLength(1);
+  });
+
+  it('still lets only one of two new exercises take a name at the same time', async () => {
+    const results = await Promise.allSettled([
+      createExercise(db, owner, { id: randomUUID(), name: 'Bench press' }),
+      createExercise(db, owner, { id: randomUUID(), name: 'bench press' }),
+    ]);
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const refused = results.find((r) => r.status === 'rejected');
+    expect((refused?.reason as ApiProblem).code).toBe('name_taken');
+  });
+
   it('refuses a name that is already used, ignoring case and spaces', async () => {
     await createExercise(db, owner, { id: randomUUID(), name: 'Bench press' });
 
