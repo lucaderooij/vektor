@@ -82,7 +82,9 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 Central Alpacode runner `[self-hosted, Linux, X64, alpacode-central]` via the reusable workflow
 pinned in `.github/workflows/validate.yml`. It runs only on `push` to `main` and on
 `workflow_dispatch` by the owner. `ci/validate.sh` holds the real checks and must remove any
-containers it starts. Never modify the central infrastructure. The org is on GitHub Free, so
+containers it starts. Every long step runs under a time limit and each run first removes
+`vektor-ci-*` leftovers of an earlier run (helpers in `ci/lib.sh`, checked by `ci/lib-check.sh`);
+a new long step gets a limit too. Never modify the central infrastructure. The org is on GitHub Free, so
 branch protection isn't available for private repos: keeping `main` validated is our rule.
 
 ## Local environment

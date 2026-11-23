@@ -5,6 +5,10 @@ set -euo pipefail
 
 step() { printf '\n=== %s ===\n' "$1"; }
 
+# limit (time limits per step) and remove_leftovers, checked by ci/lib-check.sh.
+# shellcheck source=ci/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
 # Containers and images this run creates, removed on exit (success or failure).
 run_id="${GITHUB_RUN_ID:-local}-$$"
 db_container="vektor-ci-db-${run_id}"
@@ -17,6 +21,9 @@ cleanup() {
   docker image rm -f "$app_image" "$backup_image" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+# Cancelling a run sends SIGINT, then SIGTERM: leave through the cleanup above.
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # 5434, so a local run does not clash with the dev database on 5433.
 db_port=5434
@@ -39,26 +46,29 @@ else
   db_host_from_app=host.docker.internal
 fi
 
+step 'Remove leftovers of earlier runs'
+remove_leftovers
+
 step 'Node 24'
 test "$(node -p 'process.versions.node.split(".")[0]')" = 24
 
 step 'Install dependencies'
-npm ci
+limit 15m npm ci
 
 step 'Format'
 npm run format:check
 
 step 'Lint'
-npm run lint
+limit 15m npm run lint
 
 step 'Typecheck'
-npm run typecheck
+limit 15m npm run typecheck
 
 step 'Unit and API tests (PGlite)'
-npm test
+limit 15m npm test
 
 step 'Build'
-npm run build
+limit 15m npm run build
 
 step 'Generated files are committed and current'
 npx drizzle-kit check
@@ -69,6 +79,9 @@ test -z "$(git ls-files --others --exclude-standard -- drizzle/)"
 
 step 'Audit production dependencies'
 npm audit --omit=dev --audit-level=high
+
+step 'CI helpers: time limits and leftover cleanup'
+limit 5m bash ci/lib-check.sh
 
 step 'Start Postgres for end-to-end and image tests'
 docker run -d --name "$db_container" "${db_net[@]}" \
@@ -84,14 +97,14 @@ docker exec "$db_container" psql -q -U vektor -d vektor_e2e -p "$db_port" \
 
 step 'End-to-end tests (iPhone/WebKit, Android/Chromium, desktop)'
 if [[ "$(uname -s)" == Linux ]]; then
-  npx playwright install --with-deps chromium webkit
+  limit 15m npx playwright install --with-deps chromium webkit
 else
-  npx playwright install chromium webkit
+  limit 15m npx playwright install chromium webkit
 fi
-E2E_DATABASE_URL="$(db_url 127.0.0.1 vektor_e2e)" npm run test:e2e
+limit 30m env E2E_DATABASE_URL="$(db_url 127.0.0.1 vektor_e2e)" npm run test:e2e
 
 step 'Build the app image'
-docker build "${build_net[@]}" -t "$app_image" .
+limit 20m docker build "${build_net[@]}" -t "$app_image" .
 
 step 'Smoke-test the image: migrations on start-up, healthy, serves the app'
 docker run -d --name "$app_container" "${app_net[@]}" \
@@ -121,12 +134,15 @@ owner_rows="$(docker exec "$db_container" psql -tA -U vektor -d vektor_smoke -p 
 test "$owner_rows" = 1
 
 step 'Backups: image, schedule, retention, failure handling and restore check'
-docker build "${build_net[@]}" -t "$backup_image" docker/backup
+limit 20m docker build "${build_net[@]}" -t "$backup_image" docker/backup
 if [[ "$(uname -s)" == Linux ]]; then
   backup_net='--network host'
 else
   backup_net=''
 fi
-BACKUP_IMAGE="$backup_image" BACKUP_CONTAINER="$backup_container" NET_ARGS="$backup_net"   PG_ENV="-e PGHOST=$db_host_from_app -e PGPORT=$db_port -e PGUSER=vektor -e PGPASSWORD=vektor -e PGDATABASE=vektor_e2e"   bash ci/backup-check.sh
+limit 15m env BACKUP_IMAGE="$backup_image" BACKUP_CONTAINER="$backup_container" \
+  NET_ARGS="$backup_net" \
+  PG_ENV="-e PGHOST=$db_host_from_app -e PGPORT=$db_port -e PGUSER=vektor -e PGPASSWORD=vektor -e PGDATABASE=vektor_e2e" \
+  bash ci/backup-check.sh
 
 step 'All checks passed'
