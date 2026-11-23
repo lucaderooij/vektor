@@ -4,13 +4,14 @@ import {
   type CreateExercise,
   type Exercise,
 } from '../../../shared/exercises.ts';
-import { exercises, workoutExercises } from '../../db/schema.ts';
+import { exercises } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import {
   ApiProblem,
-  FOREIGN_KEY_VIOLATION,
+  idConflict,
   notFound,
   pgErrorCode,
+  RESTRICT_VIOLATION,
   UNIQUE_VIOLATION,
 } from '../../problem.ts';
 
@@ -64,9 +65,7 @@ export async function listExercises(db: Db, userId: string): Promise<Exercise[]>
 async function sentBefore(db: Db, userId: string, id: string): Promise<Exercise | null> {
   const [row] = await db.select().from(exercises).where(eq(exercises.id, id));
   if (!row) return null;
-  if (row.userId !== userId) {
-    throw new ApiProblem(409, 'id_conflict', 'This id is already in use.');
-  }
+  if (row.userId !== userId) throw idConflict();
   return toExercise(row);
 }
 
@@ -122,21 +121,19 @@ const inUse = () =>
   new ApiProblem(
     409,
     'exercise_in_use',
-    'This exercise is used in a workout and cannot be deleted.',
+    'This exercise is used in a workout or routine and cannot be deleted.',
   );
 
+/** The database refuses it while a workout or routine uses the exercise. */
 export async function deleteExercise(db: Db, userId: string, id: string): Promise<void> {
-  await findOwned(db, userId, id);
-  const [use] = await db
-    .select({ id: workoutExercises.id })
-    .from(workoutExercises)
-    .where(eq(workoutExercises.exerciseId, id))
-    .limit(1);
-  if (use) throw inUse();
   try {
-    await db.delete(exercises).where(and(eq(exercises.id, id), eq(exercises.userId, userId)));
+    const deleted = await db
+      .delete(exercises)
+      .where(and(eq(exercises.id, id), eq(exercises.userId, userId)))
+      .returning({ id: exercises.id });
+    if (deleted.length === 0) throw notFound('Exercise');
   } catch (error) {
-    if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION) throw inUse();
+    if (pgErrorCode(error) === RESTRICT_VIOLATION) throw inUse();
     throw error;
   }
 }

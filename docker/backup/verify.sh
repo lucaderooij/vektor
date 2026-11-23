@@ -11,7 +11,8 @@ trap 'psql -q -d postgres -c "DROP DATABASE IF EXISTS \"$scratch\" WITH (FORCE)"
 restore.sh "$dump" "$scratch" >/dev/null
 
 failed=0
-for table in users exercises workouts workout_exercises sets; do
+for table in users exercises workouts workout_exercises sets \
+  routines routine_exercises routine_sets; do
   query="SELECT count(*) || ' ' || coalesce(md5(string_agg(t::text, ',' ORDER BY t.id)), '-') FROM $table t"
   source="$(psql -tA -v ON_ERROR_STOP=1 -c "$query")"
   restored="$(psql -tA -v ON_ERROR_STOP=1 -d "$scratch" -c "$query")"

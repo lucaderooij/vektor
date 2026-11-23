@@ -3,7 +3,16 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OWNER_USER_ID } from '../../shared/owner.ts';
 import { createTestDb } from '../test/db.ts';
-import { exercises, sets, users, workoutExercises, workouts } from './schema.ts';
+import {
+  exercises,
+  routineExercises,
+  routines,
+  routineSets,
+  sets,
+  users,
+  workoutExercises,
+  workouts,
+} from './schema.ts';
 import type { Db } from './types.ts';
 
 let db: Db;
@@ -19,6 +28,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.delete(workouts);
+  await db.delete(routines);
   await db.delete(exercises);
   await db.delete(users).where(sql`${users.id} <> ${OWNER_USER_ID}`);
 });
@@ -193,5 +203,98 @@ describe('sets', () => {
       ['0.0000', '8.5'],
       ['61.2500', '10.0'],
     ]);
+  });
+});
+
+describe('routines', () => {
+  async function addRoutine(overrides: Partial<typeof routines.$inferInsert> = {}) {
+    const id = randomUUID();
+    await db.insert(routines).values({ id, userId, name: 'Push', ...overrides });
+    return id;
+  }
+
+  async function addRoutineExercise(routineId: string, exerciseId: string, owner = userId) {
+    const id = randomUUID();
+    await db
+      .insert(routineExercises)
+      .values({ id, userId: owner, routineId, exerciseId, position: 0 });
+    return id;
+  }
+
+  const plannedSet = (
+    routineExerciseId: string,
+    overrides: Partial<typeof routineSets.$inferInsert> = {},
+  ) => ({
+    id: randomUUID(),
+    userId,
+    routineExerciseId,
+    position: 0,
+    weightKg: null,
+    reps: 8,
+    rpe: null,
+    ...overrides,
+  });
+
+  it.each([
+    ['weekdays without days', { scheduleKind: 'weekdays' }],
+    ['weekdays with no day', { scheduleKind: 'weekdays', scheduleWeekdays: [] }],
+    ['a weekday out of range', { scheduleKind: 'weekdays', scheduleWeekdays: [1, 8] }],
+    ['an interval without a start', { scheduleKind: 'interval', scheduleIntervalDays: 3 }],
+    ['an interval without days', { scheduleKind: 'interval', scheduleStart: '2026-11-24' }],
+    [
+      'an interval of 0 days',
+      { scheduleKind: 'interval', scheduleIntervalDays: 0, scheduleStart: '2026-11-24' },
+    ],
+    ['days without a kind', { scheduleWeekdays: [1] }],
+    [
+      'fields of two kinds',
+      { scheduleKind: 'weekdays', scheduleWeekdays: [1], scheduleIntervalDays: 3 },
+    ],
+    ['an empty name', { name: '' }],
+    ['a name of 81 characters', { name: 'a'.repeat(81) }],
+  ] as const)('rejects %s', async (_label, overrides) => {
+    await expect(addRoutine(overrides as Partial<typeof routines.$inferInsert>)).rejects.toThrow();
+  });
+
+  it('takes each kind of schedule', async () => {
+    await addRoutine();
+    await addRoutine({ scheduleKind: 'weekdays', scheduleWeekdays: [1, 4] });
+    await addRoutine({
+      scheduleKind: 'interval',
+      scheduleIntervalDays: 3,
+      scheduleStart: '2026-11-24',
+    });
+
+    expect(await db.select().from(routines)).toHaveLength(3);
+  });
+
+  it('rejects a routine exercise owned by a different user than its routine', async () => {
+    const other = await addUser();
+    const routineId = await addRoutine();
+    const exerciseId = await addExercise();
+
+    await expect(addRoutineExercise(routineId, exerciseId, other)).rejects.toThrow();
+  });
+
+  it.each([
+    ['0 reps', { reps: 0 }],
+    ['a negative weight', { weightKg: '-1' }],
+    ['RPE not in half points', { rpe: '7.3' }],
+  ])('rejects a planned set with %s', async (_label, overrides) => {
+    const id = await addRoutineExercise(await addRoutine(), await addExercise());
+
+    await expect(db.insert(routineSets).values(plannedSet(id, overrides))).rejects.toThrow();
+  });
+
+  it('deletes its exercises and planned sets with it, and keeps the exercise', async () => {
+    const routineId = await addRoutine();
+    const id = await addRoutineExercise(routineId, await addExercise());
+    await db.insert(routineSets).values(plannedSet(id));
+
+    await db.delete(routines).where(eq(routines.id, routineId));
+
+    expect(await db.select().from(routineExercises)).toHaveLength(0);
+    expect(await db.select().from(routineSets)).toHaveLength(0);
+    expect(await db.select().from(exercises)).toHaveLength(1);
   });
 });
