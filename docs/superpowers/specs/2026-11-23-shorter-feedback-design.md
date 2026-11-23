@@ -46,6 +46,9 @@ app, settings and offline data.
 - **May run unvalidated code**, so it can't reach production: the Tailscale container joins a
   network `vektor-preview` that only the test app shares. Its services are called `preview-app`
   and `preview-db`, never `app` or `db`. No production secret. Tailnet only, Funnel off.
+- **No way out:** Docker Desktop gives containers a way to the PC, where production's app listens
+  too and has no login. Found by trying it after the first version; so every network of the test
+  version is internal, it has no port on the PC, and `scripts/preview.sh` proves it at each start.
 - **Recognisable:** built with `VEKTOR_VARIANT=test`: the name "Vektor test" and other icons
   (`public-test/`).
 - Its data is throwaway: `down -v` resets it, also when a branch's migration was changed.

@@ -60,8 +60,7 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - `bash ci/validate.sh` — the full validation the CI runner runs
 - `bash scripts/deploy.sh` — deploy production (`--check`, `--rollback`); it refuses anything but a
   validated, clean `main`
-- `docker compose -f compose.preview.yaml up -d --build --wait` — the test version, from what is
-  checked out
+- `bash scripts/preview.sh` — the test version, from what is checked out
 
 ## How we work
 
