@@ -4,8 +4,8 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 
 **Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
-editing), Future 5 (routine builder tab) and Future 6 (planned workouts) are built. Next: Future 7,
-the Home tab.
+editing), Future 5 (routine builder tab) and Future 6 (planned workouts) are built. Future 7 (the Home
+tab) is built and in "Vektor test" for the owner's check.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -231,6 +231,21 @@ Done when:
 - A quick-start button that offers the planned workout or a free-form session.
 
 Needs routines (item 5), planned workouts (item 6) and the timezone (item 3).
+
+Design: `docs/superpowers/specs/2026-11-24-future-7-home-design.md`. Plan:
+`docs/superpowers/plans/2026-11-24-future-7-home.md`.
+
+Done when:
+- [x] The app opens on Home. The week shows planned and completed sessions and today, and follows
+      the day and the week while the app stays open. End-to-end on iPhone, Android and desktop
+      viewports.
+- [x] Today's planned workout is started in one tap and shows as completed afterwards; Start
+      workout offers it, a free-form session and the other routines (end-to-end).
+- [x] Completed and planned workouts and volume are right (unit tests), also for a workout logged
+      with the server unreachable, before and after it syncs (end-to-end).
+- [x] Opened at Home only, everything the other screens need is on the device (end-to-end).
+- [x] Units, English and Dutch; axe in both themes; fits 320 px, the five tabs' labels too.
+- [ ] The owner checks it in "Vektor test" on the iPhone.
 
 ### 8. Progress tab: totals
 The Progress tab, starting with totals: time spent, completed workouts, completed volume.
