@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatVolume, grouped, workoutDay, workoutMinutes } from './format.ts';
+import { formatShortVolume, formatVolume, grouped, workoutDay, workoutMinutes } from './format.ts';
 
 describe('grouped', () => {
   it.each([
@@ -22,6 +22,26 @@ describe('formatVolume', () => {
     [100, 'lb', '220'],
   ] as const)('shows %s kg in %s as %s', (kg, unit, text) => {
     expect(formatVolume(kg, unit)).toBe(text);
+  });
+});
+
+describe('formatShortVolume', () => {
+  it.each([
+    [0, 'kg', '0'],
+    [99_999, 'kg', '99 999'],
+    // What shows as 100 000 is shortened too.
+    [99_999.6, 'kg', '100k'],
+    [100_000, 'kg', '100k'],
+    [103_000, 'kg', '103k'],
+    [103_499, 'kg', '103k'],
+    [103_600, 'kg', '104k'],
+    [999_600, 'kg', '1 000k'],
+    [1_248_300, 'kg', '1 248k'],
+    // By the unit shown: 99 208 and 100 089 lb.
+    [45_000, 'lb', '99 208'],
+    [45_400, 'lb', '100k'],
+  ] as const)('shows %s kg in %s as %s', (kg, unit, text) => {
+    expect(formatShortVolume(kg, unit)).toBe(text);
   });
 });
 

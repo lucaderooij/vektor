@@ -22,6 +22,12 @@ export const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+$)
 /** A volume in whole units. */
 export const formatVolume = (kg: number, unit: WeightUnit) => grouped(Math.round(fromKg(kg, unit)));
 
+/** A volume in whole units, from 100 000 in thousands: "103k". */
+export function formatShortVolume(kg: number, unit: WeightUnit): string {
+  const volume = Math.round(fromKg(kg, unit));
+  return volume < 100_000 ? grouped(volume) : `${grouped(Math.round(volume / 1000))}k`;
+}
+
 /** Stored effort (as RIR) in the user's unit: RIR, or RPE = 10 − RIR. */
 export const effortValue = (rir: number, unit: EffortUnit): number =>
   unit === 'rpe' ? 10 - rir : rir;

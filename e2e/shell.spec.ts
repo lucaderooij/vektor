@@ -132,7 +132,15 @@ test('the dialog traps focus, closes on Escape and returns focus', async ({ page
   await expect(trigger).toBeFocused();
 });
 
-for (const path of ['/', '/workouts', '/exercises', '/progress', '/settings', '/design']) {
+for (const path of [
+  '/',
+  '/workouts',
+  '/exercises',
+  '/progress',
+  '/totals',
+  '/settings',
+  '/design',
+]) {
   test(`${path} has no accessibility violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -17,6 +17,7 @@ function toSettings(row: SettingsRow): Settings {
     theme: row.theme,
     language: row.language,
     timezone: row.timezone,
+    totalsPeriod: row.totalsPeriod,
   };
 }
 

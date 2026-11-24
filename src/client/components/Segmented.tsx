@@ -8,6 +8,8 @@ export interface SegmentedProps<T extends string> {
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  /** With more options than fit beside each other: at most three in a row. */
+  wrap?: boolean;
   /** Optional note under the choice (Mist, 13 px). */
   children?: ReactNode;
 }
@@ -23,17 +25,20 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  wrap = false,
   children,
 }: SegmentedProps<T>) {
   return (
     <fieldset className="border-t border-line px-5 pt-4 pb-8">
       {/* float + full width keeps the legend inside the padding like any other label. */}
       <legend className="label float-left w-full pb-3">{legend}</legend>
-      <div className="clear-both flex gap-1 rounded-md border border-line p-1">
+      <div
+        className={`clear-both flex gap-1 rounded-md border border-line p-1 ${wrap ? 'flex-wrap' : ''}`}
+      >
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-sm border border-transparent px-3 text-center text-[15px] font-medium text-mute hover:text-ink has-checked:border-violet/60 has-checked:bg-violet-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet"
+            className={`flex min-h-11 cursor-pointer items-center justify-center rounded-sm border border-transparent px-3 text-center text-[15px] font-medium text-mute hover:text-ink has-checked:border-violet/60 has-checked:bg-violet-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet ${wrap ? 'grow basis-[30%]' : 'flex-1'}`}
           >
             <input
               type="radio"

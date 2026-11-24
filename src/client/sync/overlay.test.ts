@@ -500,6 +500,23 @@ describe('overlaySettings', () => {
     ).toBeNull();
   });
 
+  it('reads settings cached before the period of the totals existed as all time', () => {
+    const { totalsPeriod, ...old } = { ...DEFAULT_SETTINGS, timezone: 'Asia/Tokyo' };
+    const changes = ops({ type: 'updateSettings', patch: { theme: 'light' } });
+
+    expect(overlaySettings(old, [])).toEqual({ ...old, totalsPeriod });
+    expect(overlaySettings(old, changes).totalsPeriod).toBe('all');
+  });
+
+  it('applies a change of the period of the totals', () => {
+    const changes = ops(
+      { type: 'updateSettings', patch: { totalsPeriod: 'month' } },
+      { type: 'setTimezone', timezone: 'Asia/Tokyo' },
+    );
+
+    expect(overlaySettings(DEFAULT_SETTINGS, changes).totalsPeriod).toBe('month');
+  });
+
   it('ignores refused changes and other ops', () => {
     const [refused] = ops({ type: 'updateSettings', patch: { language: 'nl' } });
     if (!refused) throw new Error('no op');

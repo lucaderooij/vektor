@@ -15,6 +15,7 @@ import { Route as ExercisesRouteImport } from './routes/exercises'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as RoutinesRouteImport } from './routes/routines'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TotalsRouteImport } from './routes/totals'
 import { Route as WorkoutRouteImport } from './routes/workout'
 import { Route as WorkoutsRouteImport } from './routes/workouts'
 import { Route as RoutinesRoutineIdRouteImport } from './routes/routines_.$routineId'
@@ -50,6 +51,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TotalsRoute = TotalsRouteImport.update({
+  id: '/totals',
+  path: '/totals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkoutRoute = WorkoutRouteImport.update({
   id: '/workout',
   path: '/workout',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof ProgressRoute
   '/routines': typeof RoutinesRoute
   '/settings': typeof SettingsRoute
+  '/totals': typeof TotalsRoute
   '/workout': typeof WorkoutRoute
   '/workouts': typeof WorkoutsRoute
   '/routines/$routineId': typeof RoutinesRoutineIdRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/progress': typeof ProgressRoute
   '/routines': typeof RoutinesRoute
   '/settings': typeof SettingsRoute
+  '/totals': typeof TotalsRoute
   '/workout': typeof WorkoutRoute
   '/workouts': typeof WorkoutsRoute
   '/routines/$routineId': typeof RoutinesRoutineIdRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/progress': typeof ProgressRoute
   '/routines': typeof RoutinesRoute
   '/settings': typeof SettingsRoute
+  '/totals': typeof TotalsRoute
   '/workout': typeof WorkoutRoute
   '/workouts': typeof WorkoutsRoute
   '/routines_/$routineId': typeof RoutinesRoutineIdRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/routines'
     | '/settings'
+    | '/totals'
     | '/workout'
     | '/workouts'
     | '/routines/$routineId'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/routines'
     | '/settings'
+    | '/totals'
     | '/workout'
     | '/workouts'
     | '/routines/$routineId'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/routines'
     | '/settings'
+    | '/totals'
     | '/workout'
     | '/workouts'
     | '/routines_/$routineId'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   ProgressRoute: typeof ProgressRoute
   RoutinesRoute: typeof RoutinesRoute
   SettingsRoute: typeof SettingsRoute
+  TotalsRoute: typeof TotalsRoute
   WorkoutRoute: typeof WorkoutRoute
   WorkoutsRoute: typeof WorkoutsRoute
   RoutinesRoutineIdRoute: typeof RoutinesRoutineIdRoute
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/totals': {
+      id: '/totals'
+      path: '/totals'
+      fullPath: '/totals'
+      preLoaderRoute: typeof TotalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/workout': {
       id: '/workout'
       path: '/workout'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressRoute: ProgressRoute,
   RoutinesRoute: RoutinesRoute,
   SettingsRoute: SettingsRoute,
+  TotalsRoute: TotalsRoute,
   WorkoutRoute: WorkoutRoute,
   WorkoutsRoute: WorkoutsRoute,
   RoutinesRoutineIdRoute: RoutinesRoutineIdRoute,

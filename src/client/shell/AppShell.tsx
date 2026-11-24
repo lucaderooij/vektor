@@ -15,7 +15,7 @@ import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
   to: '/' | '/workouts' | '/routines' | '/exercises' | '/progress' | '/settings';
-  /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
+  /** Other paths that belong to this tab, such as the workout in progress to Workouts. */
   also?: string[];
   labelKey:
     | 'nav.home'
@@ -33,7 +33,7 @@ const tabs: Tab[] = [
   { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
   { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
-  { to: '/progress', labelKey: 'nav.progress', Icon: ChartNoAxesColumn },
+  { to: '/progress', labelKey: 'nav.progress', Icon: ChartNoAxesColumn, also: ['/totals'] },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];
 

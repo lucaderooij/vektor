@@ -43,6 +43,13 @@
       "when": 1795482443249,
       "tag": "0005_planned-workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795538118606,
+      "tag": "0006_totals-period",
+      "breakpoints": true
     }
   ]
 }

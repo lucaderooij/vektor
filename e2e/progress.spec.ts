@@ -3,12 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
 
-// Future 8: the totals on the Progress tab. They count every workout there is, also the other
+// Future 8: the totals on the Progress tab and on their own page. They count every workout there is, also the other
 // tests' (CI's devices share one database), so the rows come from a list of the test's own, except
 // where the server itself is tested.
 
 const NOW = new Date('2027-03-10T12:00:00+01:00');
-const DEFAULTS = { weightUnit: 'kg', effortUnit: 'rir', theme: 'dark', language: 'en' };
+const DEFAULTS = {
+  weightUnit: 'kg',
+  effortUnit: 'rir',
+  theme: 'dark',
+  language: 'en',
+  totalsPeriod: 'all',
+};
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.use({ timezoneId: 'Europe/Amsterdam' });
@@ -46,28 +52,34 @@ const row = (startedAt: string, minutes: number, volumeKg: number): Row => ({
   volumeKg,
 });
 
-/** 25 months, a year's end and a month's end apart: 1 in March 2027, 3 in 2027, 5 in all. */
+/** 5 in all: 4 in 2027, 3 in the 30 days until 10 March (from 9 February), 1 in March. */
 const ROWS = [
   row('2025-02-03T17:00:00Z', 45, 4200),
-  row('2026-03-10T17:00:00Z', 60, 1000.4),
   // 1 January 2027, 00:30 in Amsterdam.
   row('2026-12-31T23:30:00Z', 30, 500),
-  row('2027-02-28T17:00:00Z', 3700, 1_230_000),
+  // 9 February, 00:30 in Amsterdam.
+  row('2027-02-08T23:30:00Z', 60, 1000.4),
+  row('2027-02-28T17:00:00Z', 3700, 100_500),
   // 1 March, 00:10 in Amsterdam.
   row('2027-02-28T23:10:00Z', 50, 12_600),
 ];
 
-/** Answers the totals with these rows, whatever the server has. */
+/**
+ * Answers the totals with these rows, whatever the server has. For one page load per tab:
+ * Playwright's WebKit stops intercepting requests after a reload.
+ */
 async function withRows(page: Page, rows: Row[]) {
-  await page.route('**/api/workouts/totals', (route) =>
-    route.fulfill({ json: { workouts: rows } }),
-  );
+  await page
+    .context()
+    .route('**/api/workouts/totals', (route) => route.fulfill({ json: { workouts: rows } }));
   await page.clock.install({ time: NOW });
 }
 
 const period = (page: Page, name: string) => page.getByRole('radio', { name });
-/** The figures, as they are spoken. */
+/** The figures on the totals page, as they are spoken. */
 const figures = (page: Page) => page.locator('main section').getByRole('listitem');
+/** The totals on Progress: one link, with the figures as they are spoken. */
+const metrics = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Totals · / });
 const tab = (page: Page, name: string) =>
   page.getByRole('navigation').getByRole('link', { name, exact: true });
 
@@ -76,90 +88,44 @@ async function choose(page: Page, name: string) {
   await expect(period(page, name)).toBeChecked();
 }
 
-async function expectFigures(page: Page, time: string, workouts: string, volume: string) {
+async function expectFigures(
+  page: Page,
+  time: string,
+  workouts: string,
+  volume: string,
+  average: string,
+) {
   await expect(figures(page)).toContainText([
     `Time: ${time}`,
     `Workouts: ${workouts}`,
     `Volume: ${volume}`,
+    `Average volume per session: ${average}`,
   ]);
 }
 
-async function expectAccessible(page: Page) {
-  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
-}
-
-test('adds up all time, the year and the month', async ({ page }) => {
-  await withRows(page, ROWS);
-  await page.goto('/');
-  await tab(page, 'Progress').click();
-
-  await expect(page).toHaveURL(/\/progress$/);
-  await expect(tab(page, 'Progress')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
-  await expect(period(page, 'All time')).toBeChecked();
-  await expect(page.getByRole('region', { name: 'Since 3 February 2025' })).toBeVisible();
-  await expectFigures(page, '64 h 45 min', '5', '1248300 kg');
-  // Its thousands apart, on the screen.
-  await expect(page.getByText('1 248 300')).toBeVisible();
-
-  await choose(page, 'Year');
-  await expect(page.getByRole('region', { name: '2027' })).toBeVisible();
-  await expectFigures(page, '63 h 0 min', '3', '1243100 kg');
-
-  await choose(page, 'Month');
-  await expect(page.getByRole('region', { name: 'March 2027' })).toBeVisible();
-  await expectFigures(page, '50 min', '1', '12600 kg');
-});
-
-test('follows the month while the app stays open', async ({ page }) => {
-  await withRows(page, ROWS);
-  await page.goto('/progress');
-  await choose(page, 'Month');
-  await expectFigures(page, '50 min', '1', '12600 kg');
-
-  await page.clock.fastForward(22 * 24 * 3_600_000);
-  await expect(page.getByRole('region', { name: 'April 2027' })).toBeVisible();
-  await expectFigures(page, '0 min', '0', '0 kg');
-});
-
-test('says so when nothing was completed yet', async ({ page }) => {
-  await withRows(page, []);
-  await page.goto('/progress');
-
-  await expect(page.getByRole('heading', { name: 'No totals yet' })).toBeVisible();
-  await expect(figures(page)).toHaveCount(0);
-  await expectAccessible(page);
-});
-
-test("says so when the totals couldn't be loaded", async ({ page }) => {
-  await page.route('**/api/workouts/totals', (route) =>
-    route.fulfill({
-      status: 400,
-      json: { error: { code: 'invalid_input', message: 'No.' } },
-    }),
+async function expectMetrics(
+  page: Page,
+  name: string,
+  time: string,
+  workouts: string,
+  volume: string,
+  average: string,
+) {
+  await expect(metrics(page)).toHaveAccessibleName(
+    `Totals · ${name} Time: ${time}. Workouts: ${workouts}. Volume: ${volume}. Avg. volume: ${average}.`,
   );
-  await page.goto('/progress');
+}
 
-  await expect(page.getByText("The totals couldn't be loaded.")).toBeVisible();
-  await expect(figures(page)).toHaveCount(0);
-});
-
-test('in pounds and in Dutch', async ({ page, request }) => {
-  await request.patch('/api/settings', { data: { weightUnit: 'lb', language: 'nl' } });
-  await withRows(page, ROWS);
-  await page.goto('/progress');
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Voortgang' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Sinds 3 februari 2025' })).toBeVisible();
-  await expect(figures(page)).toContainText([
-    'Tijd: 64 u 45 min',
-    'Trainingen: 5',
-    'Volume: 2752031 lb',
-  ]);
-  await choose(page, 'Maand');
-  await expect(page.getByRole('region', { name: 'maart 2027' })).toBeVisible();
-  await expect(figures(page).nth(2)).toContainText('Volume: 27778 lb');
-});
+async function expectPeriodOnServer(request: APIRequestContext, totalsPeriod: string) {
+  await expect
+    .poll(
+      async () =>
+        ((await (await request.get('/api/settings')).json()) as { totalsPeriod: string })
+          .totalsPeriod,
+      { timeout: 20_000 },
+    )
+    .toBe(totalsPeriod);
+}
 
 /** A workout of two sets of 80 × 8, in progress. */
 async function startOnServer(request: APIRequestContext) {
@@ -181,6 +147,238 @@ async function startOnServer(request: APIRequestContext) {
   return id;
 }
 
+/** The same, completed. */
+async function doneOnServer(request: APIRequestContext) {
+  const id = await startOnServer(request);
+  await request.patch(`/api/workouts/${id}`, { data: { endedAt: new Date().toISOString() } });
+  return id;
+}
+
+async function expectAccessible(page: Page) {
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+}
+
+test('shows the four metrics beside each other, and opens their page', async ({ page }) => {
+  await withRows(page, ROWS);
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.goto('/');
+  await tab(page, 'Progress').click();
+
+  await expect(page).toHaveURL(/\/progress$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
+  await expectMetrics(page, 'All time', '64 h', '5', '118800 kg', '23760 kg');
+  // From 100 000 in thousands, on the screen.
+  await expect(metrics(page)).toContainText('119k kg');
+  await expect(metrics(page)).not.toContainText('118\u00a0800');
+  const boxes = await Promise.all(
+    ['Time', 'Workouts', 'Volume', 'Avg. volume'].map((title) =>
+      metrics(page).getByText(title, { exact: true }).boundingBox(),
+    ),
+  );
+  expect(new Set(boxes.map((box) => box?.y)).size).toBe(1);
+
+  await metrics(page).click();
+  await expect(page).toHaveURL(/\/totals$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Totals' })).toBeVisible();
+  await expect(tab(page, 'Progress')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('navigation').locator('a[href="/totals"]')).toHaveCount(0);
+  // Exact here.
+  await expect(page.getByText('118\u00a0800')).toBeVisible();
+
+  await page.getByRole('main').getByRole('link', { name: 'Progress' }).click();
+  await expect(page).toHaveURL(/\/progress$/);
+});
+
+test('adds up every period, and Progress shows the one chosen', async ({
+  page,
+  context,
+  request,
+}) => {
+  await doneOnServer(request);
+  await withRows(page, ROWS);
+  await page.goto('/totals');
+
+  await expect(period(page, 'All time')).toBeChecked();
+  await expect(page.getByRole('region', { name: 'Since 3 February 2025' })).toBeVisible();
+  await expectFigures(page, '64 h 45 min', '5', '118800 kg', '23760 kg');
+
+  await choose(page, 'Year');
+  await expect(page.getByRole('region', { name: '2027', exact: true })).toBeVisible();
+  await expectFigures(page, '64 h 0 min', '4', '114600 kg', '28650 kg');
+
+  await choose(page, 'Month');
+  await expect(page.getByRole('region', { name: 'March 2027' })).toBeVisible();
+  await expectFigures(page, '50 min', '1', '12600 kg', '12600 kg');
+  await tab(page, 'Progress').click();
+  await expectMetrics(page, 'March 2027', '50 min', '1', '12600 kg', '12600 kg');
+  await expectPeriodOnServer(request, 'month');
+
+  await metrics(page).click();
+  await choose(page, 'Last 30 days');
+  await expect(
+    page.getByRole('region', { name: /^9 February\s*–\s*10 March 2027$/ }),
+  ).toBeVisible();
+  await expectFigures(page, '63 h 30 min', '3', '114100 kg', '38033 kg');
+  await expectPeriodOnServer(request, 'days30');
+
+  await tab(page, 'Progress').click();
+  await expectMetrics(page, 'Last 30 days', '63 h', '3', '114100 kg', '38033 kg');
+
+  // It is still the one when the app is opened again. Playwright's WebKit may let the totals
+  // through to the server there, so only the period is checked, and the server has a workout.
+  await page.close();
+  const app = await context.newPage();
+  // Later than before: what was saved must not be from its future.
+  await app.clock.install({ time: new Date(NOW.getTime() + 60_000) });
+  await app.goto('/progress');
+  await expect(metrics(app)).toContainText('Totals · Last 30 days');
+});
+
+test('follows the month while the app stays open', async ({ page, request }) => {
+  await request.patch('/api/settings', { data: { totalsPeriod: 'month' } });
+  await withRows(page, ROWS);
+  await page.goto('/totals');
+  await expectFigures(page, '50 min', '1', '12600 kg', '12600 kg');
+
+  await page.clock.fastForward(22 * 24 * 3_600_000);
+  await expect(page.getByRole('region', { name: 'April 2027' })).toBeVisible();
+  await expectFigures(page, '0 min', '0', '0 kg', '–');
+  await tab(page, 'Progress').click();
+  await expectMetrics(page, 'April 2027', '0 min', '0', '0 kg', '–');
+});
+
+test('a date range is analysed, and never shown on Progress', async ({ page, request }) => {
+  await request.patch('/api/settings', { data: { totalsPeriod: 'month' } });
+  await withRows(page, ROWS);
+  await page.goto('/totals');
+  const from = page.getByLabel('From');
+  const to = page.getByLabel('To', { exact: true });
+  await expect(from).toHaveCount(0);
+
+  // It starts as what was shown.
+  await choose(page, 'Date range');
+  await expect(from).toHaveValue('2027-03-01');
+  await expect(to).toHaveValue('2027-03-10');
+  await expectFigures(page, '50 min', '1', '12600 kg', '12600 kg');
+
+  // Both days count.
+  await from.fill('2027-02-09');
+  await to.fill('2027-02-28');
+  await expect(page.getByRole('region', { name: /^9\s*–\s*28 February 2027$/ })).toBeVisible();
+  await expectFigures(page, '62 h 40 min', '2', '101500 kg', '50750 kg');
+  await from.fill('2027-02-10');
+  await to.fill('2027-02-27');
+  await expectFigures(page, '0 min', '0', '0 kg', '–');
+
+  await to.fill('2027-02-01');
+  await expect(page.getByRole('alert')).toHaveText('The end date is before the start date.');
+  await expect(to).toHaveAttribute('aria-invalid', 'true');
+  await expectFigures(page, '–', '–', '–', '–');
+  await expectAccessible(page);
+  await to.fill('');
+  await expect(page.getByRole('alert')).toHaveText('Enter dates from 2000 to 2100.');
+  await expectFigures(page, '–', '–', '–', '–');
+  await to.fill('2027-02-28');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expectFigures(page, '61 h 40 min', '1', '100500 kg', '100500 kg');
+
+  await tab(page, 'Progress').click();
+  await expectMetrics(page, 'March 2027', '50 min', '1', '12600 kg', '12600 kg');
+  await metrics(page).click();
+  await expect(period(page, 'Month')).toBeChecked();
+  await expect(from).toHaveCount(0);
+  await expectPeriodOnServer(request, 'month');
+});
+
+test('the period is chosen with the server unreachable, and syncs', async ({
+  page,
+  context,
+  request,
+}) => {
+  test.setTimeout(60_000);
+  await doneOnServer(request);
+  // One route from the start, switched below (Playwright's WebKit ignores later routes).
+  let serverDown = false;
+  await context.route('**/api/**', (route) =>
+    serverDown ? route.abort('connectionrefused') : route.continue(),
+  );
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  // Saved on the device at most a second after a change.
+  await page.waitForTimeout(1500);
+
+  serverDown = true;
+  await tab(page, 'Progress').click();
+  await metrics(page).click();
+  await choose(page, 'Year');
+  await tab(page, 'Progress').click();
+  await expect(metrics(page)).toContainText(/Totals · \d{4}/);
+  await expectPeriodOnServer(request, 'all');
+  // A new tab rather than a reload, as in offline.spec.ts (Playwright's WebKit).
+  await page.waitForTimeout(1500);
+  await page.close();
+  const app = await context.newPage();
+  await app.goto('/progress');
+  await expect(metrics(app)).toContainText(/Totals · \d{4}/);
+
+  serverDown = false;
+  await announceOnline(app);
+  await expectPeriodOnServer(request, 'year');
+  await expect(app.getByText(/waiting to sync/)).toHaveCount(0);
+  await expect(metrics(app)).toContainText(/Totals · \d{4}/);
+});
+
+for (const path of ['/progress', '/totals']) {
+  test(`${path} says so when nothing was completed yet`, async ({ page }) => {
+    await withRows(page, []);
+    await page.goto(path);
+
+    await expect(page.getByRole('heading', { name: 'No totals yet' })).toBeVisible();
+    await expect(figures(page)).toHaveCount(0);
+    await expect(metrics(page)).toHaveCount(0);
+    await expect(period(page, 'Year')).toHaveCount(0);
+    await expectAccessible(page);
+  });
+
+  test(`${path} says so when the totals couldn't be loaded`, async ({ page }) => {
+    await page.route('**/api/workouts/totals', (route) =>
+      route.fulfill({
+        status: 400,
+        json: { error: { code: 'invalid_input', message: 'No.' } },
+      }),
+    );
+    await page.goto(path);
+
+    await expect(page.getByText("The totals couldn't be loaded.")).toBeVisible();
+    await expect(figures(page)).toHaveCount(0);
+    await expect(metrics(page)).toHaveCount(0);
+  });
+}
+
+test('in pounds and in Dutch', async ({ page, request }) => {
+  await request.patch('/api/settings', { data: { weightUnit: 'lb', language: 'nl' } });
+  await withRows(page, ROWS);
+  await page.goto('/progress');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Voortgang' })).toBeVisible();
+  const totalen = page.getByRole('main').getByRole('link', { name: /^Totalen · Alles / });
+  await expect(totalen).toHaveAccessibleName(
+    /Tijd: 64 u\. Trainingen: 5\. Volume: 261910 lb\. Gem\. volume: 52382 lb\.$/,
+  );
+  await expect(totalen).toContainText('262k lb');
+  await totalen.click();
+  await expect(page.getByRole('region', { name: 'Sinds 3 februari 2025' })).toBeVisible();
+  await expect(figures(page)).toContainText([
+    'Tijd: 64 u 45 min',
+    'Trainingen: 5',
+    'Volume: 261910 lb',
+    'Gemiddeld volume per sessie: 52382 lb',
+  ]);
+  await choose(page, 'Laatste 30 dagen');
+  await expect(figures(page).nth(1)).toContainText('Trainingen: 3');
+});
+
 test('counts a workout finished and one deleted with the server unreachable, once', async ({
   page,
   context,
@@ -188,8 +386,7 @@ test('counts a workout finished and one deleted with the server unreachable, onc
   browserName,
 }) => {
   test.setTimeout(60_000);
-  const old = await startOnServer(request);
-  await request.patch(`/api/workouts/${old}`, { data: { endedAt: new Date().toISOString() } });
+  const old = await doneOnServer(request);
   const current = await startOnServer(request);
   const before = await serverRows(request);
   const others = before.filter((w) => w.id !== old);
@@ -203,11 +400,16 @@ test('counts a workout finished and one deleted with the server unreachable, onc
   await context.route('**/api/**', (route) =>
     serverDown ? route.abort('connectionrefused') : route.continue(),
   );
+  const openTotals = async (app: Page) => {
+    await tab(app, 'Progress').click();
+    await metrics(app).click();
+  };
   const expectTotals = async (app: Page, workouts: number, volume: number) => {
     await expect(figures(app)).toContainText([
       'Time',
       `Workouts: ${String(workouts)}`,
       `Volume: ${String(volume)} kg`,
+      `Average volume per session: ${String(Math.round(volume / workouts))} kg`,
     ]);
   };
   // Home only: the totals come along for later.
@@ -222,7 +424,7 @@ test('counts a workout finished and one deleted with the server unreachable, onc
   // A new tab rather than a reload, as in offline.spec.ts (Playwright's WebKit).
   await page.close();
   const app = await context.newPage();
-  await app.goto('/progress');
+  await app.goto('/totals');
   // The one in progress doesn't count.
   await expectTotals(app, before.length, volumeOf(before));
 
@@ -230,14 +432,14 @@ test('counts a workout finished and one deleted with the server unreachable, onc
   await app.getByRole('button', { name: 'Resume workout' }).click();
   await app.getByRole('button', { name: 'Finish workout' }).click();
   await expect(app).toHaveURL(/\/workouts$/);
-  await tab(app, 'Progress').click();
+  await openTotals(app);
   await expectTotals(app, before.length + 1, volumeOf(before) + 1280);
 
   await app.goto(`/workouts/${old}`);
   await app.getByRole('button', { name: 'Delete workout' }).click();
   await app.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(app).toHaveURL(/\/workouts$/);
-  await tab(app, 'Progress').click();
+  await openTotals(app);
   await expectTotals(app, before.length, volumeOf(before));
   // There, requests may get through again by now.
   if (browserName !== 'webkit') {
@@ -260,16 +462,30 @@ for (const theme of ['dark', 'light']) {
     await withRows(page, [row('2027-03-01T08:00:00Z', 599_999, 987_654_321)]);
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('/progress');
-    await expect(figures(page)).toHaveCount(3);
-    await expectAccessible(page);
+    for (const path of ['/progress', '/totals']) {
+      if (path === '/totals') {
+        await page
+          .getByRole('main')
+          .getByRole('link', { name: /^Totalen/ })
+          .click();
+        await choose(page, 'Datumbereik');
+      }
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      await expect(page.getByText(/987\u00a0654/).first()).toBeVisible();
+      await expectAccessible(page);
 
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      320,
-    );
-    for (const target of await page.locator('main label').all()) {
-      const box = await target.boundingBox();
-      expect(box?.height).toBeGreaterThanOrEqual(44);
-      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      );
+      const targets = page.locator(
+        'main a, main label:has(input[type=radio]), main input[type=date]',
+      );
+      expect(await targets.count()).toBeGreaterThan(0);
+      for (const target of await targets.all()) {
+        const box = await target.boundingBox();
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+      }
     }
   });
 }

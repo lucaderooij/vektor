@@ -2,7 +2,7 @@ import type { Exercise } from '../../shared/exercises.ts';
 import { applyOrder } from '../../shared/order.ts';
 import type { Routine, RoutineExercise } from '../../shared/routines.ts';
 import { NO_SCHEDULE } from '../../shared/schedule.ts';
-import { applySettingsPatch, type Settings } from '../../shared/settings.ts';
+import { applySettingsPatch, DEFAULT_SETTINGS, type Settings } from '../../shared/settings.ts';
 import { volumeLoad } from '../../shared/volume.ts';
 import type {
   LastTime,
@@ -448,16 +448,23 @@ export function overlayRoutines(base: Routine[] | undefined, ops: Op[]): Routine
   return [...changes.reduce(applyRoutineOp, base ?? [])].sort(compareNames);
 }
 
-/** Settings as cached on a device, possibly from before the timezone existed (Future 3). */
-export type CachedSettings = Omit<Settings, 'timezone'> & { timezone?: Settings['timezone'] };
+type Added = 'timezone' | 'totalsPeriod';
 
-const hasTimezone = (settings: CachedSettings): settings is Settings =>
-  settings.timezone !== undefined;
+/** Settings as cached on a device, possibly from before some existed (Futures 3 and 8). */
+export type CachedSettings = Omit<Settings, Added> & Partial<Pick<Settings, Added>>;
+
+const isComplete = (settings: CachedSettings): settings is Settings =>
+  settings.timezone !== undefined && settings.totalsPeriod !== undefined;
 
 /** The settings with this device's changes, applied in the order they were made. */
 export function overlaySettings(settings: CachedSettings, ops: Op[]): Settings {
-  // Without a timezone, it reads as not known.
-  let result: Settings = hasTimezone(settings) ? settings : { ...settings, timezone: null };
+  let result: Settings = isComplete(settings)
+    ? settings
+    : {
+        ...settings,
+        timezone: settings.timezone ?? DEFAULT_SETTINGS.timezone,
+        totalsPeriod: settings.totalsPeriod ?? DEFAULT_SETTINGS.totalsPeriod,
+      };
   for (const op of live(ops)) {
     if (op.type === 'updateSettings') result = applySettingsPatch(result, op.patch);
     if (op.type === 'setTimezone') result = { ...result, timezone: op.timezone };
