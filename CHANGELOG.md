@@ -44,7 +44,7 @@ One entry per completed step, newest first.
   device would be a wrong total.
 
 **What needs attention**
-- **Your check in "Vektor test" is open.**
+- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
 - **It can't be validated yet.** The first validation failed: the Dutch labels of six tabs are too close
   together under 360 px on Linux (2.6 to 3.2 px, where the tests ask for 3.5 to 4). I had measured them
   on Windows only. You chose to remove the Workouts tab instead of changing the labels, so this is

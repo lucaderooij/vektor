@@ -270,7 +270,7 @@ Done when:
 - [x] A total volume from 100 000 is shown in thousands on Progress, exactly on the totals page.
 - [x] Opened at Home only, the totals are on the device (end-to-end).
 - [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
-- [ ] The owner checks it in "Vektor test" on the iPhone.
+- [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-24).
 - [ ] Validated, merged and deployed. Not before the Workouts tab is removed: six Dutch tab labels are
       too close together under 360 px on Linux, which its tests rightly refuse. The owner chose the
       removal over a fix of the labels (2026-11-24).
