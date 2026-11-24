@@ -7,9 +7,11 @@ Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: l
 editing), Future 5 (routine builder tab) and Future 6 (planned workouts) are built. Next: Future 7,
 the Home tab.
 
-Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
-step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
-continue with the next step (see the change flow in [CLAUDE.md](CLAUDE.md)).
+Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
+checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
+deployed (decided 2026-11-24), so that is where an item's owner check under "Done when" is done.
+When a step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner,
+and continue with the next step (see the change flow in [CLAUDE.md](CLAUDE.md)).
 
 ## Version 1
 

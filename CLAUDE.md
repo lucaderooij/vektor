@@ -62,7 +62,7 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - `bash ci/validate.sh` — the full validation the CI runner runs
 - `bash scripts/deploy.sh` — deploy production (`--check`, `--rollback`); it refuses anything but a
   validated, clean `main`
-- `bash scripts/preview.sh` — the test version, from what is checked out
+- `bash scripts/preview.sh` — the test version ("Vektor test"), from what is checked out
 
 ## How we work
 
@@ -72,21 +72,28 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - **Impeccable** for all UI work: `/impeccable init` once (step 3), then follow `DESIGN.md` for
   every screen. DESIGN.md is a short map (compacted 2026-11-22); each section's full text is in
   `.impeccable/design-full.md`. Change the design record there and in the map together.
-- **Change flow:** one branch per step → push → `gh workflow run validate.yml --ref <branch>` →
-  self-review the diff → pull request with the change log and validation result → squash-merge
-  into `main` when validation passes. The owner does not review or approve steps.
+- **Change flow:** one branch per step → build and the full local tests → self-review the diff →
+  push → **visible change: "Vektor test" and the owner's check** (next point) → record the passed
+  check in PLAN.md and CHANGELOG.md on the same branch → `gh workflow run validate.yml --ref
+  <branch>` → pull request with the change log and validation result → squash-merge into `main`
+  when validation passes → deploy. The owner does not review or approve steps, apart from
+  that check.
+- **Vektor test first (decided 2026-11-24):** every change the owner can see or use goes to the test
+  version (`bash scripts/preview.sh`, `https://vektor.<tailnet>.ts.net:8443`, installed as "Vektor
+  test") with the steps to check, and waits for their check **before** Validate, merge and deploy;
+  one validation at the end. When in doubt it is visible. Not visible: tests, CI, scripts, backups,
+  documents, and server changes nothing on the screen depends on; those skip this point. After a
+  passed check only such things may still change; anything visible goes there again. It may run
+  unvalidated code; it has its own throwaway data and must never reach production (rules at the top
+  of `compose.preview.yaml`, checked by `deployment.test.ts`).
 - **Deploying (decided 2026-11-23):** the owner gave a standing yes: deploy every validated, merged
-  change with `scripts/deploy.sh` without asking, and report it. Validated means: `main` has exactly
-  the files of a commit that passed Validate (the merged branch); don't wait for the run on `main`,
-  but watch it, and when it fails tell the owner and roll back. Still ask first when a change could
-  lose data or couldn't be rolled back.
-- **Test version (decided 2026-11-23):** what only the real iPhone can show (the top and bottom of
-  the screen, the keyboard, anything about the installed app) goes to the test version first
-  (`https://vektor.<tailnet>.ts.net:8443`, installed as "Vektor test"), before validation. It may
-  run unvalidated code; it has its own data and must never reach production (rules at the top of
-  `compose.preview.yaml`, checked by `deployment.test.ts`).
-- **Locally the end-to-end tests run the three devices side by side** on new databases (about
-  2 minutes); CI runs them one after another.
+  change with `scripts/deploy.sh` without asking again, and report it. A change of only documents is
+  merged but not deployed: the app would be the same, and `--rollback` would no longer return to the
+  version before it. Validated means: `main` has exactly the files of a commit that passed Validate
+  (the merged branch); don't wait for the run on `main`, but watch it, and when it fails tell the
+  owner and roll back. Still ask first when a change could lose data or couldn't be rolled back.
+- **Locally the end-to-end tests run the three devices side by side** on new databases (4.5 minutes
+  for 306 tests on 2026-11-24); CI runs them one after another.
 - **After each step:** tick it in PLAN.md, add a change log to `CHANGELOG.md` and send it to the
   owner (what changed, how to see it, what needs attention), then continue with the next step.
 - **Stop and ask only when** the owner must act (e.g. Tailscale admin, a check on the real

@@ -51,6 +51,10 @@ app, settings and offline data.
   version is internal, it has no port on the PC, and `scripts/preview.sh` proves it at each start.
 - **Recognisable:** built with `VEKTOR_VARIANT=test`: the name "Vektor test" and other icons
   (`public-test/`).
+- **First, and waited for (owner, 2026-11-24):** every change the owner can see or use goes there for
+  their check before Validate, merge and deploy. Until then the rule named only what the real iPhone
+  can show, which left open what counts and whether to wait: Future 5 was deployed before the check,
+  Future 6 wasn't on the test version at all.
 - Its data is throwaway: `down -v` resets it, also when a branch's migration was changed.
 - *Builder's call:* no marker inside the app; the name and icon tell them apart.
 
@@ -58,3 +62,5 @@ app, settings and offline data.
 
 The builder deploys every validated, merged change without asking, and reports it afterwards. A
 change that could lose data or that can't be rolled back is still asked first (*builder's call*).
+Since 2026-11-24 a visible change has passed the owner's check in the test version by then, and a
+change of only documents isn't deployed.
