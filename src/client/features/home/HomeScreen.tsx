@@ -7,11 +7,12 @@ import { useLastTimes, useRecentWorkouts } from '../workouts/api.ts';
 import { workoutDate } from '../workouts/format.ts';
 import { useOfflineData } from '../workouts/useOfflineData.ts';
 import { useStart } from '../workouts/useStart.ts';
+import { VolumeNote } from '../workouts/VolumeNote.tsx';
 import { QuickStart } from './QuickStart.tsx';
 import { Today } from './Today.tsx';
 import { homeWeek, totals } from './week.ts';
 import { WeekDays } from './WeekDays.tsx';
-import { VolumeNote, WeekTotals } from './WeekTotals.tsx';
+import { WeekTotals } from './WeekTotals.tsx';
 
 /** The start screen: this week, today, and starting a workout. */
 export function HomeScreen() {

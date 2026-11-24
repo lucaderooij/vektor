@@ -8,6 +8,7 @@
     "workouts": "Workouts",
     "routines": "Routines",
     "exercises": "Exercises",
+    "progress": "Progress",
     "settings": "Settings"
   },
   "home": {
@@ -36,9 +37,25 @@
     "volumeOf": "{{done}} of {{planned}} {{unit}} planned",
     "uncounted_one": "Not counted: {{count}} planned set without a weight.",
     "uncounted_other": "Not counted: {{count}} planned sets without a weight.",
-    "volumeNote": "Volume is weight × reps, added up over all sets; bodyweight counts as 0.",
-    "volumeSource": "McBride et al. (2009), J Strength Cond Res 23(1):106–110.",
     "loadFailed": "This week couldn't be loaded."
+  },
+  "progress": {
+    "title": "Progress",
+    "totals": "Totals",
+    "all": "All time",
+    "year": "Year",
+    "month": "Month",
+    "since": "Since {{date}}",
+    "time": "Time",
+    "workouts": "Workouts",
+    "volume": "Volume",
+    "emptyTitle": "No totals yet",
+    "emptyBody": "Completed workouts add up here: their time, number and volume.",
+    "loadFailed": "The totals couldn't be loaded."
+  },
+  "volume": {
+    "note": "Volume is weight × reps, added up over all sets; bodyweight counts as 0.",
+    "source": "McBride et al. (2009), J Strength Cond Res 23(1):106–110."
   },
   "workouts": {
     "title": "Workouts",
@@ -138,7 +155,9 @@
   },
   "units": {
     "kg": "kg",
-    "lb": "lb"
+    "lb": "lb",
+    "h": "h",
+    "min": "min"
   },
   "common": {
     "done": "Done",

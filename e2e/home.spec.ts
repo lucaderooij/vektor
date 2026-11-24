@@ -432,7 +432,7 @@ for (const theme of ['dark', 'light']) {
           return { left, right };
         }),
       );
-    expect(labels).toHaveLength(5);
+    expect(labels).toHaveLength(6);
     for (const [n, { left }] of labels.entries()) {
       expect(left - (labels[n - 1]?.right ?? 0)).toBeGreaterThanOrEqual(n === 0 ? 2 : 4);
     }

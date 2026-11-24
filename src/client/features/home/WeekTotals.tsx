@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { FigureRow } from '../../components/FigureRow.tsx';
 import { useDisplay } from '../settings/useDisplay.ts';
 import { formatVolume } from '../workouts/format.ts';
 import type { totals } from './week.ts';
@@ -20,35 +21,7 @@ function Bar({ done, total, parts }: { done: number; total: number; parts: numbe
   );
 }
 
-interface RowProps {
-  title: string;
-  done: string;
-  /** What stands after it, e.g. "/ 3". */
-  rest: string;
-  /** The same in words. */
-  spoken: string;
-  bar: { done: number; total: number; parts: number } | null;
-}
-
-function Row({ title, done, rest, spoken, bar }: RowProps) {
-  return (
-    <li className="border-t border-line px-5 py-3.5">
-      <span className="flex items-baseline justify-between gap-3.5">
-        <span className="text-base font-medium text-ink">{title}</span>
-        <span className="sr-only">: {spoken}</span>
-        <span aria-hidden="true" className="text-right text-[13px] text-mute">
-          <span className="text-[21px] leading-none font-light tracking-[-0.03em] text-ink">
-            {done}
-          </span>
-          {rest !== '' && ` ${rest}`}
-        </span>
-      </span>
-      {bar !== null && bar.total > 0 && <Bar {...bar} />}
-    </li>
-  );
-}
-
-const UNKNOWN = { done: '–', rest: '', spoken: '–', bar: null };
+const NOT_KNOWN = { figures: null, spoken: '–' };
 
 interface Props {
   /** Null while not known. */
@@ -64,13 +37,12 @@ export function WeekTotals({ totals: week, failed }: Props) {
 
   function workoutsRow({ done, planned }: { done: number; planned: number }) {
     return {
-      done: String(done),
-      rest: planned > 0 ? `/ ${String(planned)}` : '',
+      figures: [{ value: String(done), ...(planned > 0 && { after: `/ ${String(planned)}` }) }],
       spoken:
         planned > 0
           ? t('home.workoutsOf', { done, count: planned })
           : t('home.workoutsValue', { count: done }),
-      bar: { done, total: planned, parts: planned },
+      children: planned > 0 && <Bar done={done} total={planned} parts={planned} />,
     };
   }
 
@@ -79,14 +51,13 @@ export function WeekTotals({ totals: week, failed }: Props) {
     // Spoken as one number, without the spaces between its thousands.
     const plain = (kg: number) => text(kg).replaceAll('\u00a0', '');
     return {
-      done: text(done),
       // With only weights that aren't known, "/ 0" would say that nothing is planned.
-      rest: planned > 0 ? `/ ${text(planned)} ${unit}` : unit,
+      figures: [{ value: text(done), after: planned > 0 ? `/ ${text(planned)} ${unit}` : unit }],
       spoken:
         planned > 0
           ? t('home.volumeOf', { done: plain(done), planned: plain(planned), unit })
           : t('home.volumeValue', { done: plain(done), unit }),
-      bar: { done, total: planned, parts: 1 },
+      children: planned > 0 && <Bar done={done} total={planned} parts={1} />,
     };
   }
 
@@ -101,8 +72,11 @@ export function WeekTotals({ totals: week, failed }: Props) {
         </p>
       ) : (
         <ul className="border-b border-line">
-          <Row title={t('home.workouts')} {...(week ? workoutsRow(week.workouts) : UNKNOWN)} />
-          <Row title={t('home.volume')} {...(week ? volumeRow(week.volumeKg) : UNKNOWN)} />
+          <FigureRow
+            title={t('home.workouts')}
+            {...(week ? workoutsRow(week.workouts) : NOT_KNOWN)}
+          />
+          <FigureRow title={t('home.volume')} {...(week ? volumeRow(week.volumeKg) : NOT_KNOWN)} />
         </ul>
       )}
       {week !== null && week.uncounted > 0 && (
@@ -111,15 +85,5 @@ export function WeekTotals({ totals: week, failed }: Props) {
         </p>
       )}
     </section>
-  );
-}
-
-/** What volume is, with its source. */
-export function VolumeNote() {
-  const { t } = useTranslation();
-  return (
-    <p className="px-5 pt-8 text-[13px] text-mute">
-      {t('home.volumeNote')} <span className="text-faint">{t('home.volumeSource')}</span>
-    </p>
   );
 }

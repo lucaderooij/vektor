@@ -8,6 +8,7 @@
     "workouts": "Trainingen",
     "routines": "Routines",
     "exercises": "Oefeningen",
+    "progress": "Voortgang",
     "settings": "Instellingen"
   },
   "home": {
@@ -36,9 +37,25 @@
     "volumeOf": "{{done}} van {{planned}} {{unit}} gepland",
     "uncounted_one": "Niet meegeteld: {{count}} geplande set zonder gewicht.",
     "uncounted_other": "Niet meegeteld: {{count}} geplande sets zonder gewicht.",
-    "volumeNote": "Volume is gewicht × herhalingen, opgeteld over alle sets; lichaamsgewicht telt als 0.",
-    "volumeSource": "McBride et al. (2009), J Strength Cond Res 23(1):106–110.",
     "loadFailed": "Deze week kon niet worden geladen."
+  },
+  "progress": {
+    "title": "Voortgang",
+    "totals": "Totalen",
+    "all": "Alles",
+    "year": "Jaar",
+    "month": "Maand",
+    "since": "Sinds {{date}}",
+    "time": "Tijd",
+    "workouts": "Trainingen",
+    "volume": "Volume",
+    "emptyTitle": "Nog geen totalen",
+    "emptyBody": "Afgeronde trainingen worden hier opgeteld: hun tijd, aantal en volume.",
+    "loadFailed": "De totalen konden niet worden geladen."
+  },
+  "volume": {
+    "note": "Volume is gewicht × herhalingen, opgeteld over alle sets; lichaamsgewicht telt als 0.",
+    "source": "McBride et al. (2009), J Strength Cond Res 23(1):106–110."
   },
   "workouts": {
     "title": "Trainingen",
@@ -138,7 +155,9 @@
   },
   "units": {
     "kg": "kg",
-    "lb": "lb"
+    "lb": "lb",
+    "h": "u",
+    "min": "min"
   },
   "common": {
     "done": "Klaar",
