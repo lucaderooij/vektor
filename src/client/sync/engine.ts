@@ -19,8 +19,8 @@ export interface EngineDeps {
   findExerciseIdByName(name: string): Promise<string | null>;
   /** The id of the server's workout in progress, or null. */
   findActiveWorkoutId(): Promise<string | null>;
-  /** Refreshes every workout and exercise query; true when all of them succeeded. */
-  refetch(): Promise<boolean>;
+  /** Refreshes the server's data; true when it shows these synced ops, so they can go. */
+  refetch(synced: Op[]): Promise<boolean>;
   now(): number;
 }
 
@@ -203,11 +203,12 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
     if (!isQuiet(op)) stale = true;
   }
 
-  if (!stale && !outbox.snapshot().ops.some((o) => o.status === 'synced')) return 'idle';
+  const synced = outbox.snapshot().ops.filter((o) => o.status === 'synced');
+  if (!stale && synced.length === 0) return 'idle';
   const refetchStart = deps.now();
   let refreshed: boolean;
   try {
-    refreshed = await deps.refetch();
+    refreshed = await deps.refetch(synced);
   } catch {
     refreshed = false;
   }

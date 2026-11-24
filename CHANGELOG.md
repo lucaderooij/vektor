@@ -2,6 +2,33 @@
 
 One entry per completed step, newest first.
 
+## Fix — The workout screen no longer goes blank after a reload (2026-11-24)
+
+**What changed**
+- A change that has reached the server stays on the device until the server's copy of it is there
+  too. Before, it could be let go first, and the workout in progress went blank until the server
+  answered. Nothing was lost; it only wasn't shown.
+- The same holds for routines, and for whatever screen is open.
+- An answer that was already on its way when a change was sent no longer counts as that copy. It can
+  be from before the change.
+
+**How to see it**
+- Nothing looks different. With a slow connection, reload during a workout: it stays on the screen.
+
+**How it was tested**
+- A new end-to-end test failed first on Android and desktop, with the screen blank, and passes now.
+  Playwright's iPhone browser lets held requests through, so there it can't show the fault.
+- 12 new unit tests. I broke the new rule in 13 ways; the tests caught each one.
+- All end-to-end tests passed twice in a row (351 each).
+
+**Calls I made (tell me if you want them different)**
+- If the server's copy can't be loaded, the synced changes are kept and the next sync tries again.
+
+**What needs attention**
+- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
+- Found on the way, not changed: after a reload, data saved for a screen you haven't opened since
+  can't be refreshed, so synced changes are kept longer than needed. They only go once you open it.
+
 ## Future 7 — Home tab (2026-11-24)
 
 **What changed**

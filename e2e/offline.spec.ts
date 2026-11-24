@@ -207,6 +207,97 @@ test('a workout started online stays visible when reopened while the server is d
   await expect(app.getByRole('button', { name: /^Set 2[^0-9]/ })).toBeVisible();
 });
 
+/** How many changes the device still keeps. */
+const keptChanges = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('vektor');
+        open.onerror = () => {
+          reject(new Error('IndexedDB could not be opened'));
+        };
+        open.onsuccess = () => {
+          const count = open.result.transaction('ops').objectStore('ops').count();
+          count.onsuccess = () => {
+            resolve(count.result);
+            open.result.close();
+          };
+        };
+      }),
+  );
+
+/** As if the app was closed before it saved what the server sent. */
+const forgetSavedCache = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('vektor');
+        open.onerror = () => {
+          reject(new Error('IndexedDB could not be opened'));
+        };
+        open.onsuccess = () => {
+          const tx = open.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete('query-cache');
+          tx.oncomplete = () => {
+            resolve();
+            open.result.close();
+          };
+        };
+      }),
+  );
+
+test("a workout that just synced stays on the screen until the server's copy is there", async ({
+  page,
+  context,
+  request,
+}) => {
+  test.setTimeout(60_000);
+  // 'none': no answer arrives. 'held': the workout in progress isn't answered until released.
+  let reads: 'none' | 'held' | 'all' = 'none';
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await context.route('**/api/**', async (route) => {
+    const active = route.request().url().endsWith('/api/workouts/active');
+    if (route.request().method() === 'GET') {
+      // The device never had the server's copy of the workout in progress.
+      if (reads === 'none' && active) return route.abort('connectionrefused');
+      if (reads === 'held' && active) await released;
+    }
+    return route.continue();
+  });
+  const finish = (on: Page) => on.getByRole('button', { name: 'Finish workout' });
+
+  await page.goto('/workouts');
+  await page.getByRole('button', { name: 'Start workout' }).click({ timeout: 15_000 });
+  await expect(finish(page)).toBeVisible();
+  await expect
+    .poll(async () => {
+      const res = await request.get('/api/workouts/active');
+      return ((await res.json()) as { workout: unknown }).workout !== null;
+    })
+    .toBe(true);
+
+  reads = 'held';
+  // A new tab rather than a reload (Playwright's WebKit). Reloaded within a second, the app had no
+  // time to save what the server sent, only the change itself.
+  await page.close();
+  const app = await context.newPage();
+  await app.goto('/api/health');
+  await forgetSavedCache(app);
+  expect(await keptChanges(app)).toBeGreaterThan(0);
+  await app.goto('/workout');
+  await expect(finish(app)).toBeVisible();
+  await app.waitForTimeout(1500);
+  await expect(finish(app)).toBeVisible({ timeout: 1 });
+
+  reads = 'all';
+  release();
+  await expect.poll(() => keptChanges(app), { timeout: 20_000 }).toBe(0);
+  await expect(finish(app)).toBeVisible();
+});
+
 test('changes the server refuses are kept until discarding them is confirmed', async ({
   page,
   context,

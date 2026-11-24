@@ -1,25 +1,18 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  routineListSchema,
   type PlannedSet,
   type Routine,
   type RoutineExercise,
   type RoutinePatch,
 } from '../../../shared/routines.ts';
-import { apiRequest } from '../../api/request.ts';
 import { overlayRoutines } from '../../sync/overlay.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
 import { useQueuedAction } from '../../sync/useQueuedAction.ts';
 import { useExercises } from '../exercises/api.ts';
 import { chooseExercise, type ExerciseChoice } from '../exercises/choose.ts';
 import { newPlan } from './plan.ts';
-
-/** Every routine with its planned sets in one answer, so each is on the device offline. */
-export const routinesQuery = queryOptions({
-  queryKey: ['routines'],
-  queryFn: async () => (await apiRequest('/routines', { schema: routineListSchema })).routines,
-});
+import { routinesQuery } from './queries.ts';
 
 /** The routines, by name, with this device's unsynced changes. */
 export function useRoutines() {
