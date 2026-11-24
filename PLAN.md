@@ -4,8 +4,9 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 
 **Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
-editing), Future 5 (routine builder tab), Future 6 (planned workouts) and Future 7 (the Home
-tab) are built. Next: Future 8, the Progress tab: totals.
+editing), Future 5 (routine builder tab), Future 6 (planned workouts), Future 7 (the Home tab) and
+Future 8 (the Progress tab: totals) are built; Future 8 waits for the owner's check in "Vektor
+test". Next: Future 9, personal records and favourites.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -224,7 +225,7 @@ Done when:
 - [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
 - [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-24.
 
-### 7. Home tab
+### 7. Home tab ✓
 - Week days at the top, with planned sessions marked and today highlighted.
 - Today's workout: completed, or a quick start for the planned one.
 - A widget with completed / planned workouts and completed / planned volume this week.
@@ -249,6 +250,19 @@ Done when:
 
 ### 8. Progress tab: totals
 The Progress tab, starting with totals: time spent, completed workouts, completed volume.
+
+Design: `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`. Plan:
+`docs/superpowers/plans/2026-11-24-future-8-totals.md`.
+
+Done when:
+- [x] The Progress tab shows time, completed workouts and volume, of all time, this year or this
+      month, and follows the date while the app stays open. End-to-end on iPhone, Android and desktop
+      viewports.
+- [x] They are what History adds up to (unit tests), also for a workout finished or deleted with the
+      server unreachable, before and after it syncs (end-to-end).
+- [x] Opened at Home only, the totals are on the device (end-to-end).
+- [x] Units, English and Dutch; axe in both themes; fits 320 px, the six tabs' labels too.
+- [ ] The owner checks it in "Vektor test" on the iPhone.
 
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all

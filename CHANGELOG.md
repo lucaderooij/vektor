@@ -2,6 +2,44 @@
 
 One entry per completed step, newest first.
 
+## Future 8 — Progress tab: totals (2026-11-24)
+
+**What changed**
+- **A Progress tab**, before Settings.
+- **Totals:** time spent, completed workouts and completed volume, of all time, this year or this
+  month.
+- Works offline, counts what isn't synced yet, in kg or lb, English and Dutch.
+- **Six tabs in the bar.** They are as wide as their labels now, and on screens narrower than 400 px
+  the labels are a little smaller (11 px, under 340 px 10 px). On your iPhone (402 px) they stay 12 px.
+
+**How to see it**
+- Open Vektor → Progress, and choose All time, Year or Month.
+
+**How it was tested**
+- 41 new unit and API tests, and 18 end-to-end tests on iPhone, Android and desktop viewports, with
+  axe in both themes and at 320 px.
+- I broke the app on purpose in 21 places; the tests caught each one.
+- All local tests pass: 694 unit and API tests, 405 end-to-end (6 skipped: each is for other
+  devices than the one it skips).
+- Ten years of workouts add up in a moment: making a date formatter per workout took over a second in
+  the iPhone's browser engine, so they are kept.
+
+**Calls I made (tell me if you want them different)**
+- The plan names no period, so you choose one: all time, this year or this month. The week is on Home.
+  The tab starts at All time each time you open it.
+- Completed workouts are all workouts, free-form too. One in progress doesn't count yet.
+- Time is each workout's time as History shows it. A workout you finished late counts its whole time;
+  start and end can't be corrected.
+- Volume is the same as on Home (weight × reps, bodyweight 0, McBride et al. 2009).
+- The month and year are by each workout's own date, as History shows it.
+- Until the server's totals were loaded once, the figures are "–": only the workouts finished on this
+  device would be a wrong total.
+
+**What needs attention**
+- **Your check in "Vektor test" is open.**
+- A seventh tab (Knowledge, item 13) doesn't fit a phone with these labels. That needs another place
+  then, for example Settings behind a gear, or Exercises becoming Knowledge.
+
 ## Fix — The workout screen no longer goes blank after a reload (2026-11-24)
 
 **What changed**

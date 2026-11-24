@@ -293,7 +293,7 @@ From 768 px: the same tabs become a 224 px left rail with the wordmark, and cont
 
 Rhythm: rows are at least 58 px with a 14 px gap between chip, text and trailing mark; sections open with a hairline, 16 px above their label and 32 px below their content; stacked controls use 8 to 12 px gaps.
 
-The letter column: every letter chip in a list sits on the 20 px gutter, including inside the open exercise, which is inset 8 px from each side with a 1 px border and 11 px of side padding (8 + 1 + 11 = 20). Set cells (logged or planned) are a 4-column grid with 6 px gaps; the weight, reps and effort steppers are a 3-column grid with 8 px gaps. Screen-closing actions sit in a column below the list, 24 px under its last hairline, 12 px apart. Navigation has Home, Workouts, Routines, Exercises and Settings, and leaves room for Progress and Knowledge before Settings.
+The letter column: every letter chip in a list sits on the 20 px gutter, including inside the open exercise, which is inset 8 px from each side with a 1 px border and 11 px of side padding (8 + 1 + 11 = 20). Set cells (logged or planned) are a 4-column grid with 6 px gaps; the weight, reps and effort steppers are a 3-column grid with 8 px gaps. Screen-closing actions sit in a column below the list, 24 px under its last hairline, 12 px apart. Navigation has Home, Workouts, Routines, Exercises, Progress and Settings. Six labels fill a phone; Knowledge (item 13) needs another place than a seventh tab.
 
 ## Elevation & Depth
 
@@ -343,7 +343,7 @@ Quiet, confident, 48 px tall.
 - Inputs are at least 16 px; the caret is orange.
 
 ### Navigation
-- **Tab bar (under 768 px):** full width, top hairline, equal items (under 360 px as wide as their labels need, at least 44 px, so the Dutch ones keep apart) (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Workouts is also active on the workout in progress (/workout).
+- **Tab bar (under 768 px):** full width, top hairline, equal items (under 480 px as wide as their labels need, at least 44 px, so the Dutch ones keep apart) (20 px icon over 12 px medium label; 11 px under 400 px wide, 10 px under 340 px) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Workouts is also active on the workout in progress (/workout).
 - **Rail (from 768 px):** 224 px, right hairline, wordmark, 44 px items with icon and 14 px label; the active item gets a 60 % Violet border and a 40 % Violet Dusk tint with 6 px corners.
 - **Back link:** on screens below a tab (an installed iPhone app has no browser back): an 18 px chevron-left and the parent's name in 14 px medium Violet, 44 px tall, sitting just above the screen header on the letter column.
 - **Text link:** a 44 px tall Violet underlined link (4 px underline offset) under an empty state, e.g. back to Workouts when a workout is missing or none is in progress.
@@ -390,6 +390,13 @@ At /, the first tab (house icon) and the page the app opens on. Headline "Home" 
 - **This week:** a Label section of two rows (14 px above and below), Workouts and Volume: the name (16 px medium Ink), right the completed figure (Cell figure, Ink) and in Meta what is planned ("/ 6", "/ 50 360 kg"), then 10 px lower a 3 px bar as on the workout screen: one segment per planned session, or one for volume. Nothing planned: no "/" and no bar. Thousands are apart by a no-break space in both languages. Not known yet: "–". Spoken as a sentence. Under it, in Meta, how many planned sets aren't counted because their weight isn't known.
 - **Start workout:** the one primary action (full width), under the totals. It opens a dialog of 58 px rows: today's sessions still to do ("Planned today · 5 exercises · 18 sets"), Free-form workout, then the other routines. Without routines it starts a free-form workout at once. While one is in progress it is Resume workout, as on the Workouts screen.
 - **Note:** last, 13 px Mist, what volume is, and its source in Ash (McBride et al. 2009).
+
+### Progress screen
+At /progress, the tab before Settings (column chart icon). Headline "Progress".
+- **Totals:** a segmented choice with the legend "Totals": All time (at first, each time the tab is opened), Year, Month. Under it a Label section named by what it covers ("Since 22 November 2025", "2026", "November 2026") with three figure rows, as Home's without bars: Time ("12 h 20 min", or "45 min" under an hour), Workouts, Volume. Each figure is a Cell figure in Ink, its unit Meta after it. Thousands are apart by a no-break space; spoken without. Not known yet: "–". Couldn't be loaded: a 15 px Mist sentence between hairlines.
+- **Empty:** nothing completed at all: the empty state "No totals yet", no choice and no figures. Nothing in the chosen month or year: zeros.
+- **Note:** last, as on Home, what volume is and its source.
+- Nothing is orange: there is no action here.
 
 ### Workouts screen
 Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it. Under Start workout, 8 px apart, "Start from a routine" (secondary, full width) when a routine has exercises: a dialog of 58 px hairline-topped rows (name, and in Meta "3 exercises · Next: today"), those planned for today first, with Cancel. Tapping one starts it.
