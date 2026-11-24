@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import type { WorkoutDetail, WorkoutHistoryPage } from '../../../shared/workouts.ts';
-import { workouts } from '../../db/schema.ts';
+import type { WorkoutDetail, WorkoutHistoryPage, WorkoutTotals } from '../../../shared/workouts.ts';
+import { sets, workoutExercises, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { ApiProblem } from '../../problem.ts';
 import { details } from './service.ts';
@@ -106,4 +106,30 @@ export async function listCompletedSince(
     )
     .orderBy(asc(workouts.startedAt), asc(workouts.id));
   return details(db, rows);
+}
+
+/** Every completed workout with its volume (shared/volume.ts), oldest first. */
+export async function listWorkoutTotals(db: Db, userId: string): Promise<WorkoutTotals[]> {
+  const rows = await db
+    .select({
+      id: workouts.id,
+      startedAt: workouts.startedAt,
+      endedAt: workouts.endedAt,
+      timezone: workouts.timezone,
+      volumeKg: sql<string>`coalesce(sum(${sets.weightKg} * ${sets.reps}), 0)`,
+    })
+    .from(workouts)
+    // Left joins: a workout without sets is still one that was completed.
+    .leftJoin(workoutExercises, eq(workoutExercises.workoutId, workouts.id))
+    .leftJoin(sets, eq(sets.workoutExerciseId, workoutExercises.id))
+    .where(and(eq(workouts.userId, userId), isNotNull(workouts.endedAt)))
+    .groupBy(workouts.id)
+    .orderBy(asc(workouts.startedAt), asc(workouts.id));
+  return rows.map((row) => ({
+    id: row.id,
+    startedAt: row.startedAt.toISOString(),
+    endedAt: (row.endedAt ?? row.startedAt).toISOString(),
+    timezone: row.timezone,
+    volumeKg: Number(row.volumeKg),
+  }));
 }

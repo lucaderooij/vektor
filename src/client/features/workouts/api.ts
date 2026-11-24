@@ -9,6 +9,7 @@ import type { Routine } from '../../../shared/routines.ts';
 import {
   lastTimesSchema,
   recentWorkoutsSchema,
+  totalsListSchema,
   workoutDetailSchema,
   workoutHistoryPageSchema,
   type LastTime,
@@ -25,6 +26,7 @@ import {
   overlayHistory,
   overlayLastTimes,
   overlayRecent,
+  overlayTotals,
   overlayWorkout,
 } from '../../sync/overlay.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
@@ -88,6 +90,13 @@ export const recentWorkoutsQuery = queryOptions({
       })
     ).workouts;
   },
+});
+
+/** What every completed workout counts for in the totals (Future 8). */
+export const workoutTotalsQuery = queryOptions({
+  queryKey: ['workouts', 'totals'],
+  queryFn: async () =>
+    (await apiRequest('/workouts/totals', { schema: totalsListSchema })).workouts,
 });
 
 interface Read<T> {
@@ -190,6 +199,21 @@ export function useRecentWorkouts() {
   );
   const missing = data === undefined;
   return { data, isLoading: missing && query.isLoading, isError: missing && query.isError };
+}
+
+/** Every completed workout's row in the totals, oldest first; undefined while not known. */
+export function useWorkoutTotals() {
+  const query = useQuery(workoutTotalsQuery);
+  const active = useQuery(activeWorkoutQuery);
+  const { ops } = useOutbox();
+  const data = useMemo(
+    () =>
+      overlayTotals(query.data, ops, (id) =>
+        overlayWorkout(id, cachedWorkout(id, active.data), ops),
+      ),
+    [query.data, active.data, ops],
+  );
+  return { data, isError: data === undefined && query.isError };
 }
 
 const now = () => new Date().toISOString();

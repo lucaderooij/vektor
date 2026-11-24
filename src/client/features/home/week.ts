@@ -7,6 +7,7 @@ import {
   occursOn,
 } from '../../../shared/schedule.ts';
 import { isTimeZone } from '../../../shared/timezone.ts';
+import { volumeLoad } from '../../../shared/volume.ts';
 import type { LastTime, WorkoutDetail } from '../../../shared/workouts.ts';
 
 /*
@@ -74,10 +75,6 @@ export function completedOn(day: Day): WorkoutDetail[] {
   return [...planned, ...day.others].sort(byStart);
 }
 
-/** Volume load: repetitions × external load (McBride et al. 2009). Bodyweight alone adds 0. */
-const volume = (sets: { weightKg: number; reps: number }[]) =>
-  sets.reduce((sum, s) => sum + s.weightKg * s.reps, 0);
-
 const setsOf = (workout: WorkoutDetail) => workout.exercises.flatMap((e) => e.sets);
 
 const atOrLast = (sets: { weightKg: number }[], n: number) =>
@@ -113,7 +110,7 @@ export function totals(days: Day[], lastTimes: LastTime[]) {
   );
   return {
     workouts: { done: workouts.length, planned: sessions.length },
-    volumeKg: { done: volume(workouts.flatMap(setsOf)), planned: volume(known) },
+    volumeKg: { done: volumeLoad(workouts.flatMap(setsOf)), planned: volumeLoad(known) },
     /** Planned sets that aren't in the planned volume: their weight isn't known. */
     uncounted: planned.length - known.length,
   };

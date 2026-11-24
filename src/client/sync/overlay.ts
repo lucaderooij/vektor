@@ -3,12 +3,14 @@ import { applyOrder } from '../../shared/order.ts';
 import type { Routine, RoutineExercise } from '../../shared/routines.ts';
 import { NO_SCHEDULE } from '../../shared/schedule.ts';
 import { applySettingsPatch, type Settings } from '../../shared/settings.ts';
+import { volumeLoad } from '../../shared/volume.ts';
 import type {
   LastTime,
   WorkoutDetail,
   WorkoutExercise,
   WorkoutHistoryPage,
   WorkoutSummary,
+  WorkoutTotals,
 } from '../../shared/workouts.ts';
 import { opTime, type Op } from './ops.ts';
 
@@ -172,6 +174,17 @@ export function summarize(w: WorkoutDetail): WorkoutSummary {
   };
 }
 
+/** A workout's row in the totals, as the server makes it. */
+export function totalsOf(w: WorkoutDetail): WorkoutTotals {
+  return {
+    id: w.id,
+    startedAt: w.startedAt,
+    endedAt: w.endedAt ?? w.startedAt,
+    timezone: w.timezone,
+    volumeKg: volumeLoad(w.exercises.flatMap((e) => e.sets)),
+  };
+}
+
 /** History pages with this device's changes: finished, edited and deleted workouts. */
 export function overlayHistory(
   pages: WorkoutHistoryPage[],
@@ -239,6 +252,9 @@ function changedWorkouts(
   return changed;
 }
 
+const oldestFirst = (a: { id: string; startedAt: string }, b: { id: string; startedAt: string }) =>
+  Date.parse(a.startedAt) - Date.parse(b.startedAt) || (a.id < b.id ? -1 : 1);
+
 /**
  * Completed workouts with this device's changes, oldest first like the server's. Without the
  * server's list only those finished here are known; undefined when there are none.
@@ -254,9 +270,27 @@ export function overlayRecent(
     (w): w is WorkoutDetail => w !== null && w.endedAt !== null,
   );
   if (base === undefined && finished.length === 0) return undefined;
-  return [...(base ?? []).filter((w) => !changed.has(w.id)), ...finished].sort(
-    (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt) || (a.id < b.id ? -1 : 1),
+  return [...(base ?? []).filter((w) => !changed.has(w.id)), ...finished].sort(oldestFirst);
+}
+
+/**
+ * The totals' rows with this device's changes, oldest first. Unknown without the server's: the
+ * workouts finished here alone would add up to a wrong total.
+ */
+export function overlayTotals(
+  base: WorkoutTotals[] | undefined,
+  ops: Op[],
+  workoutFor: (id: string) => WorkoutDetail | null | undefined,
+): WorkoutTotals[] | undefined {
+  if (base === undefined) return undefined;
+  const changed = changedWorkouts(ops, workoutFor);
+  // Nothing of a deleted workout may be left on the device to see the deletion in.
+  for (const op of live(ops)) if (op.type === 'deleteWorkout') changed.set(op.workoutId, null);
+  if (changed.size === 0) return base;
+  const finished = [...changed.values()].filter(
+    (w): w is WorkoutDetail => w !== null && w.endedAt !== null,
   );
+  return [...base.filter((w) => !changed.has(w.id)), ...finished.map(totalsOf)].sort(oldestFirst);
 }
 
 /** What a completed workout holds per exercise, as last-time entries. */

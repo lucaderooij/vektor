@@ -3,14 +3,24 @@ import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { apiErrorSchema } from '../../../shared/api-error.ts';
 import { OWNER_USER_ID } from '../../../shared/owner.ts';
-import { recentWorkoutsSchema, workoutHistoryPageSchema } from '../../../shared/workouts.ts';
+import {
+  recentWorkoutsSchema,
+  totalsListSchema,
+  workoutHistoryPageSchema,
+} from '../../../shared/workouts.ts';
 import { createApp } from '../../app.ts';
 import { exercises, users, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { createTestDb } from '../../test/db.ts';
 import { createExercise } from '../exercises/service.ts';
-import { listCompletedSince, listCompletedWorkouts } from './history.ts';
-import { addSet, addWorkoutExercise, finishWorkout, startWorkout } from './service.ts';
+import { listCompletedSince, listCompletedWorkouts, listWorkoutTotals } from './history.ts';
+import {
+  addSet,
+  addWorkoutExercise,
+  finishWorkout,
+  removeWorkoutExercise,
+  startWorkout,
+} from './service.ts';
 
 let db: Db;
 let close: () => Promise<void>;
@@ -240,5 +250,98 @@ describe('GET /api/workouts/recent', () => {
 
     expect(res.status).toBe(400);
     expect(apiErrorSchema.parse(await res.json()).error.code).toBe('invalid_input');
+  });
+});
+
+type SetRow = [weightKg: number, reps: number];
+
+/** A finished workout with these sets per exercise. */
+async function lifted(start: string, setsPerExercise: SetRow[][]) {
+  const id = randomUUID();
+  const weIds: string[] = [];
+  await startWorkout(db, owner, { id, startedAt: start, timezone: 'Asia/Tokyo' });
+  for (const rows of setsPerExercise) {
+    const exerciseId = randomUUID();
+    const weId = randomUUID();
+    weIds.push(weId);
+    await createExercise(db, owner, { id: exerciseId, name: `Lift ${exerciseId}` });
+    await addWorkoutExercise(db, owner, id, { id: weId, exerciseId });
+    for (const [weightKg, reps] of rows) {
+      await addSet(db, owner, weId, { id: randomUUID(), weightKg, reps, rir: null });
+    }
+  }
+  await finishWorkout(db, owner, id, new Date(Date.parse(start) + 3_000_000).toISOString());
+  return { id, weIds };
+}
+
+describe('listWorkoutTotals', () => {
+  it('gives every completed workout its times and volume, oldest first', async () => {
+    const later = await lifted('2026-11-24T08:00:00.000Z', [[[20.4117, 10]]]);
+    const earlier = await lifted('2025-01-02T08:00:00.000Z', [
+      [
+        [80, 8],
+        [82.5, 6],
+      ],
+      [],
+      [
+        [0, 12],
+        [10, 12],
+      ],
+    ]);
+
+    expect(await listWorkoutTotals(db, owner)).toEqual([
+      {
+        id: earlier.id,
+        startedAt: '2025-01-02T08:00:00.000Z',
+        endedAt: '2025-01-02T08:50:00.000Z',
+        timezone: 'Asia/Tokyo',
+        volumeKg: 1255,
+      },
+      {
+        id: later.id,
+        startedAt: '2026-11-24T08:00:00.000Z',
+        endedAt: '2026-11-24T08:50:00.000Z',
+        timezone: 'Asia/Tokyo',
+        volumeKg: 204.117,
+      },
+    ]);
+  });
+
+  it('keeps a workout of bodyweight only, and one whose exercises were removed', async () => {
+    const bodyweight = await lifted('2026-11-23T08:00:00.000Z', [[[0, 10]]]);
+    const emptied = await lifted('2026-11-24T08:00:00.000Z', [[[80, 8]]]);
+    await removeWorkoutExercise(db, owner, emptied.id, emptied.weIds[0] ?? '');
+
+    const list = await listWorkoutTotals(db, owner);
+
+    expect(list.map((w) => [w.id, w.volumeKg])).toEqual([
+      [bodyweight.id, 0],
+      [emptied.id, 0],
+    ]);
+  });
+
+  it('leaves out the workout in progress and other users', async () => {
+    const other = randomUUID();
+    await db.insert(users).values({ id: other });
+    await completed('2026-11-23T08:00:00.000Z', [1], other);
+    await startWorkout(db, owner, {
+      id: randomUUID(),
+      startedAt: '2026-11-24T08:00:00.000Z',
+      timezone: 'Europe/Amsterdam',
+    });
+
+    expect(await listWorkoutTotals(db, owner)).toEqual([]);
+  });
+});
+
+describe('GET /api/workouts/totals', () => {
+  it('answers in the shared shape', async () => {
+    const { id } = await lifted('2026-11-24T08:00:00.000Z', [[[80, 8]]]);
+
+    const res = await createApp({ db }).request('/api/workouts/totals');
+
+    expect(res.status).toBe(200);
+    const { workouts: list } = totalsListSchema.parse(await res.json());
+    expect(list.map((w) => [w.id, w.volumeKg])).toEqual([[id, 640]]);
   });
 });
