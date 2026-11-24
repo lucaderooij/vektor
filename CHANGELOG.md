@@ -22,6 +22,10 @@ One entry per completed step, newest first.
 - 50 new unit and API tests, and 12 end-to-end tests on iPhone, Android and desktop viewports, with
   axe in both themes and at 320 px. I broke the app on purpose in five places; the tests caught each
   one, after I made one test stricter.
+- The first validation failed: one of the new tests counted on its workout being on History's first
+  page, which isn't so when the devices share a database (CI). The test is fixed; the app was right.
+- Two older tests that sometimes failed are fixed too, each shown to fail and then to pass under the
+  timing that breaks it.
 
 **Calls I made (tell me if you want them different)**
 - A planned session is done only by a workout from that routine on that day. Done a day late, its own
@@ -37,7 +41,10 @@ One entry per completed step, newest first.
 - Finishing a workout still goes to Workouts, not to Home.
 
 **What needs attention**
-- Nothing. **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
+- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
+- An older bug, found on the way and not fixed here: after a reload the workout screen can go blank
+  for a moment, when changes that just synced are let go before the server's copy has loaded. Nothing
+  is lost. It can make an older test fail now and then.
 
 ## Process — Vektor test first (2026-11-24)
 
