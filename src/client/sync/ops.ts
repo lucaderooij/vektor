@@ -1,13 +1,9 @@
 import { z } from 'zod';
 import { plannedSetsSchema, updateRoutineSchema } from '../../shared/routines.ts';
+import { rirSchema } from '../../shared/set-values.ts';
 import { settingsPatchSchema } from '../../shared/settings.ts';
 import { timezoneSchema } from '../../shared/timezone.ts';
-import {
-  orderExercisesSchema,
-  rirSchema,
-  setInputSchema,
-  updateSetSchema,
-} from '../../shared/workouts.ts';
+import { orderExercisesSchema, setInputSchema, updateSetSchema } from '../../shared/workouts.ts';
 
 const id = z.uuid();
 const time = z.iso.datetime({ offset: true });
