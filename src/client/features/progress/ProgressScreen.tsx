@@ -5,7 +5,6 @@ import { useToday } from '../routines/useToday.ts';
 import { useSettings } from '../settings/api.ts';
 import { useWorkoutRows } from '../workouts/api.ts';
 import { periodName, spanOf } from '../workouts/period.ts';
-import { VolumeNote } from '../workouts/VolumeNote.tsx';
 import { totalsIn } from './totals.ts';
 import { TotalsMetrics } from './TotalsMetrics.tsx';
 
@@ -40,7 +39,6 @@ export function ProgressScreen() {
       ) : (
         <TotalsMetrics period={periodName(totalsPeriod, today, t, i18n.language)} totals={totals} />
       )}
-      <VolumeNote />
     </>
   );
 }

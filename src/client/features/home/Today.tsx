@@ -9,7 +9,7 @@ import { summarize } from '../../sync/overlay.ts';
 import { dayText, routineSize } from '../routines/format.ts';
 import { workoutSummaryText } from '../workouts/format.ts';
 import type { Start } from '../workouts/useStart.ts';
-import { latestOn, nextSession, type Day } from './week.ts';
+import { nextSession, todayRows, type Day } from './week.ts';
 
 function RowText({ title, about }: { title: string; about: string }) {
   return (
@@ -78,11 +78,10 @@ interface Props {
   start: Start;
 }
 
-/** Today's sessions still to do, the workouts completed last, and the way to all others. */
+/** Today's sessions, those still to do first, and the way to all others. */
 export function Today({ day, routines, known, start }: Props) {
   const { t, i18n } = useTranslation();
-  const planned = day.sessions.filter((session) => session.workout === null);
-  const completed = latestOn(day);
+  const { planned, completed } = todayRows(day);
   const empty = planned.length + completed.length === 0;
   const next = empty ? nextSession(day.date, routines) : null;
 

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { FigureRow } from '../../components/FigureRow.tsx';
 import { useDisplay } from '../settings/useDisplay.ts';
 import { formatVolume } from '../workouts/format.ts';
+import { VolumeInfo } from '../workouts/VolumeInfo.tsx';
 import type { totals } from './week.ts';
 
 /** A thin bar in equal parts, filled as far as it is done; at most full. */
@@ -76,7 +77,11 @@ export function WeekTotals({ totals: week, failed }: Props) {
             title={t('home.workouts')}
             {...(week ? workoutsRow(week.workouts) : NOT_KNOWN)}
           />
-          <FigureRow title={t('home.volume')} {...(week ? volumeRow(week.volumeKg) : NOT_KNOWN)} />
+          <FigureRow
+            title={t('home.volume')}
+            info={<VolumeInfo />}
+            {...(week ? volumeRow(week.volumeKg) : NOT_KNOWN)}
+          />
         </ul>
       )}
       {week !== null && week.uncounted > 0 && (

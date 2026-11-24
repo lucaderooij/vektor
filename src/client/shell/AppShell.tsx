@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(var(--tab-bar)+var(--notices-height))] md:pb-[calc(48px+var(--notices-height))]">
+      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(var(--tab-bar)+var(--action-bar)+var(--notices-height))] md:pb-[calc(48px+var(--action-bar)+var(--notices-height))]">
         <ConnectionStatusProvider>{children}</ConnectionStatusProvider>
         <Notices />
       </main>

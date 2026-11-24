@@ -88,7 +88,9 @@ async function withRows(page: Page, rows: Row[]) {
 const period = (page: Page, name: string) => page.getByRole('radio', { name });
 /** The figures on the totals page, as they are spoken. */
 const figures = (page: Page) => page.locator('main section').getByRole('listitem');
-/** The totals on Progress: one link, with the figures as they are spoken. */
+/** The totals on Progress, as they are shown. */
+const shown = (page: Page, name: RegExp) => page.getByRole('main').getByRole('region', { name });
+/** The link that they are, with the figures as they are spoken. */
 const metrics = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Totals · / });
 const tab = (page: Page, name: string) =>
   page.getByRole('navigation').getByRole('link', { name, exact: true });
@@ -178,11 +180,13 @@ test('shows the four metrics beside each other, and opens their page', async ({ 
   await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
   await expectMetrics(page, 'All time', '64 h', '5', '118800 kg', '23760 kg');
   // From 100 000 in thousands, on the screen.
-  await expect(metrics(page)).toContainText('119k kg');
-  await expect(metrics(page)).not.toContainText('118\u00a0800');
+  await expect(shown(page, /^Totals · /)).toContainText('119k kg');
+  await expect(shown(page, /^Totals · /)).not.toContainText('118\u00a0800');
   const boxes = await Promise.all(
     ['Time', 'Workouts', 'Volume', 'Avg. volume'].map((title) =>
-      metrics(page).getByText(title, { exact: true }).boundingBox(),
+      shown(page, /^Totals · /)
+        .getByText(title, { exact: true })
+        .boundingBox(),
     ),
   );
   expect(new Set(boxes.map((box) => box?.y)).size).toBe(1);
@@ -385,7 +389,7 @@ test('in pounds and in Dutch', async ({ page, request }) => {
   await expect(totalen).toHaveAccessibleName(
     /Tijd: 64 u\. Trainingen: 5\. Volume: 261910 lb\. Gem\. volume: 52382 lb\.$/,
   );
-  await expect(totalen).toContainText('262k lb');
+  await expect(shown(page, /^Totalen · /)).toContainText('262k lb');
   await totalen.click();
   await expect(page.getByRole('region', { name: 'Sinds 3 februari 2025' })).toBeVisible();
   await expect(figures(page)).toContainText([

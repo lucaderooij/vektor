@@ -260,6 +260,55 @@ test('a rest day names the next session', async ({ page, request }) => {
   await expect(today(page)).toContainText('Next: Push day, tomorrow');
 });
 
+test('Start workout stays above the navigation bar, whatever is scrolled or noticed', async ({
+  page,
+  request,
+  isMobile,
+}) => {
+  for (const name of ['Arm day', 'Leg day', 'Push day']) {
+    await makeRoutine(request, name, [WEDNESDAY]);
+  }
+  await page.addInitScript(() => {
+    localStorage.setItem('vektor.iosInstallHint.dismissed', '1');
+  });
+  await page.setViewportSize({ width: isMobile ? 402 : 1280, height: 560 });
+  await openHome(page);
+  const start = button(page, 'Start workout');
+  await expect(button(page, 'Start Push day')).toBeVisible();
+  const before = await start.boundingBox();
+  const nav = await page.getByRole('navigation', { name: 'Main' }).boundingBox();
+  if (!before || !nav) throw new Error('No layout');
+  const floor = isMobile ? nav.y : 560;
+  expect(floor - before.y - before.height).toBeGreaterThanOrEqual(8);
+  expect(floor - before.y - before.height).toBeLessThanOrEqual(24);
+
+  // The end of the page comes clear of it.
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await start.boundingBox()).toEqual(before);
+  const last = await totals(page).getByRole('listitem').last().boundingBox();
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(before.y - 8);
+  await expectAccessible(page);
+
+  // A notice is above it, and doesn't move it.
+  await page.evaluate(() => {
+    const notice = document.createElement('div');
+    notice.style.height = '60px';
+    document.querySelector('.notices')?.append(notice);
+  });
+  expect(await start.boundingBox()).toEqual(before);
+  const notices = await page.locator('.notices').boundingBox();
+  expect((notices?.y ?? 0) + (notices?.height ?? 0)).toBeLessThanOrEqual(before.y - 8);
+
+  // Only Home has it.
+  await page.getByRole('navigation').getByRole('link', { name: 'Routines' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Routines' })).toBeVisible();
+  const onRoutines = await page.locator('.notices').boundingBox();
+  expect((onRoutines?.y ?? 0) + (onRoutines?.height ?? 0)).toBeCloseTo(floor, 0);
+});
+
 test('follows the day and the week while the app stays open', async ({ page, request }) => {
   await makeRoutine(request, 'Push day', [THURSDAY]);
   await done(request, '2026-03-10T17:00:00Z', [[50, 10]]);

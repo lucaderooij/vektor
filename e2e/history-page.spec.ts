@@ -145,7 +145,7 @@ test.describe('Home', () => {
     await page.clock.install({ time: NOW });
   });
 
-  test("lists only today's workouts, at most three, newest first, under what is still to do", async ({
+  test("lists only today's sessions, at most three, those still to do first", async ({
     page,
     request,
   }) => {
@@ -170,19 +170,20 @@ test.describe('Home', () => {
 
     await page.goto('/');
 
-    await expect(today(page).getByRole('listitem')).toHaveCount(4);
+    // Three in all: the one still to do counts too.
+    await expect(today(page).getByRole('listitem')).toHaveCount(3);
     await expect(today(page).getByRole('listitem').first()).toContainText('Push day');
     const hrefs = await today(page)
       .getByRole('link')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    expect(hrefs).toEqual([...[fourth, third, second].map((id) => `/workouts/${id}`), '/history']);
+    expect(hrefs).toEqual([...[fourth, third].map((id) => `/workouts/${id}`), '/history']);
     // The others are in History; the week counts them all.
     await expect(page.getByRole('region', { name: 'This week' })).toContainText(
       '5 of 1 planned workouts',
     );
     await today(page).getByRole('link', { name: 'All history' }).click();
     await expect(page).toHaveURL(/\/history$/);
-    for (const id of [first, yesterday]) await expect(workout(page, id)).toBeVisible();
+    for (const id of [first, second, yesterday]) await expect(workout(page, id)).toBeVisible();
 
     await page.getByRole('link', { name: 'Home' }).first().click();
     await expect(page).toHaveURL(/:\d+\/$/);
@@ -463,7 +464,20 @@ test.describe('sorts and filters', () => {
     await withRows(page, many);
     await openHistory(page);
     await expect(links(page)).toHaveCount(PAGE);
-    await button(page, 'Show more').scrollIntoViewIfNeeded();
+    // As wide as the list's text, and clear of the list and of what is below the page.
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const more = await button(page, 'Show more').boundingBox();
+    const main = await page.getByRole('main').boundingBox();
+    const end = await list(page).boundingBox();
+    const nav = await page.getByRole('navigation').boundingBox();
+    if (!more || !main || !end || !nav) throw new Error('No layout');
+    expect(more.x - main.x).toBeCloseTo(20, 0);
+    expect(main.x + main.width - more.x - more.width).toBeCloseTo(20, 0);
+    expect(more.y - end.y - end.height).toBeGreaterThanOrEqual(20);
+    const below = nav.y > more.y ? nav.y : (page.viewportSize()?.height ?? 0);
+    expect(below - more.y - more.height).toBeGreaterThanOrEqual(32);
     const place = await scrollY(page);
     expect(place).toBeGreaterThan(500);
     await button(page, 'Show more').click();

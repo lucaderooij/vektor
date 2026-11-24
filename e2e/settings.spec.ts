@@ -43,7 +43,10 @@ test('the Settings tab shows the defaults and passes axe in both themes', async 
   for (const option of ['Metric (kg)', 'RIR', 'Dark', 'English']) {
     await expect(page.getByRole('radio', { name: option, exact: true })).toBeChecked();
   }
-  await expect(page.getByText(/Zourdos et al\. \(2016\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'About RIR and RPE' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Zourdos et al. (2016)');
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
   await choose(page, 'Theme', 'Light');

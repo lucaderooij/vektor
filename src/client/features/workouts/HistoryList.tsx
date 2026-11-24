@@ -83,9 +83,9 @@ export function HistoryList({ workouts, sort, shown, onShowMore }: HistoryListPr
         ))}
       </ul>
       {shown < workouts.length && (
-        <div className="px-5 pt-4">
+        <div className="px-5 pt-6 pb-10">
           <Button
-            variant="ghost"
+            block
             onClick={() => {
               continueAt.current = shown;
               onShowMore();

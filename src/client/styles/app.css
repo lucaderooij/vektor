@@ -11,11 +11,15 @@
   --app-height: 100dvh;
   /* Where content may start, below the status bar. */
   --top-inset: env(safe-area-inset-top, 0px);
-  /* What lies over the bottom of the page: the tab bar (57 px), and the notices (Notices.tsx). */
+  /*
+   * What lies over the bottom of the page: the tab bar (57 px), a screen's action (ActionBar.tsx),
+   * and the notices (Notices.tsx).
+   */
   --tab-bar: calc(57px + env(safe-area-inset-bottom, 0px));
+  --action-bar: 0px;
   --notices-height: 0px;
   scroll-padding-top: var(--top-inset);
-  scroll-padding-bottom: calc(var(--tab-bar) + var(--notices-height));
+  scroll-padding-bottom: calc(var(--tab-bar) + var(--action-bar) + var(--notices-height));
 }
 
 /* From 768 px the tabs are a rail on the left. */

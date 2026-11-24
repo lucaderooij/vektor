@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TotalsPeriod } from '../../../shared/settings.ts';
 import { BackLink } from '../../components/BackLink.tsx';
@@ -21,7 +21,7 @@ import {
   type DateRange,
 } from '../workouts/period.ts';
 import { RangeFields } from '../workouts/RangeFields.tsx';
-import { VolumeNote } from '../workouts/VolumeNote.tsx';
+import { VolumeInfo } from '../workouts/VolumeInfo.tsx';
 import { spokenFigures, timeFigures } from './figures.ts';
 import { totalsIn } from './totals.ts';
 
@@ -29,8 +29,14 @@ type Choice = TotalsPeriod | 'range';
 
 const CHOICES: Choice[] = ['all', 'year', 'month', 'days30', 'range'];
 
-function Row({ title, figures }: { title: string; figures: Figure[] | null }) {
-  return <FigureRow title={title} figures={figures} spoken={spokenFigures(figures)} />;
+interface RowProps {
+  title: string;
+  figures: Figure[] | null;
+  info?: ReactNode;
+}
+
+function Row({ title, figures, info }: RowProps) {
+  return <FigureRow title={title} figures={figures} spoken={spokenFigures(figures)} info={info} />;
 }
 
 /** The totals exactly, for the period Progress shows or for a range of days, which it never does. */
@@ -111,7 +117,11 @@ export function TotalsScreen() {
                   title={t('progress.workouts')}
                   figures={totals && [{ value: grouped(totals.workouts) }]}
                 />
-                <Row title={t('progress.volume')} figures={totals && volume(totals.volumeKg)} />
+                <Row
+                  title={t('progress.volume')}
+                  figures={totals && volume(totals.volumeKg)}
+                  info={<VolumeInfo />}
+                />
                 <Row
                   title={t('progress.averageLong')}
                   figures={totals && volume(totals.averageKg)}
@@ -119,7 +129,6 @@ export function TotalsScreen() {
               </ul>
             )}
           </section>
-          <VolumeNote />
         </>
       )}
     </>

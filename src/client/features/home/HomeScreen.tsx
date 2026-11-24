@@ -8,7 +8,6 @@ import { workoutDate } from '../workouts/format.ts';
 import { useEndedGuard } from '../workouts/origin.ts';
 import { useOfflineData } from '../workouts/useOfflineData.ts';
 import { useStart } from '../workouts/useStart.ts';
-import { VolumeNote } from '../workouts/VolumeNote.tsx';
 import { QuickStart } from './QuickStart.tsx';
 import { Today } from './Today.tsx';
 import { homeWeek, totals } from './week.ts';
@@ -51,7 +50,6 @@ export function HomeScreen() {
         failed={routinesQuery.isError || workoutsQuery.isError}
       />
       {current && <QuickStart day={current} routines={routines ?? []} start={start} />}
-      <VolumeNote />
     </>
   );
 }

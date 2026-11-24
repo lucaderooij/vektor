@@ -12,17 +12,22 @@ interface FigureRowProps {
   figures: Figure[] | null;
   /** The same in words. */
   spoken: string;
+  /** What explains it: an InfoButton. */
+  info?: ReactNode;
   /** Under it, such as a bar. */
   children?: ReactNode;
 }
 
 /** A list row with a name on the left and its figure on the right. */
-export function FigureRow({ title, figures, spoken, children }: FigureRowProps) {
+export function FigureRow({ title, figures, spoken, info, children }: FigureRowProps) {
   return (
     <li className="border-t border-line px-5 py-3.5">
       <span className="flex items-baseline justify-between gap-3.5">
-        <span className="text-base font-medium text-ink">{title}</span>
-        <span className="sr-only">: {spoken}</span>
+        <span className="flex items-center text-base font-medium text-ink">
+          <span>{title}</span>
+          <span className="sr-only">: {spoken}</span>
+          {info}
+        </span>
         <span aria-hidden="true" className="text-right text-[13px] text-mute">
           {(figures ?? [{ value: '–' }]).map(({ value, after }: Figure, n) => (
             <span key={n}>

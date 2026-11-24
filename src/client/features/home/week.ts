@@ -62,11 +62,22 @@ export function completedOn(day: Day): WorkoutDetail[] {
   return [...planned, ...day.others].sort(byStart);
 }
 
-/** How many of a day's workouts Home lists; History has them all. */
+/** How many sessions of a day Home lists. */
 const LISTED = 3;
 
-/** The workouts completed last on a day, newest first. */
-export const latestOn = (day: Day) => completedOn(day).slice(-LISTED).reverse();
+/**
+ * What Home lists of a day: the sessions still to do, then the workouts completed last, newest
+ * first. The others can be started all the same, and are in History.
+ */
+export function todayRows(day: Day): { planned: Session[]; completed: WorkoutDetail[] } {
+  const planned = day.sessions.filter((session) => session.workout === null).slice(0, LISTED);
+  return {
+    planned,
+    completed: completedOn(day)
+      .reverse()
+      .slice(0, LISTED - planned.length),
+  };
+}
 
 const setsOf = (workout: WorkoutDetail) => workout.exercises.flatMap((e) => e.sets);
 
