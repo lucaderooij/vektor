@@ -25,7 +25,7 @@ One entry per completed step, newest first.
 - If the server's copy can't be loaded, the synced changes are kept and the next sync tries again.
 
 **What needs attention**
-- Your check in "Vektor test".
+- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
 - Found on the way, not changed: after a reload, data saved for a screen you haven't opened since
   can't be refreshed, so synced changes are kept longer than needed. They only go once you open it.
 
