@@ -4,8 +4,10 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 
 **Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
-editing), Future 5 (routine builder tab), Future 6 (planned workouts), Future 7 (the Home tab) and
-Future 8 (the Progress tab: totals) are built. Next: Future 9, personal records and favourites.
+editing), Future 5 (routine builder tab), Future 6 (planned workouts) and Future 7 (the Home tab) are built.
+Future 8 (the Progress tab: totals) is being changed as the owner asked after their first check.
+After it: remove the Workouts tab (the owner, 2026-11-24). Next: Future 9, personal records and
+favourites.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -247,7 +249,7 @@ Done when:
 - [x] Units, English and Dutch; axe in both themes; fits 320 px, the five tabs' labels too.
 - [x] The owner checks it in "Vektor test" on the iPhone (2026-11-24: passed).
 
-### 8. Progress tab: totals ✓
+### 8. Progress tab: totals
 The Progress tab, starting with totals: time spent, completed workouts, completed volume.
 
 Design: `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`. Plan:
@@ -261,7 +263,7 @@ Done when:
       server unreachable, before and after it syncs (end-to-end).
 - [x] Opened at Home only, the totals are on the device (end-to-end).
 - [x] Units, English and Dutch; axe in both themes; fits 320 px, the six tabs' labels too.
-- [x] The owner checks it in "Vektor test" on the iPhone (2026-11-24: passed).
+- [ ] The owner checks it in "Vektor test" on the iPhone.
 
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all

@@ -36,7 +36,7 @@ One entry per completed step, newest first.
   device would be a wrong total.
 
 **What needs attention**
-- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
+- **Your check in "Vektor test" is open.**
 - A seventh tab (Knowledge, item 13) doesn't fit a phone with these labels. That needs another place
   then, for example Settings behind a gear, or Exercises becoming Knowledge.
 
