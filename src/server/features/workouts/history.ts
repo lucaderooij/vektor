@@ -23,7 +23,7 @@ export function decodeCursor(text: string): Cursor {
   }
 }
 
-/** Completed workouts, newest first, with exercise and set counts. */
+/** Completed workouts, newest first, with their routine, and exercise and set counts. */
 export async function listCompletedWorkouts(
   db: Db,
   userId: string,
@@ -38,9 +38,12 @@ export async function listCompletedWorkouts(
       startedAt: workouts.startedAt,
       endedAt: workouts.endedAt,
       timezone: workouts.timezone,
+      routineName: workouts.routineName,
       // Raw, fully qualified SQL: Drizzle leaves column names unqualified in single-table selects.
       exerciseCount: sql<number>`(
-        select count(*)::int from workout_exercises we where we.workout_id = "workouts"."id"
+        select count(distinct we.id)::int from workout_exercises we
+        inner join sets s on s.workout_exercise_id = we.id
+        where we.workout_id = "workouts"."id"
       )`,
       setCount: sql<number>`(
         select count(*)::int from sets s
@@ -69,6 +72,7 @@ export async function listCompletedWorkouts(
       startedAt: row.startedAt.toISOString(),
       endedAt: (row.endedAt ?? row.startedAt).toISOString(),
       timezone: row.timezone,
+      routineName: row.routineName,
       exerciseCount: row.exerciseCount,
       setCount: row.setCount,
     })),

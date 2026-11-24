@@ -7,7 +7,7 @@ import {
   workoutSetSchema,
 } from '../../../shared/workouts.ts';
 import { createApp } from '../../app.ts';
-import { exercises, workouts } from '../../db/schema.ts';
+import { exercises, routines, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { createTestDb } from '../../test/db.ts';
 
@@ -24,6 +24,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.delete(workouts);
+  await db.delete(routines);
   await db.delete(exercises);
 });
 
@@ -167,5 +168,43 @@ describe('PUT /api/workouts/:id/exercise-order', () => {
 
     expect(res.status).toBe(404);
     expect((await error(res)).message).toContain('Workout');
+  });
+});
+
+describe('a planned workout over HTTP', () => {
+  it('is started from a routine, with planned sets per exercise', async () => {
+    const id = randomUUID();
+    const exerciseId = randomUUID();
+    const routineId = randomUUID();
+    await call('POST', '/exercises', { id: exerciseId, name: 'Bench press' });
+    await call('POST', '/routines', { id: routineId, name: 'Push day' });
+
+    const started = await call('POST', '/workouts', {
+      id,
+      startedAt: '2026-11-24T08:00:00.000Z',
+      timezone: 'Europe/Amsterdam',
+      routine: { id: routineId, name: 'Push day' },
+    });
+    expect(started.status).toBe(201);
+    const plannedSets = [{ id: randomUUID(), weightKg: null, reps: 8, rir: 2 }];
+    const body = { id: randomUUID(), exerciseId, plannedSets };
+    expect((await call('POST', `/workouts/${id}/exercises`, body)).status).toBe(201);
+    expect((await call('POST', `/workouts/${id}/exercises`, body)).status).toBe(200);
+
+    const workout = workoutDetailSchema.parse(await (await call('GET', `/workouts/${id}`)).json());
+    expect(workout.routine).toEqual({ id: routineId, name: 'Push day' });
+    expect(workout.exercises.map((e) => e.plannedSets)).toEqual([plannedSets]);
+  });
+
+  it('refuses an empty plan', async () => {
+    const { workoutId } = await startedWorkoutWithExercise();
+
+    const res = await call('POST', `/workouts/${workoutId}/exercises`, {
+      id: randomUUID(),
+      exerciseId: randomUUID(),
+      plannedSets: [],
+    });
+
+    expect(res.status).toBe(400);
   });
 });

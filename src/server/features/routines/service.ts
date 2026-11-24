@@ -9,11 +9,10 @@ import type {
 import type { Schedule } from '../../../shared/schedule.ts';
 import { exercises, routineExercises, routines, routineSets } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
-import { rirFromRpe, rpeValue, weightValue } from '../../db/values.ts';
+import { plannedSetValues, toPlannedSet } from '../../db/values.ts';
 import { idConflict, notFound, pgErrorCode, UNIQUE_VIOLATION } from '../../problem.ts';
 
 type RoutineRow = typeof routines.$inferSelect;
-type SetRow = typeof routineSets.$inferSelect;
 
 /** A schedule from its columns; a check keeps exactly those of its kind filled. */
 function toSchedule(row: RoutineRow): Schedule {
@@ -40,25 +39,8 @@ function scheduleValues(schedule: Schedule) {
   };
 }
 
-function toPlannedSet(row: SetRow): PlannedSet {
-  return {
-    id: row.id,
-    weightKg: row.weightKg === null ? null : Number(row.weightKg),
-    reps: row.reps,
-    rir: rirFromRpe(row.rpe),
-  };
-}
-
 const setRows = (userId: string, routineExerciseId: string, sets: PlannedSet[]) =>
-  sets.map((set, position) => ({
-    id: set.id,
-    userId,
-    routineExerciseId,
-    position,
-    weightKg: set.weightKg === null ? null : weightValue(set.weightKg),
-    reps: set.reps,
-    rpe: rpeValue(set.rir),
-  }));
+  sets.map((set, position) => ({ ...plannedSetValues(set, position), userId, routineExerciseId }));
 
 /** The routines with their exercises and planned sets, in the rows' order. */
 async function details(db: Db, rows: RoutineRow[]): Promise<Routine[]> {

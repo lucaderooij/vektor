@@ -63,10 +63,26 @@ export const workouts = pgTable(
     endedAt: timestamp('ended_at', { withTimezone: true }),
     // IANA timezone the workout was logged in, e.g. Europe/Amsterdam.
     timezone: text('timezone').notNull(),
+    // The routine it was started from (Future 6), by its name then; the id goes when it is deleted.
+    routineId: uuid('routine_id'),
+    routineName: text('routine_name'),
     ...timestamps,
   },
   (t) => [
     unique('workouts_id_user_unique').on(t.id, t.userId),
+    // The migration clears only routine_id ("on delete set null (routine_id)"): Drizzle can't say
+    // that, and clearing user_id too would be refused.
+    foreignKey({
+      name: 'workouts_routine_fk',
+      columns: [t.routineId, t.userId],
+      foreignColumns: [routines.id, routines.userId],
+    }).onDelete('set null'),
+    index('workouts_routine_idx').on(t.routineId),
+    check(
+      'workouts_routine_name_length',
+      sql`${t.routineName} is null or char_length(${t.routineName}) between 1 and 80`,
+    ),
+    check('workouts_routine_named', sql`${t.routineId} is null or ${t.routineName} is not null`),
     uniqueIndex('workouts_one_in_progress_per_user')
       .on(t.userId)
       .where(sql`${t.endedAt} is null`),
@@ -126,6 +142,37 @@ export const sets = pgTable(
     check('sets_reps_valid', sql`${t.reps} >= 0`),
     check(
       'sets_rpe_valid',
+      sql`${t.rpe} is null or (${t.rpe} between 1 and 10 and ${t.rpe} * 2 = trunc(${t.rpe} * 2))`,
+    ),
+  ],
+);
+
+// What the routine planned for an exercise of a workout (Future 6): a copy, as in
+// `routine_sets`, so the workout keeps its plan when the routine changes or is deleted.
+export const plannedSets = pgTable(
+  'planned_sets',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    workoutExerciseId: uuid('workout_exercise_id').notNull(),
+    position: integer('position').notNull(),
+    weightKg: numeric('weight_kg', { precision: 8, scale: 4 }),
+    reps: integer('reps').notNull(),
+    rpe: numeric('rpe', { precision: 3, scale: 1 }),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: 'planned_sets_workout_exercise_fk',
+      columns: [t.workoutExerciseId, t.userId],
+      foreignColumns: [workoutExercises.id, workoutExercises.userId],
+    }).onDelete('cascade'),
+    index('planned_sets_workout_exercise_idx').on(t.workoutExerciseId),
+    check('planned_sets_position_valid', sql`${t.position} >= 0`),
+    check('planned_sets_weight_valid', sql`${t.weightKg} is null or ${t.weightKg} >= 0`),
+    check('planned_sets_reps_valid', sql`${t.reps} >= 1`),
+    check(
+      'planned_sets_rpe_valid',
       sql`${t.rpe} is null or (${t.rpe} between 1 and 10 and ${t.rpe} * 2 = trunc(${t.rpe} * 2))`,
     ),
   ],

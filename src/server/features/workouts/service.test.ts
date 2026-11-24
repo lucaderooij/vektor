@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OWNER_USER_ID } from '../../../shared/owner.ts';
-import { exercises, sets, users, workouts } from '../../db/schema.ts';
+import { exercises, plannedSets, routines, sets, users, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { ApiProblem } from '../../problem.ts';
 import { createTestDb } from '../../test/db.ts';
 import { createExercise } from '../exercises/service.ts';
+import { createRoutine, deleteRoutine, updateRoutine } from '../routines/service.ts';
 import {
   addSet,
   addWorkoutExercise,
@@ -36,6 +37,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.delete(workouts);
+  await db.delete(routines);
   await db.delete(exercises);
   await db.delete(users).where(sql`${users.id} <> ${OWNER_USER_ID}`);
 });
@@ -374,5 +376,169 @@ describe('finishing and discarding', () => {
 
     expect(await problemCode(getWorkout(db, owner, theirs))).toBe('not_found');
     expect(await problemCode(deleteWorkout(db, owner, theirs))).toBe('not_found');
+  });
+});
+
+describe('starting from a routine', () => {
+  async function routine(name = 'Push day', userId = owner) {
+    const id = randomUUID();
+    await createRoutine(db, userId, { id, name });
+    return id;
+  }
+
+  async function startFrom(routineId: string, name = 'Push day') {
+    const input = {
+      id: randomUUID(),
+      startedAt: START,
+      timezone: 'Europe/Amsterdam',
+      routine: { id: routineId, name },
+    };
+    return { input, ...(await startWorkout(db, owner, input)) };
+  }
+
+  it('keeps the routine and its name', async () => {
+    const routineId = await routine();
+    const { workout } = await startFrom(routineId);
+
+    expect(workout.routine).toEqual({ id: routineId, name: 'Push day' });
+    expect((await getActiveWorkout(db, owner))?.routine).toEqual(workout.routine);
+  });
+
+  it('is null for a free-form workout', async () => {
+    const id = await start();
+
+    expect((await getWorkout(db, owner, id)).routine).toBeNull();
+  });
+
+  it('keeps the name it started with, also when the routine is renamed or deleted', async () => {
+    const routineId = await routine();
+    const { workout } = await startFrom(routineId);
+
+    await updateRoutine(db, owner, routineId, { name: 'Chest day' });
+    expect((await getWorkout(db, owner, workout.id)).routine).toEqual({
+      id: routineId,
+      name: 'Push day',
+    });
+    await deleteRoutine(db, owner, routineId);
+    expect((await getWorkout(db, owner, workout.id)).routine).toEqual({
+      id: null,
+      name: 'Push day',
+    });
+  });
+
+  it('starts without the id when the routine is gone', async () => {
+    const { workout, created } = await startFrom(randomUUID());
+
+    expect(created).toBe(true);
+    expect(workout.routine).toEqual({ id: null, name: 'Push day' });
+  });
+
+  it("starts without the id of another user's routine", async () => {
+    const theirs = await routine('Push day', await otherUser());
+
+    expect((await startFrom(theirs)).workout.routine).toEqual({ id: null, name: 'Push day' });
+  });
+
+  it('is idempotent', async () => {
+    const { input, workout } = await startFrom(await routine());
+
+    expect(await startWorkout(db, owner, input)).toEqual({ workout, created: false });
+  });
+});
+
+describe('planned sets', () => {
+  const planned = (weightKg: number | null, reps: number, rir: number | null) => ({
+    id: randomUUID(),
+    weightKg,
+    reps,
+    rir,
+  });
+
+  it('come back in order, with open weight and effort', async () => {
+    const workoutId = await start();
+    const exerciseId = await exercise();
+    const id = randomUUID();
+    // 45 lb survives the round trip.
+    const plan = [planned(60, 12, 3), planned(20.4117, 8, 0.5), planned(null, 6, null)];
+
+    const added = await addWorkoutExercise(db, owner, workoutId, {
+      id,
+      exerciseId,
+      plannedSets: plan,
+    });
+
+    expect(added).toMatchObject({ created: true, workoutExercise: { plannedSets: plan } });
+    const [stored] = (await getWorkout(db, owner, workoutId)).exercises;
+    expect(stored).toMatchObject({ id, sets: [], plannedSets: plan });
+  });
+
+  it('are none for an exercise added without a plan', async () => {
+    const { workoutId } = await workoutWithExercise();
+
+    expect((await getWorkout(db, owner, workoutId)).exercises[0]?.plannedSets).toEqual([]);
+  });
+
+  it('are added once when the request is repeated', async () => {
+    const workoutId = await start();
+    const input = {
+      id: randomUUID(),
+      exerciseId: await exercise(),
+      plannedSets: [planned(80, 8, 2)],
+    };
+    const first = await addWorkoutExercise(db, owner, workoutId, input);
+
+    const second = await addWorkoutExercise(db, owner, workoutId, input);
+
+    expect(second).toEqual({ workoutExercise: first.workoutExercise, created: false });
+    expect(await db.select().from(plannedSets)).toHaveLength(1);
+  });
+
+  it('are added once when the request is repeated before the first is saved', async () => {
+    const workoutId = await start();
+    const input = {
+      id: randomUUID(),
+      exerciseId: await exercise(),
+      plannedSets: [planned(80, 8, 2)],
+    };
+
+    const answers = await Promise.all([
+      addWorkoutExercise(db, owner, workoutId, input),
+      addWorkoutExercise(db, owner, workoutId, input),
+    ]);
+
+    expect(answers.map((a) => a.created).sort()).toEqual([false, true]);
+    expect(answers[0].workoutExercise).toEqual(answers[1].workoutExercise);
+  });
+
+  it('refuse an id that is in use, and then nothing is added', async () => {
+    const workoutId = await start();
+    const exerciseId = await exercise();
+    const taken = planned(80, 8, 2);
+    await addWorkoutExercise(db, owner, workoutId, {
+      id: randomUUID(),
+      exerciseId,
+      plannedSets: [taken],
+    });
+
+    const again = addWorkoutExercise(db, owner, workoutId, {
+      id: randomUUID(),
+      exerciseId,
+      plannedSets: [planned(70, 8, 2), taken],
+    });
+
+    expect(await problemCode(again)).toBe('id_conflict');
+    expect((await getWorkout(db, owner, workoutId)).exercises).toHaveLength(1);
+    expect(await db.select().from(plannedSets)).toHaveLength(1);
+  });
+
+  it('are not sets that were done: a workout with only those cannot be finished', async () => {
+    const workoutId = await start();
+    await addWorkoutExercise(db, owner, workoutId, {
+      id: randomUUID(),
+      exerciseId: await exercise(),
+      plannedSets: [planned(80, 8, 2)],
+    });
+
+    expect(await problemCode(finishWorkout(db, owner, workoutId, START))).toBe('workout_empty');
   });
 });
