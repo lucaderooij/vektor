@@ -1,22 +1,6 @@
 import { z } from 'zod';
-import { KG_DECIMALS } from './units.ts';
-
-const hasAtMostDecimals = (decimals: number) => (value: number) =>
-  Math.abs(Math.round(value * 10 ** decimals) - value * 10 ** decimals) < 1e-9;
-
-/**
- * Added load in kg: 0 (bodyweight) to 999.75, up to 4 decimals, so a weight entered in pounds
- * keeps its value (see units.ts).
- */
-export const weightKgSchema = z.number().min(0).max(999.75).refine(hasAtMostDecimals(KG_DECIMALS));
-export const repsSchema = z.number().int().min(0).max(999);
-/** Reps in reserve, 0 (failure) to 9 in half steps; null when not recorded. */
-export const rirSchema = z
-  .number()
-  .min(0)
-  .max(9)
-  .refine((value) => Number.isInteger(value * 2))
-  .nullable();
+import { plannedSetSchema, plannedSetsSchema, routineNameSchema } from './routines.ts';
+import { repsSchema, rirSchema, weightKgSchema } from './set-values.ts';
 
 export const setInputSchema = z.object({
   weightKg: weightKgSchema,
@@ -31,6 +15,8 @@ export const startWorkoutSchema = z.object({
   id: z.uuid(),
   startedAt: z.iso.datetime({ offset: true }),
   timezone: z.string().min(1).max(64),
+  /** The routine it is started from; the name as it is now. */
+  routine: z.object({ id: z.uuid(), name: routineNameSchema }).optional(),
 });
 
 export const finishWorkoutSchema = z.object({
@@ -40,6 +26,8 @@ export const finishWorkoutSchema = z.object({
 export const addWorkoutExerciseSchema = z.object({
   id: z.uuid(),
   exerciseId: z.uuid(),
+  /** What the routine plans for it: copied, so the workout keeps its plan. */
+  plannedSets: plannedSetsSchema.optional(),
 });
 
 /** A new exercise order (workout exercise ids): see `applyOrder`. */
@@ -65,13 +53,20 @@ export const workoutExerciseSchema = z.object({
   name: z.string(),
   position: z.number().int(),
   sets: z.array(workoutSetSchema),
+  /** In order; none (or absent, from a version before Future 6): not planned. */
+  plannedSets: z.array(plannedSetSchema).optional(),
 });
+
+/** The routine a workout was started from, by its name then; without an id once it is gone. */
+export const workoutRoutineSchema = z.object({ id: z.uuid().nullable(), name: z.string() });
 
 export const workoutDetailSchema = z.object({
   id: z.uuid(),
   startedAt: z.iso.datetime({ offset: true }),
   endedAt: z.iso.datetime({ offset: true }).nullable(),
   timezone: z.string(),
+  /** Null (or absent, from a version before Future 6): a free-form workout. */
+  routine: workoutRoutineSchema.nullable().optional(),
   exercises: z.array(workoutExerciseSchema),
 });
 
@@ -81,6 +76,7 @@ export type SetInput = z.infer<typeof setInputSchema>;
 export type SetPatch = z.infer<typeof updateSetSchema>;
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
+export type WorkoutRoutine = z.infer<typeof workoutRoutineSchema>;
 export type WorkoutDetail = z.infer<typeof workoutDetailSchema>;
 
 export const workoutSummarySchema = z.object({
@@ -88,6 +84,9 @@ export const workoutSummarySchema = z.object({
   startedAt: z.iso.datetime({ offset: true }),
   endedAt: z.iso.datetime({ offset: true }),
   timezone: z.string(),
+  /** Null (or absent, from a version before Future 6): a free-form workout. */
+  routineName: z.string().nullable().optional(),
+  /** Exercises that have sets: a planned one nobody did isn't one that was done. */
   exerciseCount: z.number().int(),
   setCount: z.number().int(),
 });

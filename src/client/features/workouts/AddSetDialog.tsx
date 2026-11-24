@@ -5,7 +5,7 @@ import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { useLogSet } from './api.ts';
-import { startingDraft } from './draft.ts';
+import { nextSet } from './session.ts';
 import { SetFields, type SetDraft } from './SetFields.tsx';
 
 interface Props {
@@ -22,7 +22,7 @@ export function AddSetDialog({ workoutId, exercise, lastTime, returnFocusRef, on
   const logSet = useLogSet();
   const [setId] = useState(() => crypto.randomUUID());
   const [edited, setEdited] = useState<SetDraft | null>(null);
-  const draft = edited ?? startingDraft(exercise.sets, lastTime);
+  const draft = edited ?? nextSet(exercise, lastTime);
 
   return (
     <Dialog

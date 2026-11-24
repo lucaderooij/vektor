@@ -132,6 +132,21 @@ describe('listLastTimes', () => {
     expect(last?.workoutId).toBe(withSets.id);
   });
 
+  it('is not what was planned', async () => {
+    const bench = await exercise('Bench press');
+    const { id } = await workout(OLDER, [[bench, [[75, 8, null]]]], { open: true });
+    await addWorkoutExercise(db, owner, id, {
+      id: randomUUID(),
+      exerciseId: bench,
+      plannedSets: [{ id: randomUUID(), weightKg: 100, reps: 5, rir: 0 }],
+    });
+    await finishWorkout(db, owner, id, NEWER);
+
+    expect((await listLastTimes(db, owner))[0]?.sets).toEqual([
+      { weightKg: 75, reps: 8, rir: null },
+    ]);
+  });
+
   it('joins the sets in workout order when the exercise appears twice', async () => {
     const bench = await exercise('Bench press');
     const heavy: SetRow[] = [

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { scheduleSchema } from './schedule.ts';
-import { repsSchema, rirSchema, weightKgSchema } from './workouts.ts';
+import { repsSchema, rirSchema, weightKgSchema } from './set-values.ts';
 
 /** Routine names: trimmed, 1–80 characters. Not unique, so a name is never refused on sync. */
 export const routineNameSchema = z.string().trim().min(1).max(80);

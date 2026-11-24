@@ -5,6 +5,7 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import type { Routine } from '../../../shared/routines.ts';
 import {
   activeWorkoutSchema,
   lastTimesSchema,
@@ -29,6 +30,7 @@ import { useOutbox } from '../../sync/useOutbox.ts';
 import { useQueuedAction } from '../../sync/useQueuedAction.ts';
 import { useExercises } from '../exercises/api.ts';
 import { chooseExercise, type ExerciseChoice } from '../exercises/choose.ts';
+import { startOps } from './start.ts';
 
 /*
  * Queries hold the server's data only. The read hooks below lay this device's changes over
@@ -160,22 +162,12 @@ export function useLastTimes(): LastTime[] | undefined {
 
 const now = () => new Date().toISOString();
 
+/** Starts a workout from a routine, or (null) a free-form one. */
 export function useStartWorkout() {
-  return useQueuedAction<undefined, string>(() => {
-    const workoutId = crypto.randomUUID();
-    return {
-      ops: [
-        {
-          type: 'startWorkout',
-          workoutId,
-          startedAt: now(),
-          // A workout needs one; a device that reports none counts as UTC.
-          timezone: deviceTimezone() ?? 'UTC',
-        },
-      ],
-      result: workoutId,
-    };
-  });
+  return useQueuedAction((routine: Routine | null) =>
+    // A workout needs a timezone; a device that reports none counts as UTC.
+    startOps(routine, { startedAt: now(), timezone: deviceTimezone() ?? 'UTC' }),
+  );
 }
 
 export function useFinishWorkout() {

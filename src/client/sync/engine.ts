@@ -31,7 +31,12 @@ export function toRequest(op: Op): Request {
       return {
         method: 'POST',
         path: '/workouts',
-        body: { id: op.workoutId, startedAt: op.startedAt, timezone: op.timezone },
+        body: {
+          id: op.workoutId,
+          startedAt: op.startedAt,
+          timezone: op.timezone,
+          ...(op.routine ? { routine: op.routine } : {}),
+        },
       };
     case 'finishWorkout':
       return { method: 'PATCH', path: `/workouts/${op.workoutId}`, body: { endedAt: op.endedAt } };
@@ -43,7 +48,11 @@ export function toRequest(op: Op): Request {
       return {
         method: 'POST',
         path: `/workouts/${op.workoutId}/exercises`,
-        body: { id: op.workoutExerciseId, exerciseId: op.exerciseId },
+        body: {
+          id: op.workoutExerciseId,
+          exerciseId: op.exerciseId,
+          ...(op.plannedSets ? { plannedSets: op.plannedSets } : {}),
+        },
       };
     case 'removeWorkoutExercise':
       return {

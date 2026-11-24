@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
-import { addDays, type Schedule } from '../../../shared/schedule.ts';
-import { displayLocale, workoutDate } from '../workouts/format.ts';
+import type { Routine } from '../../../shared/routines.ts';
+import { addDays, nextOccurrence, type Schedule } from '../../../shared/schedule.ts';
+import { displayLocale, formatReps, workoutDate } from '../workouts/format.ts';
 
 const noon = (date: string) => `${date}T12:00:00Z`;
 
@@ -36,4 +37,35 @@ export function dayText(date: string, today: string, t: TFunction, language: str
   if (date === today) return t('routines.today');
   if (date === addDays(today, 1)) return t('routines.tomorrow');
   return workoutDate(noon(date), 'UTC', language, new Date(noon(today)));
+}
+
+/** Planned sets in one line: "3 sets planned · 80 × 8"; equal neighbours once. */
+export function plannedText(
+  sets: { weightKg: number | null; reps: number }[],
+  weight: (kg: number) => string,
+  t: TFunction,
+): string {
+  const texts = sets.map(({ weightKg, reps }) =>
+    weightKg === null
+      ? `${formatReps(reps)} ${t('routines.repsWord', { count: reps })}`
+      : `${weight(weightKg)} × ${formatReps(reps)}`,
+  );
+  return t('workout.plannedSummary', {
+    count: sets.length,
+    sets: texts.filter((text, n) => text !== texts[n - 1]).join(', '),
+  });
+}
+
+/** A routine in one line: "3 exercises · Next: today". */
+export function routineSummary(
+  routine: Routine,
+  today: string,
+  t: TFunction,
+  language: string,
+): string {
+  const next = nextOccurrence(routine.schedule, today);
+  return [
+    t('routines.exercises', { count: routine.exercises.length }),
+    ...(next === null ? [] : [t('routines.next', { day: dayText(next, today, t, language) })]),
+  ].join(' · ');
 }

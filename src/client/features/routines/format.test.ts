@@ -1,7 +1,7 @@
 import { createInstance, type Resource } from 'i18next';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dayText, scheduleText } from './format.ts';
+import { dayText, plannedText, scheduleText } from './format.ts';
 
 const strings = (language: string) =>
   JSON.parse(
@@ -52,5 +52,30 @@ describe('dayText', () => {
 
   it('adds the year when it is another one', () => {
     expect(dayText('2027-01-04', '2026-11-24', en, 'en')).toMatch(/Mon,? 4 Jan 2027/);
+  });
+});
+
+describe('plannedText', () => {
+  const kg = (value: number) => String(value);
+  const set = (weightKg: number | null, reps: number) => ({ weightKg, reps });
+
+  it('gives equal sets once', () => {
+    expect(plannedText([set(80, 8), set(80, 8), set(80, 8)], kg, en)).toBe(
+      '3 sets planned · 80 × 8',
+    );
+    expect(plannedText([set(80, 8)], kg, en)).toBe('1 set planned · 80 × 8');
+    expect(plannedText([set(80, 8), set(80, 8)], kg, nl)).toBe('2 sets gepland · 80 × 8');
+  });
+
+  it('gives differing sets in order', () => {
+    expect(plannedText([set(60, 10), set(70, 8), set(70, 8), set(60, 10)], kg, en)).toBe(
+      '4 sets planned · 60 × 10, 70 × 8, 60 × 10',
+    );
+  });
+
+  it('gives only the reps where the weight is open', () => {
+    expect(plannedText([set(null, 8), set(null, 1)], kg, en)).toBe(
+      '2 sets planned · 8 reps, 1 rep',
+    );
   });
 });

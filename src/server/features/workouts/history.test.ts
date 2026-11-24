@@ -61,6 +61,35 @@ describe('listCompletedWorkouts', () => {
     expect(page.nextCursor).toBeNull();
   });
 
+  it('counts only the exercises that have sets', async () => {
+    await completed('2026-11-20T08:00:00.000Z', [2, 0, 1]);
+
+    const page = await listCompletedWorkouts(db, owner, null);
+
+    expect(page.workouts.map((w) => [w.exerciseCount, w.setCount])).toEqual([[2, 3]]);
+  });
+
+  it('names the routine a workout was started from', async () => {
+    await completed('2026-11-20T08:00:00.000Z');
+    const id = randomUUID();
+    const exerciseId = randomUUID();
+    const weId = randomUUID();
+    await createExercise(db, owner, { id: exerciseId, name: 'Lift' });
+    await startWorkout(db, owner, {
+      id,
+      startedAt: '2026-11-21T08:00:00.000Z',
+      timezone: 'Europe/Amsterdam',
+      routine: { id: randomUUID(), name: 'Push day' },
+    });
+    await addWorkoutExercise(db, owner, id, { id: weId, exerciseId });
+    await addSet(db, owner, weId, { id: randomUUID(), weightKg: 50, reps: 5, rir: null });
+    await finishWorkout(db, owner, id, '2026-11-21T09:00:00.000Z');
+
+    const page = await listCompletedWorkouts(db, owner, null);
+
+    expect(page.workouts.map((w) => w.routineName)).toEqual(['Push day', null]);
+  });
+
   it('leaves out the workout in progress and other users', async () => {
     const done = await completed('2026-11-20T08:00:00.000Z');
     await completed(

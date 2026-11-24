@@ -4,7 +4,8 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 
 **Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
-editing) and Future 5 (routine builder tab) are built. Next: Future 6, planned workouts.
+editing), Future 5 (routine builder tab) and Future 6 (planned workouts) are built. Next: Future 7,
+the Home tab.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -196,7 +197,7 @@ Done when:
 - [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
 - [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-24.
 
-### 6. Workout session: planned workouts
+### 6. Workout session: planned workouts ✓
 Start a workout from a routine:
 - the session screen lists all planned exercises (name, planned sets, weight, reps);
 - the active exercise shows its planned sets, pre-filled from the plan and last time (item 4),
@@ -204,6 +205,22 @@ Start a workout from a routine:
 
 **Drawings** of exercises come from the knowledge base (item 13). Until then the screen shows
 none.
+
+Design: `docs/superpowers/specs/2026-11-24-future-6-planned-workouts-design.md`. Plan:
+`docs/superpowers/plans/2026-11-24-future-6-planned-workouts.md`.
+
+Done when:
+- [x] A workout is started from a routine, on its screen and from Workouts (today's first), lists
+      the planned exercises under the progress bar, and is logged against the plan, set by set and
+      exercise by exercise; the server has both. End-to-end on iPhone, Android and desktop
+      viewports.
+- [x] Sets start from the plan and, where it is open, from last time or today's changed value
+      (unit tests; end-to-end).
+- [x] The plan stays when the routine is changed or deleted (end-to-end).
+- [x] A workout started from a routine with the server unreachable survives reopening the app and
+      syncs, also when the routine was deleted meanwhile (end-to-end).
+- [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
+- [ ] The owner checks it in the installed app on the iPhone.
 
 ### 7. Home tab
 - Week days at the top, with planned sessions marked and today highlighted.

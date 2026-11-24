@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm';
 import { applyOrder } from '../../../shared/order.ts';
+import type { PlannedSet } from '../../../shared/routines.ts';
 import type {
   SetInput,
   SetPatch,
@@ -7,9 +8,22 @@ import type {
   WorkoutExercise,
   WorkoutSet,
 } from '../../../shared/workouts.ts';
-import { exercises, sets, workoutExercises, workouts } from '../../db/schema.ts';
+import {
+  exercises,
+  plannedSets,
+  routines,
+  sets,
+  workoutExercises,
+  workouts,
+} from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
-import { rirFromRpe, rpeValue, weightValue } from '../../db/values.ts';
+import {
+  plannedSetValues,
+  rirFromRpe,
+  rpeValue,
+  toPlannedSet,
+  weightValue,
+} from '../../db/values.ts';
 import { ApiProblem, idConflict, notFound, pgErrorCode, UNIQUE_VIOLATION } from '../../problem.ts';
 
 type WorkoutRow = typeof workouts.$inferSelect;
@@ -46,28 +60,34 @@ async function detail(db: Db, row: WorkoutRow): Promise<WorkoutDetail> {
     .where(eq(workoutExercises.workoutId, row.id))
     .orderBy(asc(workoutExercises.position));
 
+  const ids = exerciseRows.map((e) => e.id);
   const setRows =
-    exerciseRows.length === 0
+    ids.length === 0
       ? []
       : await db
           .select()
           .from(sets)
-          .where(
-            inArray(
-              sets.workoutExerciseId,
-              exerciseRows.map((e) => e.id),
-            ),
-          )
+          .where(inArray(sets.workoutExerciseId, ids))
           .orderBy(asc(sets.position));
+  const plannedRows =
+    ids.length === 0
+      ? []
+      : await db
+          .select()
+          .from(plannedSets)
+          .where(inArray(plannedSets.workoutExerciseId, ids))
+          .orderBy(asc(plannedSets.position));
 
   return {
     id: row.id,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt?.toISOString() ?? null,
     timezone: row.timezone,
+    routine: row.routineName === null ? null : { id: row.routineId, name: row.routineName },
     exercises: exerciseRows.map((e) => ({
       ...e,
       sets: setRows.filter((s) => s.workoutExerciseId === e.id).map(toSet),
+      plannedSets: plannedRows.filter((s) => s.workoutExerciseId === e.id).map(toPlannedSet),
     })),
   };
 }
@@ -113,11 +133,19 @@ function inProgress(activeWorkoutId: string) {
   });
 }
 
-/** Idempotent: the same id again returns the existing workout. One in progress per user. */
+/**
+ * Idempotent: the same id again returns the existing workout. One in progress per user. A routine
+ * that is gone by now (it may have been started offline) doesn't stop it.
+ */
 export async function startWorkout(
   db: Db,
   userId: string,
-  input: { id: string; startedAt: string; timezone: string },
+  input: {
+    id: string;
+    startedAt: string;
+    timezone: string;
+    routine?: { id: string; name: string } | undefined;
+  },
 ): Promise<{ workout: WorkoutDetail; created: boolean }> {
   const [existing] = await db.select().from(workouts).where(eq(workouts.id, input.id));
   if (existing) {
@@ -129,16 +157,30 @@ export async function startWorkout(
   if (active) throw inProgress(active.id);
 
   try {
-    const [row] = await db
-      .insert(workouts)
-      .values({
-        id: input.id,
-        userId,
-        startedAt: new Date(input.startedAt),
-        timezone: input.timezone,
-      })
-      .returning();
-    if (!row) throw new Error('Insert returned no row');
+    const row = await db.transaction(async (tx) => {
+      const { routine } = input;
+      // Locked, so it can't be deleted before the workout refers to it.
+      const [known] = routine
+        ? await tx
+            .select({ id: routines.id })
+            .from(routines)
+            .where(and(eq(routines.id, routine.id), eq(routines.userId, userId)))
+            .for('key share')
+        : [];
+      const [inserted] = await tx
+        .insert(workouts)
+        .values({
+          id: input.id,
+          userId,
+          startedAt: new Date(input.startedAt),
+          timezone: input.timezone,
+          routineId: known?.id ?? null,
+          routineName: routine?.name ?? null,
+        })
+        .returning();
+      if (!inserted) throw new Error('Insert returned no row');
+      return inserted;
+    });
     return { workout: await detail(db, row), created: true };
   } catch (error) {
     // Two starts racing: the partial unique index lets only one through.
@@ -195,56 +237,73 @@ export async function deleteWorkout(db: Db, userId: string, id: string): Promise
   if (deleted.length === 0) throw notFound('Workout');
 }
 
+/** The workout exercise with this id, when it is in this workout; elsewhere the id is refused. */
+async function sentBefore(
+  db: Db,
+  userId: string,
+  workoutId: string,
+  id: string,
+): Promise<WorkoutExercise | null> {
+  const [row] = await db.select().from(workoutExercises).where(eq(workoutExercises.id, id));
+  if (!row) return null;
+  if (row.userId !== userId || row.workoutId !== workoutId) throw idConflict();
+  const { exercises: all } = await getWorkout(db, userId, workoutId);
+  return all.find((e) => e.id === id) ?? null;
+}
+
+/** Adds an exercise at the end, with its planned sets when it comes from a routine. */
 export async function addWorkoutExercise(
   db: Db,
   userId: string,
   workoutId: string,
-  input: { id: string; exerciseId: string },
+  input: { id: string; exerciseId: string; plannedSets?: PlannedSet[] | undefined },
 ): Promise<{ workoutExercise: WorkoutExercise; created: boolean }> {
   await ownedWorkout(db, userId, workoutId);
 
   // The database's ownership keys can't cover exercises (library exercises have no owner),
   // so the service checks that the exercise is the user's.
   const [exercise] = await db
-    .select({ id: exercises.id, name: exercises.name })
+    .select({ id: exercises.id })
     .from(exercises)
     .where(and(eq(exercises.id, input.exerciseId), eq(exercises.userId, userId)));
   if (!exercise) throw notFound('Exercise');
 
-  const [existing] = await db
-    .select()
-    .from(workoutExercises)
-    .where(eq(workoutExercises.id, input.id));
-  if (existing) {
-    if (existing.userId !== userId || existing.workoutId !== workoutId) throw idConflict();
-    const full = (await getWorkout(db, userId, workoutId)).exercises.find((e) => e.id === input.id);
-    if (!full) throw notFound('Workout exercise');
-    return { workoutExercise: full, created: false };
+  const sent = await sentBefore(db, userId, workoutId, input.id);
+  if (sent) return { workoutExercise: sent, created: false };
+
+  try {
+    await db.transaction(async (tx) => {
+      const [last] = await tx
+        .select({ position: max(workoutExercises.position) })
+        .from(workoutExercises)
+        .where(eq(workoutExercises.workoutId, workoutId));
+      await tx.insert(workoutExercises).values({
+        id: input.id,
+        userId,
+        workoutId,
+        exerciseId: exercise.id,
+        position: (last?.position ?? -1) + 1,
+      });
+      if (input.plannedSets) {
+        await tx.insert(plannedSets).values(
+          input.plannedSets.map((set, position) => ({
+            ...plannedSetValues(set, position),
+            userId,
+            workoutExerciseId: input.id,
+          })),
+        );
+      }
+    });
+  } catch (error) {
+    if (pgErrorCode(error) !== UNIQUE_VIOLATION) throw error;
+    // The same exercise, sent again while the first was still being saved?
+    const saved = await sentBefore(db, userId, workoutId, input.id);
+    if (saved) return { workoutExercise: saved, created: false };
+    throw idConflict();
   }
-
-  const [last] = await db
-    .select({ position: max(workoutExercises.position) })
-    .from(workoutExercises)
-    .where(eq(workoutExercises.workoutId, workoutId));
-  const position = (last?.position ?? -1) + 1;
-
-  await db.insert(workoutExercises).values({
-    id: input.id,
-    userId,
-    workoutId,
-    exerciseId: exercise.id,
-    position,
-  });
-  return {
-    workoutExercise: {
-      id: input.id,
-      exerciseId: exercise.id,
-      name: exercise.name,
-      position,
-      sets: [],
-    },
-    created: true,
-  };
+  const added = await sentBefore(db, userId, workoutId, input.id);
+  if (!added) throw notFound('Workout exercise');
+  return { workoutExercise: added, created: true };
 }
 
 export async function removeWorkoutExercise(

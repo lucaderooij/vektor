@@ -2,6 +2,42 @@
 
 One entry per completed step, newest first.
 
+## Future 6 — Planned workouts (2026-11-24)
+
+**What changed**
+- **Start a workout from a routine:** on the routine's screen, or on Workouts with "Start from a
+  routine", where the ones planned for today come first.
+- **The session lists every planned exercise** with its sets, weight and reps, under a thin progress
+  bar: a segment per exercise that fills per set.
+- **The open exercise shows its planned sets** as dashed cells. Each set starts from the plan, so a
+  set that went as planned is one tap on Log set.
+- **All planned sets done:** "Next: Squat" takes you on, or "Add set" adds one more. When nothing is
+  left, Finish workout turns orange.
+- **The workout keeps its plan**, also when you change or delete the routine later.
+- History shows the routine's name.
+- Works offline like everything else, in kg or lb, RIR or RPE, English and Dutch.
+
+**How to see it**
+- Open Vektor → Routines → a routine → Start workout.
+
+**How it was tested**
+- New unit and API tests, and 9 end-to-end tests on iPhone, Android and desktop viewports, with axe
+  in both themes. One pins a hazard I found while building: after the very last set, a double tap on
+  Log set would have hit Finish workout.
+
+**Calls I made (tell me if you want them different)**
+- A weight or effort you left open starts from last time's same set. Once you change it today, the
+  next open sets follow today's.
+- What the plan does say always wins: if you lift less on set 1, set 2 still starts at its planned
+  weight.
+- Nothing opens by itself: after the last planned set you tap Next.
+- You can finish with planned sets left, without a question.
+- History counts only exercises that have sets, so a planned one you skipped doesn't count.
+- The plan can't be changed during a workout, and today's values don't change the routine.
+
+**What needs attention**
+- Please check it in the installed app on your iPhone.
+
 ## Future 5 — Routine builder tab (2026-11-24)
 
 **What changed**

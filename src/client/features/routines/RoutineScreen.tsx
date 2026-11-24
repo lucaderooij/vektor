@@ -18,6 +18,8 @@ import { ExercisePickerDialog } from '../exercises/ExercisePickerDialog.tsx';
 import { ReorderDialog } from '../exercises/ReorderDialog.tsx';
 import { ActionRow } from '../workouts/ActionRow.tsx';
 import { exerciseLetter } from '../workouts/format.ts';
+import { AddSetCell } from '../workouts/OpenExercise.tsx';
+import { StartOrResume } from '../workouts/StartOrResume.tsx';
 import {
   useAddRoutineExercise,
   useDeleteRoutine,
@@ -107,6 +109,8 @@ function Builder({ routine }: { routine: Routine }) {
         title={routine.name}
         meta={t('routines.exercises', { count: routine.exercises.length })}
       />
+
+      {routine.exercises.length > 0 && <StartOrResume routine={routine} />}
 
       <button
         type="button"
@@ -326,17 +330,12 @@ function PlannedExercise({
           />
         ))}
         {exercise.sets.length < MAX_PLANNED_SETS && (
-          <button
-            type="button"
-            aria-label={t('workout.addSetTo', { name: exercise.name })}
-            onClick={() => {
+          <AddSetCell
+            name={exercise.name}
+            onAdd={() => {
               plan.change(withSetAdded);
             }}
-            className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-sm border border-line px-1 text-center text-violet hover:border-control"
-          >
-            <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span className="text-[11px] font-medium">{t('workout.addSet')}</span>
-          </button>
+          />
         )}
       </div>
       {plan.error !== null && (

@@ -5,6 +5,7 @@ import { OWNER_USER_ID } from '../../shared/owner.ts';
 import { createTestDb } from '../test/db.ts';
 import {
   exercises,
+  plannedSets,
   routineExercises,
   routines,
   routineSets,
@@ -296,5 +297,83 @@ describe('routines', () => {
     expect(await db.select().from(routineExercises)).toHaveLength(0);
     expect(await db.select().from(routineSets)).toHaveLength(0);
     expect(await db.select().from(exercises)).toHaveLength(1);
+  });
+});
+
+describe('planned workouts', () => {
+  async function addRoutine(owner = userId) {
+    const id = randomUUID();
+    await db.insert(routines).values({ id, userId: owner, name: 'Push day' });
+    return id;
+  }
+
+  const startedFrom = (routineId: string | null, routineName: string | null) => ({
+    id: randomUUID(),
+    userId,
+    startedAt: new Date('2026-11-24T08:00:00Z'),
+    timezone: 'Europe/Amsterdam',
+    routineId,
+    routineName,
+  });
+
+  it('keeps the workout, its user and its name when the routine is deleted', async () => {
+    const routineId = await addRoutine();
+    await db.insert(workouts).values(startedFrom(routineId, 'Push day'));
+
+    await db.delete(routines).where(eq(routines.id, routineId));
+
+    expect(await db.select().from(workouts)).toMatchObject([
+      { userId, routineId: null, routineName: 'Push day' },
+    ]);
+  });
+
+  it("rejects another user's routine", async () => {
+    const theirs = await addRoutine(await addUser());
+
+    await expect(db.insert(workouts).values(startedFrom(theirs, 'Push day'))).rejects.toThrow();
+  });
+
+  it('rejects a routine without its name, and an empty or too long name', async () => {
+    const routineId = await addRoutine();
+
+    for (const name of [null, '', 'a'.repeat(81)]) {
+      await expect(db.insert(workouts).values(startedFrom(routineId, name))).rejects.toThrow();
+    }
+  });
+
+  function planned(workoutExerciseId: string, overrides = {}) {
+    return { id: randomUUID(), userId, workoutExerciseId, position: 0, reps: 8, ...overrides };
+  }
+
+  it('leaves weight and effort open, and goes with the workout exercise', async () => {
+    const { workoutExerciseId } = await finishedWorkoutWithExercise();
+    await db.insert(plannedSets).values(planned(workoutExerciseId));
+    expect(await db.select().from(plannedSets)).toMatchObject([{ weightKg: null, rpe: null }]);
+
+    await db.delete(workoutExercises).where(eq(workoutExercises.id, workoutExerciseId));
+
+    expect(await db.select().from(plannedSets)).toHaveLength(0);
+  });
+
+  it.each([
+    ['0 reps', { reps: 0 }],
+    ['a negative weight', { weightKg: '-1' }],
+    ['RPE not in half points', { rpe: '7.3' }],
+    ['a negative position', { position: -1 }],
+  ])('rejects a planned set with %s', async (_label, overrides) => {
+    const { workoutExerciseId } = await finishedWorkoutWithExercise();
+
+    await expect(
+      db.insert(plannedSets).values(planned(workoutExerciseId, overrides)),
+    ).rejects.toThrow();
+  });
+
+  it('rejects a planned set owned by a different user than its workout exercise', async () => {
+    const { workoutExerciseId } = await finishedWorkoutWithExercise();
+    const other = await addUser();
+
+    await expect(
+      db.insert(plannedSets).values(planned(workoutExerciseId, { userId: other })),
+    ).rejects.toThrow();
   });
 });
