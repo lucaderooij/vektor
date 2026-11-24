@@ -37,7 +37,7 @@ One entry per completed step, newest first.
 - Finishing a workout still goes to Workouts, not to Home.
 
 **What needs attention**
-- Your check in "Vektor test".
+- Nothing. **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
 
 ## Process — Vektor test first (2026-11-24)
 
