@@ -5,40 +5,54 @@ One entry per completed step, newest first.
 ## Future 8 — Progress tab: totals (2026-11-24)
 
 **What changed**
-- **A Progress tab**, before Settings.
-- **Totals:** time spent, completed workouts and completed volume, of all time, this year or this
-  month.
+- **A Progress tab**, before Settings, with four metrics beside each other: time, workouts, volume and
+  average volume per session (your change).
+- **Tapping them opens a totals page**, which isn't in the navigation bar (your change). There you
+  choose the period: all time, year, month or the last 30 days. It is saved, and Progress shows it.
+- **Date range** on that page adds up exactly the days you enter, from and to. Progress never shows it.
+- **A total volume from 100 000 is shown in thousands** on Progress (103k). The totals page is exact.
 - Works offline, counts what isn't synced yet, in kg or lb, English and Dutch.
-- **Six tabs in the bar.** They are as wide as their labels now, and on screens narrower than 400 px
-  the labels are a little smaller (11 px, under 340 px 10 px). On your iPhone (402 px) they stay 12 px.
+- **Six tabs in the bar,** as wide as their labels.
 
 **How to see it**
-- Open Vektor → Progress, and choose All time, Year or Month.
+- Open Vektor → Progress, and tap the totals.
 
 **How it was tested**
-- 41 new unit and API tests, and 18 end-to-end tests on iPhone, Android and desktop viewports, with
+- 87 new unit and API tests, and 24 end-to-end tests on iPhone, Android and desktop viewports, with
   axe in both themes and at 320 px.
-- I broke the app on purpose in 21 places; the tests caught each one.
-- All local tests pass: 694 unit and API tests, 405 end-to-end (6 skipped: each is for other
-  devices than the one it skips).
+- I broke the app on purpose in 48 places. One break wasn't caught at first (leaving a date range by
+  choosing a period); now all are.
+- All local tests pass (Windows): 740 unit and API tests, 423 end-to-end (6 skipped: each is for other
+  devices than the one it skips). One earlier run of the new tests hung in the iPhone browser and was
+  run again: a known fault of that browser on Windows.
 - Ten years of workouts add up in a moment: making a date formatter per workout took over a second in
   the iPhone's browser engine, so they are kept.
 
 **Calls I made (tell me if you want them different)**
-- The plan names no period, so you choose one: all time, this year or this month. The week is on Home.
-  The tab starts at All time each time you open it.
+- Average = volume ÷ completed workouts, those of bodyweight only too (they count as 0).
+- The last 30 days are today and the 29 days before it.
+- The period is saved per user, like the settings, so it is the same on every device.
+- On Progress the time is in whole hours (minutes under an hour); exact on the totals page.
+- "k" is rounded to the nearest thousand, also above a million (1 248k). Only the total volume is
+  shortened, and only on Progress; Home stays exact.
+- Where the four metrics don't fit in a row (small phones, long numbers) they are two and two.
+- A date range starts as the period you were looking at, until today.
 - Completed workouts are all workouts, free-form too. One in progress doesn't count yet.
 - Time is each workout's time as History shows it. A workout you finished late counts its whole time;
   start and end can't be corrected.
-- Volume is the same as on Home (weight × reps, bodyweight 0, McBride et al. 2009).
-- The month and year are by each workout's own date, as History shows it.
 - Until the server's totals were loaded once, the figures are "–": only the workouts finished on this
   device would be a wrong total.
 
 **What needs attention**
 - **Your check in "Vektor test" is open.**
-- A seventh tab (Knowledge, item 13) doesn't fit a phone with these labels. That needs another place
-  then, for example Settings behind a gear, or Exercises becoming Knowledge.
+- **It can't be validated yet.** The first validation failed: the Dutch labels of six tabs are too close
+  together under 360 px on Linux (2.6 to 3.2 px, where the tests ask for 3.5 to 4). I had measured them
+  on Windows only. You chose to remove the Workouts tab instead of changing the labels, so this is
+  merged and deployed after that.
+- One small migration adds a setting with a default; it loses no data, and `--rollback` works. A period
+  chosen but not synced before a rollback is refused by the version before.
+- In that validation an older test (a notice's first half second, on iPhone) failed once and passed on
+  its retry, as it did before.
 
 ## Fix — The workout screen no longer goes blank after a reload (2026-11-24)
 

@@ -283,6 +283,15 @@ test('a date range is analysed, and never shown on Progress', async ({ page, req
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expectFigures(page, '61 h 40 min', '1', '100500 kg', '100500 kg');
 
+  // A period leaves it, also the one that was saved all along.
+  await choose(page, 'Month');
+  await expect(from).toHaveCount(0);
+  await expectFigures(page, '50 min', '1', '12600 kg', '12600 kg');
+  await choose(page, 'Date range');
+  await expect(from).toHaveValue('2027-03-01');
+  await from.fill('2027-02-09');
+  await expectFigures(page, '63 h 30 min', '3', '114100 kg', '38033 kg');
+
   await tab(page, 'Progress').click();
   await expectMetrics(page, 'March 2027', '50 min', '1', '12600 kg', '12600 kg');
   await metrics(page).click();

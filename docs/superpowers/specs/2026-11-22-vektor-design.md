@@ -242,7 +242,7 @@ DESIGN.md); the text below is structure only.
 - **Routines (Future 5):** the second tab: routines by name with their next day; a routine's repeat (none, days of the week, every n days) and exercises with planned sets (weight and effort may be left open); see `docs/superpowers/specs/2026-11-24-future-5-routines-design.md`.
 - **Planned workouts (Future 6):** a workout started from a routine, on its screen or from Workouts; the planned exercises listed under a segmented progress bar, each set started from the plan and last time; see `docs/superpowers/specs/2026-11-24-future-6-planned-workouts-design.md`.
 - **Home (Future 7):** the first tab and the page the app opens on; see `docs/superpowers/specs/2026-11-24-future-7-home-design.md`.
-- **Progress, totals (Future 8):** time spent, completed workouts and volume, of all time, this year or this month; see `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`.
+- **Progress, totals (Future 8):** time spent, completed workouts, volume and average volume per session; a totals page (`/totals`, not in the navigation) chooses the period, saved as a setting, or a date range; see `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`.
 - Touch targets ≥ 44 px, WCAG 2.2 AA, usable one-handed.
 - *(Builder's call:)* +/− steps are 2.5 kg for weight, 1 for reps, 0.5 for RIR; any value can
   also be typed. A new set is pre-filled with the previous set of the same exercise in this

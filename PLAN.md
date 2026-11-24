@@ -250,20 +250,35 @@ Done when:
 - [x] The owner checks it in "Vektor test" on the iPhone (2026-11-24: passed).
 
 ### 8. Progress tab: totals
-The Progress tab, starting with totals: time spent, completed workouts, completed volume.
+The Progress tab, starting with totals: time spent, completed workouts, completed volume and average
+volume per session, beside each other. Tapping them opens a totals page (not in the navigation bar)
+where the period Progress shows is chosen, or a date range, which Progress never shows (the owner,
+2026-11-24).
 
-Design: `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`. Plan:
-`docs/superpowers/plans/2026-11-24-future-8-totals.md`.
+Design: `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`. Plans:
+`docs/superpowers/plans/2026-11-24-future-8-totals.md` and, for the owner's changes,
+`docs/superpowers/plans/2026-11-24-future-8-totals-page.md`.
 
 Done when:
-- [x] The Progress tab shows time, completed workouts and volume, of all time, this year or this
-      month, and follows the date while the app stays open. End-to-end on iPhone, Android and desktop
-      viewports.
-- [x] They are what History adds up to (unit tests), also for a workout finished or deleted with the
-      server unreachable, before and after it syncs (end-to-end).
+- [x] Progress shows the four metrics beside each other for the chosen period, and they open the
+      totals page. End-to-end on iPhone, Android and desktop viewports.
+- [x] The period (all time, year, month, last 30 days) is chosen there, saved per user, kept when the
+      app is reopened, and chosen with the server unreachable and synced later (end-to-end).
+- [x] A date range is added up there, counts both its days, and never reaches Progress (end-to-end).
+- [x] The totals are what History adds up to (unit tests), also for a workout finished or deleted with
+      the server unreachable, before and after it syncs (end-to-end).
+- [x] A total volume from 100 000 is shown in thousands on Progress, exactly on the totals page.
 - [x] Opened at Home only, the totals are on the device (end-to-end).
-- [x] Units, English and Dutch; axe in both themes; fits 320 px, the six tabs' labels too.
+- [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
 - [ ] The owner checks it in "Vektor test" on the iPhone.
+- [ ] Validated, merged and deployed. Not before the Workouts tab is removed: six Dutch tab labels are
+      too close together under 360 px on Linux, which its tests rightly refuse. The owner chose the
+      removal over a fix of the labels (2026-11-24).
+
+### Remove the Workouts tab
+Decided by the owner on 2026-11-24, to be built directly after item 8. One tab fewer solves the space
+in the navigation bar. Not designed yet: where Workouts' parts (History, starting and resuming a
+workout) go.
 
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all

@@ -339,7 +339,8 @@ Quiet, confident, 48 px tall.
 - **Text field:** a Label-style label above a 48 px field: 6 px corners, Control Edge border, Night Ground, 16 px Ink text, 12 px side padding, Ash placeholder, Violet Dusk selection. Focus turns the border Violet with a 1 px Violet ring. An error shows as 13 px Alarm Rose text under the field (announced as an alert) and an Alarm Rose border; the field is marked invalid.
 - **Inline add:** a text field with its primary button beside it, the button top-aligned with the field (22 px below the label row). The button stays enabled while saving is possible; submitting an empty field focuses the field instead of adding.
 - **Status line:** 13 px Mist text under a form when an action is unavailable for a reason the owner can't see, e.g. "Saving is off while Vektor can't be reached."
-- **Segmented choice:** a hairline-topped section (16 px above, 32 px below, like any section) with a Label legend, then a 6 px bordered well (Hairline, 4 px inner padding) holding two or more equal options side by side: 44 px tall, 4 px corners, 15 px medium Mist text. The chosen option looks like the active rail item: a 60 % Violet border on Violet Dusk with Ink text. Native radios underneath, so arrow keys and screen readers work; keyboard focus draws the global violet outline around the option. An optional 13 px Mist note (and a Ash source line, for cited knowledge) sits 12 px under the well.
+- **Date field:** a Label over the device's own date picker, 48 px tall, like a text field.
+- **Segmented choice:** a hairline-topped section (16 px above, 32 px below, like any section) with a Label legend, then a 6 px bordered well (Hairline, 4 px inner padding) holding two or more equal options side by side (on the totals page they wrap, at most three in a row): 44 px tall, 4 px corners, 15 px medium Mist text. The chosen option looks like the active rail item: a 60 % Violet border on Violet Dusk with Ink text. Native radios underneath, so arrow keys and screen readers work; keyboard focus draws the global violet outline around the option. An optional 13 px Mist note (and a Ash source line, for cited knowledge) sits 12 px under the well.
 - Inputs are at least 16 px; the caret is orange.
 
 ### Navigation
@@ -393,10 +394,16 @@ At /, the first tab (house icon) and the page the app opens on. Headline "Home" 
 
 ### Progress screen
 At /progress, the tab before Settings (column chart icon). Headline "Progress".
-- **Totals:** a segmented choice with the legend "Totals": All time (at first, each time the tab is opened), Year, Month. Under it a Label section named by what it covers ("Since 22 November 2025", "2026", "November 2026") with three figure rows, as Home's without bars: Time ("12 h 20 min", or "45 min" under an hour), Workouts, Volume. Each figure is a Cell figure in Ink, its unit Meta after it. Thousands are apart by a no-break space; spoken without. Not known yet: "–". Couldn't be loaded: a 15 px Mist sentence between hairlines.
-- **Empty:** nothing completed at all: the empty state "No totals yet", no choice and no figures. Nothing in the chosen month or year: zeros.
-- **Note:** last, as on Home, what volume is and its source.
-- Nothing is orange: there is no action here.
+- **Totals:** one link between hairlines (Raised Plum on hover) to the totals page: the Label h2 "Totals · November 2026" (the chosen period by name: "All time", "2026", "Last 30 days") with a Mist chevron right, then four metrics beside each other, 16 px apart: the figure (Cell figure, Ink) with its unit (Meta) and under it the name in Meta: Time, Workouts, Volume, Avg. volume. Where the four don't fit in a row they are two and two. Time in whole hours, or minutes under an hour; a volume from 100 000 (in the unit shown) in thousands ("103k kg"), spoken exactly. Not known yet, or no average: "–".
+- Nothing completed at all: the empty state "No totals yet". Couldn't be loaded: a 15 px Mist sentence between hairlines.
+- **Note:** last, as on Home, what volume is and its source. Nothing is orange.
+
+### Totals page
+At /totals, opened from Progress, whose tab stays active; not in the navigation. Back link "Progress", Headline "Totals".
+- **Period:** a segmented choice that wraps, at most three in a row: All time, Year, Month, then Last 30 days and Date range. A period is saved at once and is what Progress shows.
+- **Date range:** two date fields, From and To (48 px, the device's own picker), starting as the period shown until today. Never saved. An empty or reversed range: both fields bordered in Alarm Rose, a 13 px message under them, and "–" for every figure.
+- **Figures:** a Label section named by what it covers ("Since 22 November 2025", "2026", "November 2026", "9 February – 10 March 2027") with four figure rows, as Home's without bars: Time ("12 h 20 min", or "45 min"), Workouts, Volume, Average volume per session; all exact. Thousands are apart by a no-break space, spoken without.
+- Empty, loading, failed and the note as on Progress.
 
 ### Workouts screen
 Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it. Under Start workout, 8 px apart, "Start from a routine" (secondary, full width) when a routine has exercises: a dialog of 58 px hairline-topped rows (name, and in Meta "3 exercises · Next: today"), those planned for today first, with Cancel. Tapping one starts it.
