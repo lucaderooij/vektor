@@ -69,3 +69,11 @@ export function routineSummary(
     ...(next === null ? [] : [t('routines.next', { day: dayText(next, today, t, language) })]),
   ].join(' · ');
 }
+
+/** How much a routine plans: "3 exercises · 9 sets". */
+export function routineSize(routine: Routine, t: TFunction): string {
+  return [
+    t('routines.exercises', { count: routine.exercises.length }),
+    t('history.sets', { count: routine.exercises.reduce((sum, e) => sum + e.sets.length, 0) }),
+  ].join(' · ');
+}

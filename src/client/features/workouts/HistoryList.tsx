@@ -4,16 +4,10 @@ import { useTranslation } from 'react-i18next';
 import type { WorkoutSummary } from '../../../shared/workouts.ts';
 import { Button } from '../../components/Button.tsx';
 import { useWorkoutHistory } from './api.ts';
-import { workoutDate, workoutDuration, workoutTime } from './format.ts';
+import { workoutDate, workoutSummaryText } from './format.ts';
 
 function HistoryRow({ workout }: { workout: WorkoutSummary }) {
   const { t, i18n } = useTranslation();
-  const summary = [
-    workoutTime(workout.startedAt, workout.timezone, i18n.language),
-    t('history.exercises', { count: workout.exerciseCount }),
-    t('history.sets', { count: workout.setCount }),
-    workoutDuration(workout.startedAt, workout.endedAt, t),
-  ].join(' · ');
   return (
     <li className="border-t border-line">
       <Link
@@ -28,7 +22,9 @@ function HistoryRow({ workout }: { workout: WorkoutSummary }) {
               <span className="font-normal text-mute"> · {workout.routineName}</span>
             )}
           </span>
-          <span className="truncate text-[13px] text-mute">{summary}</span>
+          <span className="truncate text-[13px] text-mute">
+            {workoutSummaryText(workout, t, i18n.language)}
+          </span>
         </span>
         <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="text-mute" />
       </Link>

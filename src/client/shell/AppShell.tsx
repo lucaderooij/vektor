@@ -1,20 +1,28 @@
 import { Link, useLocation } from '@tanstack/react-router';
-import { CalendarDays, ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
+import {
+  CalendarDays,
+  ClipboardList,
+  Dumbbell,
+  House,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConnectionLabel, ConnectionStatusProvider } from '../pwa/ConnectionStatus.tsx';
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
-  to: '/workouts' | '/routines' | '/exercises' | '/settings';
+  to: '/' | '/workouts' | '/routines' | '/exercises' | '/settings';
   /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
   also?: string[];
-  labelKey: 'nav.workouts' | 'nav.routines' | 'nav.exercises' | 'nav.settings';
+  labelKey: 'nav.home' | 'nav.workouts' | 'nav.routines' | 'nav.exercises' | 'nav.settings';
   Icon: LucideIcon;
 }
 
-// Later tabs (Home, Progress, Knowledge) slot into this list, before Settings.
+// Later tabs (Progress, Knowledge) slot into this list, before Settings.
 const tabs: Tab[] = [
+  { to: '/', labelKey: 'nav.home', Icon: House },
   { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
   { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
@@ -43,7 +51,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             const active =
               pathname === to || pathname.startsWith(`${to}/`) || also.includes(pathname);
             return (
-              <li key={to} className="flex-1 md:flex-none">
+              <li
+                key={to}
+                className="flex-1 max-[359px]:min-w-11 max-[359px]:flex-auto md:flex-none"
+              >
                 <Link
                   to={to}
                   {...(active ? { 'aria-current': 'page' as const } : {})}

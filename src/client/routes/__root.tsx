@@ -26,7 +26,7 @@ function NotFound() {
       <ScreenHeader title={t('notFound.title')} />
       <div className="border-t border-line px-5 pt-6">
         <Link
-          to="/workouts"
+          to="/"
           className="inline-flex min-h-11 items-center text-violet underline underline-offset-4"
         >
           {t('notFound.home')}

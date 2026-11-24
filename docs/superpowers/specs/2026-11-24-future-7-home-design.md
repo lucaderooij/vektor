@@ -114,7 +114,7 @@ McBride et al. (2009), …
   while another workout is in progress). Below them the other workouts completed today. With
   neither: "Nothing planned today." and the next planned session, if any.
 - **This week:** a row each for workouts and volume, with a thin bar (orange, at most full). Without
-  a plan: only what was completed, and no bar. Volume in whole kg or lb with thin spaces
+  a plan: only what was completed, and no bar. Volume in whole kg or lb with spaces
   ("12 600"), which reads the same in English and Dutch. The figures are "–" while not known.
 - **Start workout** (the one primary action): a dialog with today's sessions that aren't done, then
   "Free-form workout", then the other routines. Without any routine it starts a free-form workout at

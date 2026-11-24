@@ -30,6 +30,8 @@ export function useRoutines() {
   return {
     data,
     isPending: missing && query.isPending,
+    /** Being fetched now; not while there is no connection to fetch them with. */
+    isLoading: missing && query.isLoading,
     isError: missing && query.isError,
     refetch: () => query.refetch(),
   };

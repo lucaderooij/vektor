@@ -179,7 +179,7 @@ export function useLastTimes(): LastTime[] | undefined {
 }
 
 /** At least this week's completed workouts, oldest first; undefined while not known. */
-export function useRecentWorkouts(): { data: WorkoutDetail[] | undefined; isError: boolean } {
+export function useRecentWorkouts() {
   const query = useQuery(recentWorkoutsQuery);
   const active = useQuery(activeWorkoutQuery);
   const { ops } = useOutbox();
@@ -194,7 +194,8 @@ export function useRecentWorkouts(): { data: WorkoutDetail[] | undefined; isErro
       ),
     [query.data, active.data, ops],
   );
-  return { data, isError: data === undefined && query.isError };
+  const missing = data === undefined;
+  return { data, isLoading: missing && query.isLoading, isError: missing && query.isError };
 }
 
 const now = () => new Date().toISOString();

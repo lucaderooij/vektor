@@ -12,15 +12,16 @@ function mainNav(page: Page) {
   return page.getByRole('navigation', { name: 'Main' });
 }
 
-test('the start page is Workouts', async ({ page }) => {
+test('the start page is Home', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveURL(/\/workouts$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
-  await expect(mainNav(page).getByRole('link', { name: 'Workouts' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  // Only Home: its path is the start of every other one.
+  const current = mainNav(page).locator('[aria-current="page"]');
+  await expect(current).toHaveText('Home');
+  await mainNav(page).getByRole('link', { name: 'Workouts' }).click();
+  await expect(current).toHaveText('Workouts');
 });
 
 test('the tabs switch between Workouts and Exercises', async ({ page }) => {
@@ -131,7 +132,7 @@ test('the dialog traps focus, closes on Escape and returns focus', async ({ page
   await expect(trigger).toBeFocused();
 });
 
-for (const path of ['/workouts', '/exercises', '/settings', '/design']) {
+for (const path of ['/', '/workouts', '/exercises', '/settings', '/design']) {
   test(`${path} has no accessibility violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
