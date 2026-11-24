@@ -180,9 +180,10 @@ offline queue can retry requests safely. Every table also has `updated_at`, so o
 |---|---|---|
 | `users` | id, created_at | email, password hash, settings via better-auth / a settings table |
 | `exercises` | id, user_id (nullable), name, source (`custom`), created_at, archived_at | knowledge-base exercises: `user_id` null, `source = library`, plus muscles, equipment, form, tips, alternatives, citations in related tables |
-| `workouts` | id, user_id, started_at, ended_at (null = in progress), timezone, created_at | `routine_id` / `planned_workout_id`, duration and volume stats |
+| `workouts` | id, user_id, started_at, ended_at (null = in progress), timezone, created_at | `routine_id` (cleared when the routine is deleted) and `routine_name`, as it was then (Future 6); duration and volume stats |
 | `workout_exercises` | id, workout_id, exercise_id, position, created_at | reordering uses `position`; notes |
-| `sets` | id, workout_exercise_id, position, weight_kg numeric(6,2) ≥ 0 (numeric(8,4) since Future 2), reps int ≥ 0, rpe numeric(3,1) null, created_at | planned vs completed fields added by migration |
+| `sets` | id, workout_exercise_id, position, weight_kg numeric(6,2) ≥ 0 (numeric(8,4) since Future 2), reps int ≥ 0, rpe numeric(3,1) null, created_at | |
+| `planned_sets` (Future 6) | id, user_id, workout_exercise_id, position, weight_kg null, reps ≥ 1, rpe null | the plan a workout started with, copied from its routine |
 | `routines` (Future 5) | id, user_id, name (not unique), schedule_kind none/weekdays/interval, schedule_weekdays (ISO 1–7), schedule_interval_days, schedule_start (local date) | exactly the fields of the kind are filled (check) |
 | `routine_exercises` (Future 5) | id, user_id, routine_id, exercise_id, position | an exercise in one can't be deleted |
 | `routine_sets` (Future 5) | id, user_id, routine_exercise_id, position, weight_kg null, reps ≥ 1, rpe null | null = left open |
@@ -212,6 +213,7 @@ with proper status codes. All input validated with the shared Zod schemas.
 - `POST /api/workouts` (start) · `GET /api/workouts/active` · `GET /api/workouts?status=completed&cursor=` (newest first, paginated) · `GET /api/workouts/:id` (with exercises and sets) · `PATCH /api/workouts/:id` (finish) · `DELETE /api/workouts/:id`
 - `POST /api/workouts/:id/exercises` · `DELETE /api/workouts/:id/exercises/:weId`
 - `GET /api/workouts/last-times` (per exercise, the sets of the newest completed workout with it) · `PUT /api/workouts/:id/exercise-order` (`{ ids }`; unknown ids ignored, exercises not named keep their place) (Future 4)
+- Future 6: `POST /api/workouts` also takes `routine: { id, name }` and `POST /api/workouts/:id/exercises` takes `plannedSets`; workouts answer both, history rows the routine's name
 - `POST /api/workout-exercises/:weId/sets` · `PATCH /api/sets/:id` · `DELETE /api/sets/:id`
 - `GET /api/routines` (all, with exercises and planned sets) · `POST /api/routines` · `PATCH /api/routines/:id` (name, schedule) · `DELETE /api/routines/:id` · `POST /api/routines/:id/exercises` · `PATCH /api/routines/:id/exercises/:reId` (its planned sets, whole) · `DELETE /api/routines/:id/exercises/:reId` · `PUT /api/routines/:id/exercise-order` (Future 5)
 - `GET /api/settings` · `PATCH /api/settings` (Future 2; partial, upserts, returns all settings; `timezone` from Future 3, a known IANA name, can't be cleared)
@@ -237,10 +239,11 @@ DESIGN.md); the text below is structure only.
 - **Automatic timezone (Future 3):** saved quietly from the device on load and when the app returns to the foreground, shown read-only in Settings; see `docs/superpowers/specs/2026-11-23-future-3-timezone-design.md`.
 - **Last time and editing (Future 4):** last time's sets on the open exercise, the first set pre-filled from them, exercises reordered, exercises and sets added to a finished workout; see `docs/superpowers/specs/2026-11-23-future-4-workout-session-design.md`.
 - **Routines (Future 5):** the second tab: routines by name with their next day; a routine's repeat (none, days of the week, every n days) and exercises with planned sets (weight and effort may be left open); see `docs/superpowers/specs/2026-11-24-future-5-routines-design.md`.
+- **Planned workouts (Future 6):** a workout started from a routine, on its screen or from Workouts; the planned exercises listed under a segmented progress bar, each set started from the plan and last time; see `docs/superpowers/specs/2026-11-24-future-6-planned-workouts-design.md`.
 - Touch targets ≥ 44 px, WCAG 2.2 AA, usable one-handed.
 - *(Builder's call:)* +/− steps are 2.5 kg for weight, 1 for reps, 0.5 for RIR; any value can
   also be typed. A new set is pre-filled with the previous set of the same exercise in this
-  workout; the first one from last time (Future 4).
+  workout; the first one from last time (Future 4); a planned one from the plan (Future 6).
 
 ## 10. PWA behaviour
 

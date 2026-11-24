@@ -127,7 +127,7 @@ Push day                               42 min
 - **Open:** the exercise tapped, else the first whose planned sets aren't all logged, else the last
   (free-form: the most recently added, as before). Logging never changes which one is open.
 - **Collapsed rows:** nothing logged: "3 sets planned · 80 × 8"; differing sets in order, equal
-  neighbours once ("60 × 10, 70 × 8"); "8 reps" where the weight is open; over at most two lines.
+  neighbours once ("60 × 10, 70 × 8"); over at most two lines.
   Started: "2 of 3 sets · top 80 × 8". The tick appears when all planned sets are logged; an
   exercise without a plan keeps its tick from the first set.
 - **Cells:** logged, Now, then the remaining planned sets as planned cells (Mist, dashed), not
@@ -140,18 +140,19 @@ Push day                               42 min
   3. Else 0 kg and no effort.
   4. A set beyond the plan copies the set before it, as in a free-form workout.
 
-  Upcoming cells show the same values ("8 reps" while the weight isn't known). A touched draft is
-  never overwritten.
+  Upcoming cells and collapsed rows show the same weight and reps ("8 reps" while the weight isn't
+  known), and effort only where it was planned. A touched draft is never overwritten.
 - **All planned sets logged:** no Now cell and no steppers. An "Add set" cell brings them back for
   one more set. In place of Log set: "Next: {name}", the next exercise after this one with planned
   sets left (then from the top); it opens it and moves focus to its name. When there is none left,
-  Finish workout below becomes the primary action.
+  Finish workout below becomes the primary action. The page is shorter then, so Finish can come to
+  lie under the thumb that tapped Log set: for half a second it lets taps go.
 - Adding, removing and reordering exercises stay possible. Finishing with planned sets left is
   allowed without a question (*builder's call*).
 
 ### History
 
-A finished workout shows its routine's name: in the row before the time ("Push day · 16:04 · …"),
+A finished workout shows its routine's name: in the row after the date ("Tue 24 Nov · Push day"),
 and under the title of its screen.
 
 ### Sync

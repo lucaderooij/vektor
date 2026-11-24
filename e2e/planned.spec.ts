@@ -313,6 +313,17 @@ test('a deleted set is planned again', async ({ page, request }) => {
   await button(page, 'Log set 2').click();
   await expect(cells(page, squat.name).last()).toHaveText('Add set');
 
+  // One more set, deleted again: it isn't asked for any more.
+  await button(page, `Add set to ${squat.name}`).click();
+  await button(page, 'Log set 3').click();
+  await button(page, /^Set 3[^0-9]/).click();
+  await page
+    .getByRole('dialog', { name: 'Edit set 3' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
+  await expect(cells(page, squat.name)).toHaveCount(3);
+  await expect(cells(page, squat.name).last()).toHaveText('Add set');
+
   await button(page, /^Set 2[^0-9]/).click();
   await page
     .getByRole('dialog', { name: 'Edit set 2' })

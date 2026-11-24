@@ -132,7 +132,7 @@ function WorkoutBody({
   // The exercise gone on to from the one before it, until a set is logged.
   const [focusId, setFocusId] = useState<string | null>(null);
   const loggedAt = useRef(-Infinity);
-  // Where one more set was asked for; it stands until a set is logged or deleted there.
+  // Where one more set was asked for, and after how many; it stands until that changes.
   const [extraAt, setExtraAt] = useState<string | null>(null);
 
   // Only one exercise is open: the one tapped, else the first with planned sets left, else the
@@ -197,6 +197,7 @@ function WorkoutBody({
                   onLogged={(setId) => {
                     loggedAt.current = performance.now();
                     setJustLoggedId(setId);
+                    setExtraAt(null);
                   }}
                   extra={extra}
                   onExtra={() => {
