@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OWNER_USER_ID } from '../../../shared/owner.ts';
-import { exercises, users, workoutExercises, workouts } from '../../db/schema.ts';
+import {
+  exercises,
+  routineExercises,
+  routines,
+  users,
+  workoutExercises,
+  workouts,
+} from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { ApiProblem } from '../../problem.ts';
 import { createTestDb } from '../../test/db.ts';
@@ -22,6 +29,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.delete(workouts);
+  await db.delete(routines);
   await db.delete(exercises);
   await db.delete(users).where(sql`${users.id} <> ${OWNER_USER_ID}`);
 });
@@ -188,6 +196,19 @@ describe('deleteExercise', () => {
     await db
       .insert(workoutExercises)
       .values({ id: randomUUID(), userId: owner, workoutId, exerciseId: id, position: 0 });
+
+    await expectProblem(deleteExercise(db, owner, id), 'exercise_in_use');
+    expect(await listExercises(db, owner)).toHaveLength(1);
+  });
+
+  it('refuses to delete an exercise used in a routine', async () => {
+    const id = randomUUID();
+    await createExercise(db, owner, { id, name: 'Squat' });
+    const routineId = randomUUID();
+    await db.insert(routines).values({ id: routineId, userId: owner, name: 'Legs' });
+    await db
+      .insert(routineExercises)
+      .values({ id: randomUUID(), userId: owner, routineId, exerciseId: id, position: 0 });
 
     await expectProblem(deleteExercise(db, owner, id), 'exercise_in_use');
     expect(await listExercises(db, owner)).toHaveLength(1);

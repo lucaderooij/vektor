@@ -1,7 +1,5 @@
 import { and, asc, eq, inArray, isNull, max, sql } from 'drizzle-orm';
-import { rirToRpe, rpeToRir } from '../../../shared/effort.ts';
 import { applyOrder } from '../../../shared/order.ts';
-import { KG_DECIMALS } from '../../../shared/units.ts';
 import type {
   SetInput,
   SetPatch,
@@ -11,12 +9,11 @@ import type {
 } from '../../../shared/workouts.ts';
 import { exercises, sets, workoutExercises, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
-import { ApiProblem, notFound, pgErrorCode, UNIQUE_VIOLATION } from '../../problem.ts';
+import { rirFromRpe, rpeValue, weightValue } from '../../db/values.ts';
+import { ApiProblem, idConflict, notFound, pgErrorCode, UNIQUE_VIOLATION } from '../../problem.ts';
 
 type WorkoutRow = typeof workouts.$inferSelect;
 type SetRow = typeof sets.$inferSelect;
-
-const idConflict = () => new ApiProblem(409, 'id_conflict', 'This id is already in use.');
 
 function toSet(row: SetRow): WorkoutSet {
   return {
@@ -24,17 +21,15 @@ function toSet(row: SetRow): WorkoutSet {
     position: row.position,
     weightKg: Number(row.weightKg),
     reps: row.reps,
-    rir: rpeToRir(row.rpe === null ? null : Number(row.rpe)),
+    rir: rirFromRpe(row.rpe),
   };
 }
 
 function setValues(input: SetPatch) {
   return {
-    ...(input.weightKg === undefined ? {} : { weightKg: input.weightKg.toFixed(KG_DECIMALS) }),
+    ...(input.weightKg === undefined ? {} : { weightKg: weightValue(input.weightKg) }),
     ...(input.reps === undefined ? {} : { reps: input.reps }),
-    ...(input.rir === undefined
-      ? {}
-      : { rpe: input.rir === null ? null : (rirToRpe(input.rir) ?? 0).toFixed(1) }),
+    ...(input.rir === undefined ? {} : { rpe: rpeValue(input.rir) }),
   };
 }
 
@@ -321,9 +316,9 @@ export async function addSet(
       userId,
       workoutExerciseId,
       position: (last?.position ?? -1) + 1,
-      weightKg: input.weightKg.toFixed(KG_DECIMALS),
+      weightKg: weightValue(input.weightKg),
       reps: input.reps,
-      ...setValues({ rir: input.rir }),
+      rpe: rpeValue(input.rir),
     })
     .returning();
   if (!row) throw new Error('Insert returned no row');

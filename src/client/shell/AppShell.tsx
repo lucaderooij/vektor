@@ -1,21 +1,22 @@
 import { Link, useLocation } from '@tanstack/react-router';
-import { ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardList, Dumbbell, Settings, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConnectionLabel, ConnectionStatusProvider } from '../pwa/ConnectionStatus.tsx';
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
-  to: '/workouts' | '/exercises' | '/settings';
+  to: '/workouts' | '/routines' | '/exercises' | '/settings';
   /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
   also?: string[];
-  labelKey: 'nav.workouts' | 'nav.exercises' | 'nav.settings';
+  labelKey: 'nav.workouts' | 'nav.routines' | 'nav.exercises' | 'nav.settings';
   Icon: LucideIcon;
 }
 
-// Later tabs (Home, Routines, Progress, Knowledge) slot into this list, before Settings.
+// Later tabs (Home, Progress, Knowledge) slot into this list, before Settings.
 const tabs: Tab[] = [
   { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
+  { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];
@@ -46,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   to={to}
                   {...(active ? { 'aria-current': 'page' as const } : {})}
-                  className={`group flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink [&.is-active]:shadow-[inset_0_1px_0_var(--color-violet)] md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 md:[&.is-active]:shadow-none ${active ? 'is-active' : ''}`}
+                  className={`group relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink before:absolute before:inset-x-0 before:top-0 before:h-px [&.is-active]:before:bg-violet md:before:hidden md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 ${active ? 'is-active' : ''}`}
                 >
                   <Icon
                     size={20}
@@ -76,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 export function ScreenHeader({ title, meta }: { title: string; meta?: ReactNode }) {
   return (
     <header className="flex items-baseline gap-3 px-5 pt-5 pb-4 md:pt-10">
-      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h1>
+      <h1 className="text-[22px] font-semibold tracking-[-0.02em] wrap-anywhere">{title}</h1>
       <ConnectionLabel />
       {meta !== undefined && <span className="label">{meta}</span>}
     </header>

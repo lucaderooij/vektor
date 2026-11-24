@@ -16,7 +16,7 @@ import { useDiscardWorkout, useLastTimes, useRemoveWorkoutExercise, useWorkout }
 import { EditSetDialog } from './EditSetDialog.tsx';
 import { exerciseLetter, workoutDate, workoutDuration, workoutTime } from './format.ts';
 import { SetCell } from './OpenExercise.tsx';
-import { ReorderDialog } from './ReorderDialog.tsx';
+import { ReorderWorkoutDialog } from './ReorderWorkoutDialog.tsx';
 
 export function WorkoutDetailScreen({ workoutId }: { workoutId: string }) {
   const { t } = useTranslation();
@@ -218,7 +218,7 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
       )}
 
       {reordering && (
-        <ReorderDialog
+        <ReorderWorkoutDialog
           workout={workout}
           returnFocusRef={opener}
           onClose={() => {

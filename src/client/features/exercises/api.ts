@@ -53,8 +53,9 @@ function useInvalidateExercises() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: exercisesQuery.queryKey }),
-      // Workouts show exercise names.
+      // Workouts and routines show exercise names.
       queryClient.invalidateQueries({ queryKey: ['workouts'] }),
+      queryClient.invalidateQueries({ queryKey: ['routines'] }),
     ]);
 }
 

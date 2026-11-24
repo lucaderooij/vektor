@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -125,6 +126,102 @@ export const sets = pgTable(
     check('sets_reps_valid', sql`${t.reps} >= 0`),
     check(
       'sets_rpe_valid',
+      sql`${t.rpe} is null or (${t.rpe} between 1 and 10 and ${t.rpe} * 2 = trunc(${t.rpe} * 2))`,
+    ),
+  ],
+);
+
+// A planned workout (Future 5). Names needn't be unique. The schedule columns hold Schedule
+// (shared/schedule.ts): exactly those of its kind are filled.
+export const routines = pgTable(
+  'routines',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    scheduleKind: text('schedule_kind', { enum: ['none', 'weekdays', 'interval'] })
+      .notNull()
+      .default('none'),
+    // ISO weekdays: 1 = Monday … 7 = Sunday.
+    scheduleWeekdays: integer('schedule_weekdays').array(),
+    scheduleIntervalDays: integer('schedule_interval_days'),
+    scheduleStart: date('schedule_start', { mode: 'string' }),
+    ...timestamps,
+  },
+  (t) => [
+    unique('routines_id_user_unique').on(t.id, t.userId),
+    index('routines_user_idx').on(t.userId),
+    check('routines_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    // Every comparison is guarded by "is not null": a check that comes out null would pass.
+    check(
+      'routines_schedule_valid',
+      sql`case ${t.scheduleKind}
+        when 'none' then ${t.scheduleWeekdays} is null and ${t.scheduleIntervalDays} is null
+          and ${t.scheduleStart} is null
+        when 'weekdays' then ${t.scheduleWeekdays} is not null
+          and cardinality(${t.scheduleWeekdays}) between 1 and 7
+          and ${t.scheduleWeekdays} <@ array[1, 2, 3, 4, 5, 6, 7]
+          and ${t.scheduleIntervalDays} is null and ${t.scheduleStart} is null
+        when 'interval' then ${t.scheduleWeekdays} is null
+          and ${t.scheduleIntervalDays} is not null
+          and ${t.scheduleIntervalDays} between 1 and 365 and ${t.scheduleStart} is not null
+        else false end`,
+    ),
+  ],
+);
+
+export const routineExercises = pgTable(
+  'routine_exercises',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    routineId: uuid('routine_id').notNull(),
+    exerciseId: uuid('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'restrict' }),
+    position: integer('position').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: 'routine_exercises_routine_fk',
+      columns: [t.routineId, t.userId],
+      foreignColumns: [routines.id, routines.userId],
+    }).onDelete('cascade'),
+    unique('routine_exercises_id_user_unique').on(t.id, t.userId),
+    index('routine_exercises_routine_idx').on(t.routineId),
+    index('routine_exercises_exercise_idx').on(t.exerciseId),
+    check('routine_exercises_position_valid', sql`${t.position} >= 0`),
+  ],
+);
+
+export const routineSets = pgTable(
+  'routine_sets',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    routineExerciseId: uuid('routine_exercise_id').notNull(),
+    position: integer('position').notNull(),
+    // As in `sets`, but weight and effort may be left open (null).
+    weightKg: numeric('weight_kg', { precision: 8, scale: 4 }),
+    reps: integer('reps').notNull(),
+    rpe: numeric('rpe', { precision: 3, scale: 1 }),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: 'routine_sets_routine_exercise_fk',
+      columns: [t.routineExerciseId, t.userId],
+      foreignColumns: [routineExercises.id, routineExercises.userId],
+    }).onDelete('cascade'),
+    index('routine_sets_routine_exercise_idx').on(t.routineExerciseId),
+    check('routine_sets_position_valid', sql`${t.position} >= 0`),
+    check('routine_sets_weight_valid', sql`${t.weightKg} is null or ${t.weightKg} >= 0`),
+    check('routine_sets_reps_valid', sql`${t.reps} >= 1`),
+    check(
+      'routine_sets_rpe_valid',
       sql`${t.rpe} is null or (${t.rpe} between 1 and 10 and ${t.rpe} * 2 = trunc(${t.rpe} * 2))`,
     ),
   ],

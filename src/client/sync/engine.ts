@@ -66,6 +66,35 @@ export function toRequest(op: Op): Request {
       return { method: 'PATCH', path: `/sets/${op.setId}`, body: op.patch };
     case 'deleteSet':
       return { method: 'DELETE', path: `/sets/${op.setId}` };
+    case 'createRoutine':
+      return { method: 'POST', path: '/routines', body: { id: op.routineId, name: op.name } };
+    case 'updateRoutine':
+      return { method: 'PATCH', path: `/routines/${op.routineId}`, body: op.patch };
+    case 'deleteRoutine':
+      return { method: 'DELETE', path: `/routines/${op.routineId}` };
+    case 'addRoutineExercise':
+      return {
+        method: 'POST',
+        path: `/routines/${op.routineId}/exercises`,
+        body: { id: op.routineExerciseId, exerciseId: op.exerciseId, sets: op.sets },
+      };
+    case 'setPlannedSets':
+      return {
+        method: 'PATCH',
+        path: `/routines/${op.routineId}/exercises/${op.routineExerciseId}`,
+        body: { sets: op.sets },
+      };
+    case 'removeRoutineExercise':
+      return {
+        method: 'DELETE',
+        path: `/routines/${op.routineId}/exercises/${op.routineExerciseId}`,
+      };
+    case 'orderRoutineExercises':
+      return {
+        method: 'PUT',
+        path: `/routines/${op.routineId}/exercise-order`,
+        body: { ids: op.routineExerciseIds },
+      };
     case 'updateSettings':
       return { method: 'PATCH', path: '/settings', body: op.patch };
     case 'setTimezone':
@@ -73,7 +102,13 @@ export function toRequest(op: Op): Request {
   }
 }
 
-const DELETES = new Set<Op['type']>(['deleteWorkout', 'removeWorkoutExercise', 'deleteSet']);
+const DELETES = new Set<Op['type']>([
+  'deleteWorkout',
+  'removeWorkoutExercise',
+  'deleteSet',
+  'deleteRoutine',
+  'removeRoutineExercise',
+]);
 
 /** After this many 5xx answers to one op it is set aside, so it can't block every later op. */
 export const MAX_SERVER_ERRORS = 5;
@@ -97,8 +132,9 @@ async function refuse(outbox: Outbox, op: Op, code: string): Promise<void> {
  */
 export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | 'blocked'> {
   const { outbox } = deps;
-  // An op was folded into one the server has: the cached lists may not show that yet.
-  let folded = false;
+  // The cached lists may not show what the server has: an op was folded into something there, or
+  // was refused because something changed there.
+  let stale = false;
   for (;;) {
     const op = outbox.snapshot().ops.find((o) => o.status === 'pending');
     if (!op) break;
@@ -131,7 +167,7 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
         // Use the exercise the server already has; the create itself is no longer needed.
         await outbox.replaceExerciseId(op.exerciseId, existing);
         await outbox.discard(op.opId);
-        folded = true;
+        stale = true;
         continue;
       }
     }
@@ -155,9 +191,10 @@ export async function syncOnce(deps: EngineDeps): Promise<'idle' | 'drained' | '
       continue;
     }
     await refuse(outbox, op, result.code);
+    if (!isQuiet(op)) stale = true;
   }
 
-  if (!folded && !outbox.snapshot().ops.some((o) => o.status === 'synced')) return 'idle';
+  if (!stale && !outbox.snapshot().ops.some((o) => o.status === 'synced')) return 'idle';
   const refetchStart = deps.now();
   let refreshed: boolean;
   try {

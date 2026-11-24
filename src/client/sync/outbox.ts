@@ -70,11 +70,15 @@ export class Outbox {
   async replaceExerciseId(fromId: string, toId: string): Promise<void> {
     const targets = this.#ops.filter(
       (op) =>
-        op.status === 'pending' && op.type === 'addWorkoutExercise' && op.exerciseId === fromId,
+        op.status === 'pending' &&
+        (op.type === 'addWorkoutExercise' || op.type === 'addRoutineExercise') &&
+        op.exerciseId === fromId,
     );
     for (const op of targets) {
       await this.#update(op.opId, (o) =>
-        o.type === 'addWorkoutExercise' ? { ...o, exerciseId: toId } : o,
+        o.type === 'addWorkoutExercise' || o.type === 'addRoutineExercise'
+          ? { ...o, exerciseId: toId }
+          : o,
       );
     }
   }

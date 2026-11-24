@@ -19,7 +19,6 @@ import {
 import { apiRequest } from '../../api/request.ts';
 import { deviceTimezone } from '../settings/timezone.ts';
 import { queryClient } from '../../queryClient.ts';
-import type { OpBody } from '../../sync/ops.ts';
 import {
   overlayActive,
   overlayHistory,
@@ -29,6 +28,7 @@ import {
 import { useOutbox } from '../../sync/useOutbox.ts';
 import { useQueuedAction } from '../../sync/useQueuedAction.ts';
 import { useExercises } from '../exercises/api.ts';
+import { chooseExercise, type ExerciseChoice } from '../exercises/choose.ts';
 
 /*
  * Queries hold the server's data only. The read hooks below lay this device's changes over
@@ -196,32 +196,22 @@ export function useDiscardWorkout() {
 export function useAddWorkoutExercise() {
   const exercises = useExercises();
   return useQueuedAction(
-    ({
-      workoutId,
-      exercise,
-    }: {
-      workoutId: string;
-      exercise: { id: string; name: string } | { newName: string };
-    }) => {
-      const ops: OpBody[] = [];
-      let chosen: { id: string; name: string };
-      if ('id' in exercise) {
-        chosen = exercise;
-      } else {
-        const wanted = exercise.newName.trim();
-        const existing = exercises.data?.find((e) => e.name.toLowerCase() === wanted.toLowerCase());
-        chosen = existing ?? { id: crypto.randomUUID(), name: wanted };
-        if (!existing) ops.push({ type: 'createExercise', exerciseId: chosen.id, name: wanted });
-      }
+    ({ workoutId, exercise }: { workoutId: string; exercise: ExerciseChoice }) => {
+      const { chosen, ops } = chooseExercise(exercises.data, exercise);
       const workoutExerciseId = crypto.randomUUID();
-      ops.push({
-        type: 'addWorkoutExercise',
-        workoutId,
-        workoutExerciseId,
-        exerciseId: chosen.id,
-        name: chosen.name,
-      });
-      return { ops, result: workoutExerciseId };
+      return {
+        ops: [
+          ...ops,
+          {
+            type: 'addWorkoutExercise',
+            workoutId,
+            workoutExerciseId,
+            exerciseId: chosen.id,
+            name: chosen.name,
+          },
+        ],
+        result: workoutExerciseId,
+      };
     },
   );
 }

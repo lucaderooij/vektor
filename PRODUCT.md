@@ -55,11 +55,12 @@ for real once the exercise knowledge base exists (a later step).
   user-facing string goes through i18n and exists in both languages.
 - No paid services, analytics, trackers, ads or telemetry; nothing that can't be self-hosted.
   No third-party font or asset CDNs at runtime.
-- Built since version 1: offline saving (Future 1) and settings (Future 2).
-- Later (designed for, not built): automatic timezone, home tab, routine builder,
-  workout-session extras, progress tab with charts, PRs, favourites and badges, knowledge base,
-  accounts. Navigation must leave room for Home, Routines, Progress and Knowledge beside
-  Workouts, Exercises and Settings.
+- Built since version 1: offline saving (Future 1), settings (Future 2), automatic timezone
+  (Future 3), last time and editing (Future 4), and routines (Future 5): exercises with planned
+  sets (weight and effort may be left open), repeating on days of the week or every n days.
+- Later (designed for, not built): planned workouts, home tab, progress tab with charts, PRs, favourites and badges, knowledge base,
+  accounts. Navigation must leave room for Home, Progress and Knowledge beside Workouts,
+  Routines, Exercises and Settings.
 
 ## Brand Commitments
 

@@ -2,9 +2,9 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-23):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
-Future 2 (settings), Future 3 (automatic timezone) and Future 4 (workout session: last time, and
-editing) are built. Next: Future 5, the routine builder tab.
+**Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
+Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
+editing) and Future 5 (routine builder tab) are built. Next: Future 6, planned workouts.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. When a
 step is done: tick it here, add its change log to `CHANGELOG.md`, report it to the owner, and
@@ -179,10 +179,22 @@ Done when:
 - [x] The new parts pass axe; last time also in the light theme.
 - [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-23.
 
-### 5. Routine builder tab
+### 5. Routine builder tab ✓
 Create, customise and manage workout sessions (routines). Each has exercises with planned sets,
 weight, reps and effort. They can be recurring (e.g. weekdays or every n days). Everything that
 plans a workout builds on this.
+Design: `docs/superpowers/specs/2026-11-24-future-5-routines-design.md`. Plan:
+`docs/superpowers/plans/2026-11-24-future-5-routines.md`.
+
+Done when:
+- [x] A routine is created, named, filled with exercises (also one created inline) and planned
+      sets, reordered, renamed and deleted, and is on the server and there after a reload.
+      End-to-end on iPhone, Android and desktop viewports.
+- [x] It repeats on days of the week or every n days, and shows its next day.
+- [x] A routine built with the server unreachable survives reopening the app and syncs; a change
+      to one deleted on another device is reported and re-creates nothing (end-to-end).
+- [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
+- [ ] The owner checks it in the installed app on the iPhone.
 
 ### 6. Workout session: planned workouts
 Start a workout from a routine:

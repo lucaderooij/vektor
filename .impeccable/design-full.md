@@ -293,7 +293,7 @@ From 768 px: the same tabs become a 224 px left rail with the wordmark, and cont
 
 Rhythm: rows are at least 58 px with a 14 px gap between chip, text and trailing mark; sections open with a hairline, 16 px above their label and 32 px below their content; stacked controls use 8 to 12 px gaps.
 
-The letter column: every letter chip in a list sits on the 20 px gutter, including inside the open exercise, which is inset 8 px from each side with a 1 px border and 11 px of side padding (8 + 1 + 11 = 20). Set cells are a 4-column grid with 6 px gaps; the weight, reps and effort steppers are a 3-column grid with 8 px gaps. Screen-closing actions sit in a column below the list, 24 px under its last hairline, 12 px apart. Navigation has Workouts, Exercises and Settings, and leaves room for Home, Routines, Progress and Knowledge before Settings.
+The letter column: every letter chip in a list sits on the 20 px gutter, including inside the open exercise, which is inset 8 px from each side with a 1 px border and 11 px of side padding (8 + 1 + 11 = 20). Set cells (logged or planned) are a 4-column grid with 6 px gaps; the weight, reps and effort steppers are a 3-column grid with 8 px gaps. Screen-closing actions sit in a column below the list, 24 px under its last hairline, 12 px apart. Navigation has Workouts, Routines, Exercises and Settings, and leaves room for Home, Progress and Knowledge before Settings.
 
 ## Elevation & Depth
 
@@ -379,7 +379,7 @@ The workout in progress, at /workout. Header: Headline "Workout" with the elapse
 - **Add exercise:** the last row of the list, 58 px, an add chip and the "Add exercise" text in 16 px medium Violet; Raised Plum on hover. It opens a picker dialog: a search text field over a scrollable list (at most 40 % of the viewport height) of 48 px hairline-topped rows; when the typed name has no exact match, the first row offers "Create …" in Violet with an 18 px plus. The added exercise opens.
 - **Reorder exercises:** with two or more exercises, a second action row under Add exercise. Its dialog lists them in 48 px hairline-topped rows: letter chip, name (16 px, truncated), and a 44 px up and down button (18 px arrows, Violet; Ash at 50 % at the ends, where they stay focusable). Letters follow the new order. Cancel and Save (primary). Moves are announced ("Squat: 2 of 3") and focus stays on the button used. The open exercise stays open.
 - **Closing actions:** below the list, Finish workout (secondary, full width) and, 20 px below it, Discard workout (danger quiet, full width). Discard confirms in a dialog. Finishing a workout with no logged sets opens a confirmation that offers to discard it instead.
-- **Not yet built:** routines. Planned set cells (planned weight × reps, muted, marked Planned, visibly not filled in) and a subtle segmented progress bar at the top (one segment per planned exercise, filling in orange per logged set) arrive with routines.
+- **Not yet built:** planned workouts. Planned set cells (as on the routine screen, marked Planned) and a subtle segmented progress bar at the top (one segment per planned exercise, filling in orange per logged set) arrive with them.
 
 ### Workouts screen
 Headline "Workouts", then one full-width primary action in a 20 px inset: Start workout, or, while a workout is in progress, Resume workout with "In progress since HH:MM" in 13 px Mist under it.
@@ -393,6 +393,19 @@ Headline "Workouts", then one full-width primary action in a 20 px inset: Start 
 - **Add exercise and Reorder exercises:** the workout screen's action rows, after the last exercise. An added exercise asks for its first set at once (the Add set dialog opens).
 - **Closing action:** Delete workout (danger-quiet, full width) on a top hairline, confirming with Cancel focused; afterwards the screen returns to Workouts. No orange appears on this screen (outside its dialogs).
 - **Missing workout:** the header reads "Workout", an empty state says "This workout doesn't exist.", and a Text link "Back to Workouts" follows.
+
+### Routines screen
+Headline "Routines" with the number of routines as Label meta, then the inline add (Text field "New routine" and the primary Add), then the routines by name as list rows that link to the routine: the name, and in Meta "3 exercises · Next: Thu 26 Nov" ("today", "tomorrow"; nothing after the exercises when it doesn't repeat), a Mist chevron, no letter chip. Adding a routine opens it. Empty: "No routines yet" and one sentence.
+
+### Routine screen
+At /routines/:id, with the "‹ Routines" Back link above the Headline (the routine's name; long names break anywhere) and the number of exercises as Label meta. Every change saves at once; no orange appears on this screen (outside its dialogs).
+- **Repeat row:** a 58 px row on a top hairline: "Mon, Thu", "Every 3 days", "Every day" or "Doesn't repeat" (16 px medium Ink), under it "Next: Thu 26 Nov" in Meta, and a chevron. It opens the Repeat dialog: three choices stacked in a 6 px bordered well (44 px, 4 px corners; the chosen one like a segmented choice's), then for days of the week seven toggles in a 4-column grid, 6 px apart (Hairline border; chosen like the choices), or for every few days the number stepper and a date field (as a Text field) side by side. A missing day or date is 13 px Alarm Rose text. Cancel and Save (primary).
+- **Exercises:** as on the workout detail screen (letter chip, name, trash button, a 4-column grid ending in an "Add set" cell), with planned cells. Add set adds a copy of the last set at once; at 30 sets it is gone.
+- **Planned cell:** a set cell in Mist with a dashed Control Edge border (70 %): never mistaken for one that was done. Label "Set N", the weight as Cell figure with "× reps", or with the weight left open the reps as Cell figure with "reps"; effort as Cell note, nothing when left open. A button; its spoken name reads "Set 1: 80 × 8, RIR 2".
+- **Planned set dialog:** "Edit set N" with the exercise's name, its last time when known, the three steppers (weight and effort may be empty), and with more than one set a 20 px native checkbox in violet, "Change all 3 sets", ticked when all sets are equal. Delete (on the left, with more than one set), Cancel and Save.
+- **Add exercise and Reorder exercises:** the workout screen's action rows and dialogs. An added exercise starts with 3 sets of 8 reps, weight and effort open.
+- **Closing actions:** Rename routine (secondary, full width) and Delete routine (danger quiet, full width, confirms with Cancel focused).
+- **Missing routine:** "This routine doesn't exist." and a Text link "Back to Routines".
 
 ## Do's and Don'ts
 

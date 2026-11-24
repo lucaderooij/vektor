@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { plannedSetsSchema, updateRoutineSchema } from '../../shared/routines.ts';
 import { settingsPatchSchema } from '../../shared/settings.ts';
 import { timezoneSchema } from '../../shared/timezone.ts';
 import {
@@ -50,6 +51,30 @@ export const opBodySchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('updateSet'), workoutId: id, setId: id, patch: updateSetSchema }),
   z.object({ type: z.literal('deleteSet'), workoutId: id, setId: id }),
+  z.object({ type: z.literal('createRoutine'), routineId: id, name: z.string() }),
+  z.object({ type: z.literal('updateRoutine'), routineId: id, patch: updateRoutineSchema }),
+  z.object({ type: z.literal('deleteRoutine'), routineId: id }),
+  z.object({
+    type: z.literal('addRoutineExercise'),
+    routineId: id,
+    routineExerciseId: id,
+    exerciseId: id,
+    name: z.string(),
+    sets: plannedSetsSchema,
+  }),
+  /** An exercise's planned sets, whole. */
+  z.object({
+    type: z.literal('setPlannedSets'),
+    routineId: id,
+    routineExerciseId: id,
+    sets: plannedSetsSchema,
+  }),
+  z.object({ type: z.literal('removeRoutineExercise'), routineId: id, routineExerciseId: id }),
+  z.object({
+    type: z.literal('orderRoutineExercises'),
+    routineId: id,
+    routineExerciseIds: orderExercisesSchema.shape.ids,
+  }),
   z.object({ type: z.literal('updateSettings'), patch: settingsPatchSchema }),
   /** The device timezone, saved automatically (Future 3). Quiet: see `isQuiet`. */
   z.object({ type: z.literal('setTimezone'), timezone: timezoneSchema }),

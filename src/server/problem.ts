@@ -23,6 +23,8 @@ export class ApiProblem extends Error {
 
 export const notFound = (what: string) => new ApiProblem(404, 'not_found', `${what} not found.`);
 
+export const idConflict = () => new ApiProblem(409, 'id_conflict', 'This id is already in use.');
+
 /** The Postgres SQLSTATE of a (possibly wrapped) database error, e.g. "23505". */
 export function pgErrorCode(error: unknown): string | undefined {
   let current: unknown = error;
@@ -35,4 +37,5 @@ export function pgErrorCode(error: unknown): string | undefined {
 }
 
 export const UNIQUE_VIOLATION = '23505';
-export const FOREIGN_KEY_VIOLATION = '23503';
+/** Deleting a row that others still refer to: `on delete restrict` since PostgreSQL 18. */
+export const RESTRICT_VIOLATION = '23001';
