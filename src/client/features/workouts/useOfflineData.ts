@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { exercisesQuery } from '../exercises/api.ts';
-import { routinesQuery } from '../routines/api.ts';
+import { routinesQuery } from '../routines/queries.ts';
 import { lastTimesQuery, recentWorkoutsQuery, workoutHistoryQuery } from './api.ts';
 
 /**

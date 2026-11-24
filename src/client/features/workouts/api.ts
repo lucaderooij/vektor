@@ -7,7 +7,6 @@ import {
 import { useMemo } from 'react';
 import type { Routine } from '../../../shared/routines.ts';
 import {
-  activeWorkoutSchema,
   lastTimesSchema,
   recentWorkoutsSchema,
   workoutDetailSchema,
@@ -32,6 +31,7 @@ import { useOutbox } from '../../sync/useOutbox.ts';
 import { useQueuedAction } from '../../sync/useQueuedAction.ts';
 import { useExercises } from '../exercises/api.ts';
 import { chooseExercise, type ExerciseChoice } from '../exercises/choose.ts';
+import { activeWorkoutQuery } from './queries.ts';
 import { startOps } from './start.ts';
 
 /*
@@ -39,12 +39,6 @@ import { startOps } from './start.ts';
  * it, and the change hooks save to the outbox, which syncs in the background. So every
  * screen works the same with or without a connection.
  */
-
-export const activeWorkoutQuery = queryOptions({
-  queryKey: ['workouts', 'active'],
-  queryFn: async () =>
-    (await apiRequest('/workouts/active', { schema: activeWorkoutSchema })).workout,
-});
 
 export const workoutDetailQuery = (id: string) =>
   queryOptions({

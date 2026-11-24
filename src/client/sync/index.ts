@@ -1,11 +1,14 @@
 import { exerciseListSchema } from '../../shared/exercises.ts';
 import { activeWorkoutSchema } from '../../shared/workouts.ts';
-import { ApiRequestError, apiRequest } from '../api/request.ts';
+import { apiRequest } from '../api/request.ts';
+import { routinesQuery } from '../features/routines/queries.ts';
+import { activeWorkoutQuery } from '../features/workouts/queries.ts';
 import { queryClient } from '../queryClient.ts';
 import { createSyncRunner, httpSend } from './engine.ts';
 import { openIdb } from './idb.ts';
 import { Outbox } from './outbox.ts';
 import { restoreQueryCache, startPersisting } from './persist.ts';
+import { createRefetch } from './refetch.ts';
 import type { Op } from './ops.ts';
 import { memoryKeyValue, memoryOpStore, reopening, type OpStore } from './storage.ts';
 
@@ -18,29 +21,6 @@ const store: OpStore = {
 };
 
 export const outbox = new Outbox(store);
-
-const SYNCED_KEYS = new Set(['workouts', 'exercises', 'routines', 'settings']);
-
-/** Refetches every workout, exercise, routine and settings query; true when all of them now hold fresh data. */
-async function refetchAll(): Promise<boolean> {
-  const start = Date.now();
-  const synced = {
-    predicate: (q: { queryKey: readonly unknown[] }) => SYNCED_KEYS.has(String(q.queryKey[0])),
-  };
-  await queryClient.refetchQueries({ ...synced, type: 'all' });
-  let fresh = true;
-  for (const query of queryClient.getQueryCache().findAll(synced)) {
-    if (query.isDisabled() || query.state.data === undefined) continue;
-    const error = query.state.error;
-    if (error instanceof ApiRequestError && error.status === 404) {
-      // A workout deleted on this or another device: its detail is gone, not stale.
-      queryClient.removeQueries({ queryKey: query.queryKey, exact: true });
-      continue;
-    }
-    if (query.state.dataUpdatedAt < start) fresh = false;
-  }
-  return fresh;
-}
 
 async function findExerciseIdByName(name: string): Promise<string | null> {
   const { exercises } = await apiRequest('/exercises', { schema: exerciseListSchema });
@@ -59,7 +39,7 @@ const runner = createSyncRunner(
     send: httpSend,
     findExerciseIdByName,
     findActiveWorkoutId,
-    refetch: refetchAll,
+    refetch: createRefetch(queryClient, { workouts: activeWorkoutQuery, routines: routinesQuery }),
     now: () => Date.now(),
   },
   (result) => {

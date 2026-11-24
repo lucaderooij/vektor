@@ -207,6 +207,20 @@ describe('syncOnce', () => {
     expect(purged.outbox.snapshot().ops).toEqual([]);
   });
 
+  it('refetches for the synced ops only', async () => {
+    const { outbox, deps } = setup((path) =>
+      path === '/workouts' ? { kind: 'ok' } : { kind: 'refused', status: 404, code: 'not_found' },
+    );
+    const asked: string[][] = [];
+    deps.refetch = (synced) => {
+      asked.push(synced.map((op) => op.type));
+      return Promise.resolve(true);
+    };
+    await outbox.enqueue(start, addSet(S1));
+    await syncOnce(deps);
+    expect(asked).toEqual([['startWorkout']]);
+  });
+
   it('retries the refetch and purge on the next run when only synced ops are left', async () => {
     const { outbox, deps, sent } = setup();
     await outbox.enqueue(start);
