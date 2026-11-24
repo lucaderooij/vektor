@@ -305,6 +305,7 @@ test.describe('sorts and filters', () => {
   test('by period, routine and exercise, which add up and can be cleared', async ({ page }) => {
     const { a, b, c, d, e } = rows;
     await openHistory(page);
+    await expect(links(page)).toHaveCount(5);
     await expect(page.getByRole('group', { name: 'Period' })).toHaveCount(0);
     await button(page, 'Filter').click();
     await expect(button(page, 'Filter')).toHaveAttribute('aria-expanded', 'true');
@@ -415,12 +416,24 @@ test.describe('sorts and filters', () => {
     await expect(select(page, 'Routine')).toHaveValue('free');
     await expect.poll(() => scrollY(page)).toBe(place);
 
-    // One step back is Home's, however often it was sorted; opened again, it starts fresh.
+    // Opened again, it starts fresh.
     await page.getByRole('main').getByRole('link', { name: 'Home' }).click();
     await page.getByRole('link', { name: 'All history' }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(select(page, 'Sort')).toHaveValue('newest');
     expect(await scrollY(page)).toBe(0);
+  });
+
+  test('one step back leaves it, however often it was sorted and filtered', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'All history' }).click();
+    await select(page, 'Sort').selectOption('Oldest first');
+    await button(page, 'Filter').click();
+    await choosePeriod(page, 'Month');
+    await expect(count(page)).toHaveText('2 of 5 workouts');
+
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
   });
 
   test('ignores an address that means nothing, and finds nothing for what is gone', async ({
@@ -446,9 +459,14 @@ test.describe('sorts and filters', () => {
     await withRows(page, many);
     await openHistory(page);
     await expect(links(page)).toHaveCount(PAGE);
+    await button(page, 'Show more').scrollIntoViewIfNeeded();
+    const place = await scrollY(page);
+    expect(place).toBeGreaterThan(500);
     await button(page, 'Show more').click();
     await expect(links(page)).toHaveCount(2 * PAGE);
     await expect(links(page).nth(PAGE)).toBeFocused();
+    // The page stays where it was.
+    expect(await scrollY(page)).toBe(place);
     await button(page, 'Show more').click();
     await expect(links(page)).toHaveCount(65);
     await expect(links(page).nth(2 * PAGE)).toBeFocused();

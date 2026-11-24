@@ -215,8 +215,8 @@ describe('routineOptions', () => {
 
   it('marks those that are gone, also one with the name of another', () => {
     const rows = [
-      row('a', '2026-11-01T08:00:00Z', from(null, 'Push day')),
-      row('b', '2026-11-02T08:00:00Z', from(PUSH, 'Push day')),
+      row('a', '2026-11-01T08:00:00Z', from(PUSH, 'Push day')),
+      row('b', '2026-11-02T08:00:00Z', from(null, 'Push day')),
       row('c', '2026-11-03T08:00:00Z', from(null, 'arms')),
     ];
 
