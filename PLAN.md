@@ -194,7 +194,7 @@ Done when:
 - [x] A routine built with the server unreachable survives reopening the app and syncs; a change
       to one deleted on another device is reported and re-creates nothing (end-to-end).
 - [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
-- [ ] The owner checks it in the installed app on the iPhone.
+- [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-24.
 
 ### 6. Workout session: planned workouts
 Start a workout from a routine:
