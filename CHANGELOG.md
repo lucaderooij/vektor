@@ -2,6 +2,50 @@
 
 One entry per completed step, newest first.
 
+## Home and History, without the Workouts tab (2026-11-24)
+
+**What changed**
+- **The Workouts tab is gone** (your change). Five tabs: Home, Routines, Exercises, Progress, Settings.
+  Finishing or discarding a workout leads to Home. `/workouts` is gone too, without a redirect.
+- **Home lists only today's workouts**, newest first, at most three, under the planned sessions still to
+  do; under them "All history".
+- **History** is a page opened from Home. Sort by newest, oldest, longest or most volume; filter by
+  period or date range, routine and exercise, together. "Show more" adds 30 workouts in place.
+- **Back from a workout** leads to where you opened it, with the sort, filter and place as you left them.
+- **Works offline,** over every workout, with what isn't synced yet. The details of the 30 newest
+  workouts are on the device (was 20).
+
+**How to see it**
+- Open Vektor → Home → All history.
+
+**How it was tested**
+- New unit, API and end-to-end tests; the old ones that went through Workouts now go through Home and
+  History. The count of tabs in them went from six to five; nothing else was loosened.
+- All local tests pass (Windows): 773 unit and API tests, 492 end-to-end (6 skipped: each is for other
+  devices than the one it skips), with axe in both themes and at 320 px.
+- The whole suite also ran on Linux with one database for all three devices, as CI does: the Dutch tab
+  labels keep apart. Three new tests failed there, on what other tests had left; they were fixed and
+  passed there on Android and desktop.
+- I broke the app on purpose in 55 places. Five breaks weren't caught at first; now all are.
+
+**Calls I made (tell me if you want them different)**
+- Sort and filter aren't saved: opened from Home again, History starts fresh.
+- Workouts that are equal in the sort are newest first.
+- A routine is listed by its name of now; a deleted one by the name it had, with "(deleted)".
+- For half a second after ending a workout Home lets taps go, so that a double tap on Finish doesn't
+  start the next one: Start can be right under your finger.
+- Going back to any page now returns to the place you left it, not only History.
+- A workout started yesterday and finished after midnight is yesterday's, as in History, so Home doesn't
+  list it.
+
+**What needs attention**
+- **Your check in "Vektor test" is open.**
+- Found while reviewing, and fixed: data the phone saved for the old History would have kept every
+  synced change on the device forever.
+- After a rollback the app loads its data from the server once; changes not synced yet are kept.
+- An older workout whose details aren't on the device needs a connection to open, as before.
+- The server still has the old paged list for an app that isn't updated yet; it goes in the next change.
+
 ## Future 8 — Progress tab: totals (2026-11-24)
 
 **What changed**
@@ -12,7 +56,6 @@ One entry per completed step, newest first.
 - **Date range** on that page adds up exactly the days you enter, from and to. Progress never shows it.
 - **A total volume from 100 000 is shown in thousands** on Progress (103k). The totals page is exact.
 - Works offline, counts what isn't synced yet, in kg or lb, English and Dutch.
-- **Six tabs in the bar,** as wide as their labels.
 
 **How to see it**
 - Open Vektor → Progress, and tap the totals.
@@ -45,10 +88,10 @@ One entry per completed step, newest first.
 
 **What needs attention**
 - **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
-- **It can't be validated yet.** The first validation failed: the Dutch labels of six tabs are too close
+- **Its first validation failed:** the Dutch labels of six tabs are too close
   together under 360 px on Linux (2.6 to 3.2 px, where the tests ask for 3.5 to 4). I had measured them
   on Windows only. You chose to remove the Workouts tab instead of changing the labels, so this is
-  merged and deployed after that.
+  merged and deployed with that (above).
 - One small migration adds a setting with a default; it loses no data, and `--rollback` works. A period
   chosen but not synced before a rollback is refused by the version before.
 - In that validation an older test (a notice's first half second, on iPhone) failed once and passed on
