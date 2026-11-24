@@ -40,7 +40,7 @@ test.afterEach(async ({ request }) => {
 });
 
 async function serverRows(request: APIRequestContext): Promise<Row[]> {
-  const res = await request.get('/api/workouts/totals');
+  const res = await request.get('/api/workouts/rows');
   return ((await res.json()) as { workouts: Row[] }).workouts;
 }
 
@@ -71,7 +71,7 @@ const ROWS = [
 async function withRows(page: Page, rows: Row[]) {
   await page
     .context()
-    .route('**/api/workouts/totals', (route) => route.fulfill({ json: { workouts: rows } }));
+    .route('**/api/workouts/rows', (route) => route.fulfill({ json: { workouts: rows } }));
   await page.clock.install({ time: NOW });
 }
 
@@ -351,7 +351,7 @@ for (const path of ['/progress', '/totals']) {
   });
 
   test(`${path} says so when the totals couldn't be loaded`, async ({ page }) => {
-    await page.route('**/api/workouts/totals', (route) =>
+    await page.route('**/api/workouts/rows', (route) =>
       route.fulfill({
         status: 400,
         json: { error: { code: 'invalid_input', message: 'No.' } },

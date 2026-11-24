@@ -1,71 +1,36 @@
-import { Link } from '@tanstack/react-router';
-import { ChevronLeft } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TotalsPeriod } from '../../../shared/settings.ts';
-import { DateField } from '../../components/DateField.tsx';
+import { BackLink } from '../../components/BackLink.tsx';
 import { FigureRow, type Figure } from '../../components/FigureRow.tsx';
 import { Segmented } from '../../components/Segmented.tsx';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
 import { useToday } from '../routines/useToday.ts';
 import { useSettings, useUpdateSettings } from '../settings/api.ts';
 import { useDisplay } from '../settings/useDisplay.ts';
-import { useWorkoutTotals } from '../workouts/api.ts';
+import { useWorkoutRows } from '../workouts/api.ts';
 import { formatVolume, grouped } from '../workouts/format.ts';
-import { VolumeNote } from '../workouts/VolumeNote.tsx';
-import { periodName, spokenFigures, timeFigures } from './figures.ts';
 import {
   dateText,
   firstDay,
+  periodName,
   rangeFor,
   rangeProblem,
   rangeText,
   spanOf,
-  totalsIn,
   type DateRange,
-} from './totals.ts';
+} from '../workouts/period.ts';
+import { RangeFields } from '../workouts/RangeFields.tsx';
+import { VolumeNote } from '../workouts/VolumeNote.tsx';
+import { spokenFigures, timeFigures } from './figures.ts';
+import { totalsIn } from './totals.ts';
 
 type Choice = TotalsPeriod | 'range';
 
 const CHOICES: Choice[] = ['all', 'year', 'month', 'days30', 'range'];
-const PROBLEMS = { date: 'progress.dateProblem', order: 'progress.orderProblem' } as const;
 
 function Row({ title, figures }: { title: string; figures: Figure[] | null }) {
   return <FigureRow title={title} figures={figures} spoken={spokenFigures(figures)} />;
-}
-
-function RangeFields({ range, onChange }: { range: DateRange; onChange: (to: DateRange) => void }) {
-  const { t } = useTranslation();
-  const problemId = useId();
-  const problem = rangeProblem(range);
-  const invalid = problem === null ? {} : { 'aria-invalid': true, 'aria-describedby': problemId };
-  return (
-    <div className="-mt-4 px-5 pb-8">
-      <div className="grid grid-cols-2 gap-3">
-        <DateField
-          label={t('progress.from')}
-          value={range.from}
-          onChange={(from) => {
-            onChange({ ...range, from });
-          }}
-          {...invalid}
-        />
-        <DateField
-          label={t('progress.to')}
-          value={range.to}
-          onChange={(to) => {
-            onChange({ ...range, to });
-          }}
-          {...invalid}
-        />
-      </div>
-      {problem !== null && (
-        <p id={problemId} role="alert" className="pt-2 text-[13px] text-danger">
-          {t(PROBLEMS[problem])}
-        </p>
-      )}
-    </div>
-  );
 }
 
 /** The totals exactly, for the period Progress shows or for a range of days, which it never does. */
@@ -75,7 +40,7 @@ export function TotalsScreen() {
   const today = useToday();
   const { totalsPeriod } = useSettings();
   const update = useUpdateSettings();
-  const { data: workouts, isError } = useWorkoutTotals();
+  const { data: workouts, isError } = useWorkoutRows();
   // Never saved: gone when the page is left.
   const [range, setRange] = useState<DateRange | null>(null);
 
@@ -113,14 +78,7 @@ export function TotalsScreen() {
 
   return (
     <>
-      {/* An installed iPhone app has no browser back button. */}
-      <Link
-        to="/progress"
-        className="-mb-3 ml-2 inline-flex min-h-11 items-center gap-1 px-3 pt-3 text-sm font-medium text-violet"
-      >
-        <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-        {t('nav.progress')}
-      </Link>
+      <BackLink to="/progress" label={t('nav.progress')} />
       <ScreenHeader title={t('progress.totals')} />
       {workouts?.length === 0 ? (
         <EmptyState title={t('progress.emptyTitle')} body={t('progress.emptyBody')} />

@@ -5,7 +5,6 @@
   "nav": {
     "label": "Main",
     "home": "Home",
-    "workouts": "Workouts",
     "routines": "Routines",
     "exercises": "Exercises",
     "progress": "Progress",
@@ -26,6 +25,7 @@
     "plannedToday": "Planned today",
     "freeForm": "Free-form workout",
     "freeFormBody": "Add exercises as you go.",
+    "allHistory": "All history",
     "thisWeek": "This week",
     "workouts": "Workouts",
     "volume": "Volume",
@@ -68,14 +68,9 @@
     "source": "McBride et al. (2009), J Strength Cond Res 23(1):106–110."
   },
   "workouts": {
-    "title": "Workouts",
-    "emptyTitle": "No workouts yet",
-    "emptyBody": "Completed workouts are listed here, newest first.",
     "start": "Start workout",
-    "startFromRoutine": "Start from a routine",
     "resume": "Resume workout",
-    "inProgressSince": "In progress since {{time}}",
-    "historyTitle": "Completed workouts"
+    "inProgressSince": "In progress since {{time}}"
   },
   "exercises": {
     "title": "Exercises",
@@ -288,23 +283,39 @@
     "emptyFinishTitle": "Nothing logged yet",
     "emptyFinishBody": "A workout without sets can't be saved. Discard it?",
     "noneTitle": "No workout in progress",
-    "noneBody": "Start one from Workouts.",
+    "noneBody": "Start one from Home.",
     "loadFailed": "The workout couldn't be loaded."
   },
   "history": {
     "title": "History",
+    "sort": "Sort",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "longest": "Longest first",
+    "volume": "Most volume first",
+    "filter": "Filter",
+    "routine": "Routine",
+    "exercise": "Exercise",
+    "any": "Any",
+    "gone": "{{name}} (deleted)",
+    "unknown": "Unknown",
+    "clear": "Clear",
+    "count_one": "{{total}} workout",
+    "count_other": "{{total}} workouts",
+    "countOf_one": "{{found}} of {{total}} workout",
+    "countOf_other": "{{found}} of {{total}} workouts",
+    "none": "No workouts match.",
+    "showMore": "Show more",
     "exercises_one": "{{count}} exercise",
     "exercises_other": "{{count}} exercises",
     "sets_one": "{{count}} set",
     "sets_other": "{{count}} sets",
     "empty": "No completed workouts yet. Finished workouts are listed here, newest first.",
-    "loadMore": "Show older workouts",
     "loadFailed": "The history couldn't be loaded.",
     "deleteWorkout": "Delete workout",
     "deleteTitle": "Delete this workout?",
     "deleteBody": "Its exercises and sets are deleted. This can't be undone.",
-    "notFound": "This workout doesn't exist.",
-    "back": "Back to Workouts"
+    "notFound": "This workout doesn't exist."
   },
   "settings": {
     "title": "Settings",

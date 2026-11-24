@@ -128,11 +128,12 @@ export function workoutSummaryText(
   workout: WorkoutSummary,
   t: TFunction,
   language: string,
+  withDuration = true,
 ): string {
   return [
     workoutTime(workout.startedAt, workout.timezone, language),
     t('history.exercises', { count: workout.exerciseCount }),
     t('history.sets', { count: workout.setCount }),
-    workoutDuration(workout.startedAt, workout.endedAt, t),
+    ...(withDuration ? [workoutDuration(workout.startedAt, workout.endedAt, t)] : []),
   ].join(' · ');
 }

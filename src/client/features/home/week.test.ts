@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Routine } from '../../../shared/routines.ts';
 import type { Schedule } from '../../../shared/schedule.ts';
 import type { LastTime, WorkoutDetail } from '../../../shared/workouts.ts';
-import { completedOn, homeWeek, nextSession, startChoices, totals, weekOf } from './week.ts';
+import {
+  completedOn,
+  homeWeek,
+  latestOn,
+  nextSession,
+  startChoices,
+  totals,
+  weekOf,
+} from './week.ts';
 
 const TUESDAY = '2026-11-24';
 const BENCH = 'exercise-bench';
@@ -221,6 +229,23 @@ describe('completedOn', () => {
       [],
       [],
     ]);
+  });
+});
+
+describe('latestOn', () => {
+  it('is the three trained last, newest first, planned or not', () => {
+    const push = routine('Push', on(2));
+    const [first, third, second, fourth] = [
+      workout('2026-11-24T06:00:00.000Z'),
+      workout('2026-11-24T10:00:00.000Z'),
+      workout('2026-11-24T08:00:00.000Z', undefined, { routine: push }),
+      workout('2026-11-24T12:00:00.000Z'),
+    ];
+    const yesterday = workout('2026-11-23T12:00:00.000Z');
+
+    const days = week([push], [first, third, second, fourth, yesterday]);
+
+    expect(days.map(latestOn).slice(0, 3)).toEqual([[yesterday], [fourth, third, second], []]);
   });
 });
 

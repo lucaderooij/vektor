@@ -1,32 +1,25 @@
-import {
-  infiniteQueryOptions,
-  queryOptions,
-  useInfiniteQuery,
-  useQuery,
-} from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
 import type { Routine } from '../../../shared/routines.ts';
 import {
   lastTimesSchema,
   recentWorkoutsSchema,
-  totalsListSchema,
   workoutDetailSchema,
-  workoutHistoryPageSchema,
+  workoutRowsSchema,
   type LastTime,
   type SetInput,
   type SetPatch,
   type WorkoutDetail,
-  type WorkoutHistoryPage,
+  type WorkoutRow,
 } from '../../../shared/workouts.ts';
 import { apiRequest } from '../../api/request.ts';
 import { deviceTimezone } from '../settings/timezone.ts';
 import { queryClient } from '../../queryClient.ts';
 import {
   overlayActive,
-  overlayHistory,
   overlayLastTimes,
   overlayRecent,
-  overlayTotals,
+  overlayRows,
   overlayWorkout,
 } from '../../sync/overlay.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
@@ -47,27 +40,6 @@ export const workoutDetailQuery = (id: string) =>
     queryKey: ['workouts', 'detail', id],
     queryFn: () => apiRequest(`/workouts/${id}`, { schema: workoutDetailSchema }),
   });
-
-export const workoutHistoryQuery = infiniteQueryOptions({
-  queryKey: ['workouts', 'history'],
-  queryFn: async ({ pageParam }) => {
-    const page = await apiRequest(
-      `/workouts?status=completed${pageParam === null ? '' : `&cursor=${encodeURIComponent(pageParam)}`}`,
-      { schema: workoutHistoryPageSchema },
-    );
-    // Keep the recent workouts' details on the device, so they can be edited offline.
-    if (pageParam === null) {
-      for (const w of page.workouts) {
-        void queryClient
-          .query({ ...workoutDetailQuery(w.id), staleTime: 60_000 })
-          .catch(() => undefined);
-      }
-    }
-    return page;
-  },
-  initialPageParam: null as string | null,
-  getNextPageParam: (lastPage) => lastPage.nextCursor,
-});
 
 /** Every exercise's last time in one answer, so each is on the device in a gym without signal. */
 export const lastTimesQuery = queryOptions({
@@ -92,11 +64,21 @@ export const recentWorkoutsQuery = queryOptions({
   },
 });
 
-/** What every completed workout counts for in the totals (Future 8). */
-export const workoutTotalsQuery = queryOptions({
-  queryKey: ['workouts', 'totals'],
-  queryFn: async () =>
-    (await apiRequest('/workouts/totals', { schema: totalsListSchema })).workouts,
+/** How many of the newest workouts are on the device as a whole, to open and edit offline. */
+const KEPT_WORKOUTS = 30;
+
+/** What History and the totals need of every completed workout, oldest first. */
+export const workoutRowsQuery = queryOptions({
+  queryKey: ['workouts', 'rows'],
+  queryFn: async () => {
+    const { workouts } = await apiRequest('/workouts/rows', { schema: workoutRowsSchema });
+    for (const { id } of workouts.slice(-KEPT_WORKOUTS)) {
+      void queryClient
+        .query({ ...workoutDetailQuery(id), staleTime: 60_000 })
+        .catch(() => undefined);
+    }
+    return workouts;
+  },
 });
 
 interface Read<T> {
@@ -147,26 +129,6 @@ export function useWorkout(id: string): Read<WorkoutDetail | null> {
   return read(data, query);
 }
 
-export function useWorkoutHistory() {
-  const history = useInfiniteQuery(workoutHistoryQuery);
-  const active = useQuery(activeWorkoutQuery);
-  const { ops } = useOutbox();
-  const pages = useMemo((): WorkoutHistoryPage[] | undefined => {
-    const base = history.data?.pages ?? (ops.length > 0 ? [] : undefined);
-    if (base === undefined) return undefined;
-    return overlayHistory(base, ops, (id) =>
-      overlayWorkout(id, cachedWorkout(id, active.data), ops),
-    );
-  }, [history.data, active.data, ops]);
-  return {
-    workouts: pages?.flatMap((page) => page.workouts),
-    isError: pages === undefined && history.isError,
-    hasNextPage: history.hasNextPage,
-    isFetchingNextPage: history.isFetchingNextPage,
-    fetchNextPage: () => history.fetchNextPage(),
-  };
-}
-
 /** Each exercise's last time; undefined while not known. Pick one with `lastTimeFor`. */
 export function useLastTimes(): LastTime[] | undefined {
   const query = useQuery(lastTimesQuery);
@@ -201,18 +163,36 @@ export function useRecentWorkouts() {
   return { data, isLoading: missing && query.isLoading, isError: missing && query.isError };
 }
 
-/** Every completed workout's row in the totals, oldest first; undefined while not known. */
-export function useWorkoutTotals() {
-  const query = useQuery(workoutTotalsQuery);
+/** The rows as the server has them, and what lays this device's changes over them. */
+function useRows() {
+  const query = useQuery(workoutRowsQuery);
   const active = useQuery(activeWorkoutQuery);
   const { ops } = useOutbox();
-  const data = useMemo(
-    () =>
-      overlayTotals(query.data, ops, (id) =>
-        overlayWorkout(id, cachedWorkout(id, active.data), ops),
-      ),
-    [query.data, active.data, ops],
+  const overlay = useCallback(
+    (base: WorkoutRow[] | undefined) =>
+      overlayRows(base, ops, (id) => overlayWorkout(id, cachedWorkout(id, active.data), ops)),
+    [active.data, ops],
   );
+  return { query, overlay };
+}
+
+/** Every completed workout's row, oldest first; undefined while not known. */
+export function useWorkoutRows() {
+  const { query, overlay } = useRows();
+  const data = useMemo(() => overlay(query.data), [overlay, query.data]);
+  return { data, isError: data === undefined && query.isError };
+}
+
+/**
+ * The completed workouts' rows, oldest first. Until the server's are known, those finished on this
+ * device; undefined when there are none.
+ */
+export function useHistoryRows() {
+  const { query, overlay } = useRows();
+  const data = useMemo(() => {
+    const rows = overlay(query.data ?? []);
+    return query.data === undefined && rows?.length === 0 ? undefined : rows;
+  }, [overlay, query.data]);
   return { data, isError: data === undefined && query.isError };
 }
 

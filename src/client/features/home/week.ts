@@ -62,6 +62,12 @@ export function completedOn(day: Day): WorkoutDetail[] {
   return [...planned, ...day.others].sort(byStart);
 }
 
+/** How many of a day's workouts Home lists; History has them all. */
+const LISTED = 3;
+
+/** The workouts completed last on a day, newest first. */
+export const latestOn = (day: Day) => completedOn(day).slice(-LISTED).reverse();
+
 const setsOf = (workout: WorkoutDetail) => workout.exercises.flatMap((e) => e.sets);
 
 const atOrLast = (sets: { weightKg: number }[], n: number) =>

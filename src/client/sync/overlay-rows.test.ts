@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { WorkoutDetail, WorkoutTotals } from '../../shared/workouts.ts';
+import type { WorkoutDetail, WorkoutRow } from '../../shared/workouts.ts';
 import { newOp, type Op, type OpBody } from './ops.ts';
-import { overlayTotals, overlayWorkout, totalsOf } from './overlay.ts';
+import { overlayRows, overlayWorkout, rowOf } from './overlay.ts';
 
 const W = '00000000-0000-4000-8000-000000000001';
 const EARLIER = '00000000-0000-4000-8000-000000000002';
@@ -9,6 +9,8 @@ const LATER = '00000000-0000-4000-8000-000000000003';
 const BENCH = '00000000-0000-4000-8000-0000000000a1';
 const SQUAT = '00000000-0000-4000-8000-0000000000a2';
 const EXERCISE = '00000000-0000-4000-8000-0000000000e1';
+const OTHER = '00000000-0000-4000-8000-0000000000e2';
+const ROUTINE = '00000000-0000-4000-8000-0000000000c1';
 const [S1, S2, S3] = [
   '00000000-0000-4000-8000-0000000000b1',
   '00000000-0000-4000-8000-0000000000b2',
@@ -35,7 +37,7 @@ const done: WorkoutDetail = {
     },
     {
       id: SQUAT,
-      exerciseId: EXERCISE,
+      exerciseId: OTHER,
       name: 'Squat',
       position: 1,
       sets: [{ id: S2, position: 0, weightKg: 100, reps: 5, rir: null }],
@@ -43,17 +45,22 @@ const done: WorkoutDetail = {
   ],
 };
 
-const row = (id: string, startedAt: string, volumeKg: number): WorkoutTotals => ({
+const row = (id: string, startedAt: string, volumeKg: number): WorkoutRow => ({
   id,
   startedAt,
   endedAt: startedAt,
   timezone: 'Europe/Amsterdam',
+  routineId: null,
+  routineName: null,
+  exerciseCount: 1,
+  setCount: 1,
+  exerciseIds: [EXERCISE],
   volumeKg,
 });
 
 const earlier = row(EARLIER, '2026-11-21T08:00:00.000Z', 500);
 const later = row(LATER, '2026-11-23T08:00:00.000Z', 700);
-const server = [earlier, totalsOf(done), later];
+const server = [earlier, rowOf(done), later];
 
 const started: OpBody[] = [
   { type: 'startWorkout', workoutId: W, startedAt: done.startedAt, timezone: done.timezone },
@@ -82,8 +89,8 @@ function addSet(setId: string, weightKg: number, reps: number): OpBody {
 }
 
 /** As the app calls it: a changed workout is the copy known here with the changes over it. */
-const totals = (base: WorkoutTotals[] | undefined, changes: Op[], known: WorkoutDetail[] = []) =>
-  overlayTotals(base, changes, (id) =>
+const rows = (base: WorkoutRow[] | undefined, changes: Op[], known: WorkoutDetail[] = []) =>
+  overlayRows(base, changes, (id) =>
     overlayWorkout(
       id,
       known.find((w) => w.id === id),
@@ -91,39 +98,76 @@ const totals = (base: WorkoutTotals[] | undefined, changes: Op[], known: Workout
     ),
   );
 
-describe('totalsOf', () => {
+describe('rowOf', () => {
   it('is what the server makes of the same workout', () => {
-    expect(totalsOf(done)).toEqual({
+    expect(rowOf(done)).toEqual({
       id: W,
       startedAt: '2026-11-22T08:00:00.000Z',
       endedAt: '2026-11-22T09:00:00.000Z',
       timezone: 'Europe/Amsterdam',
+      routineId: null,
+      routineName: null,
+      exerciseCount: 2,
+      setCount: 2,
+      exerciseIds: [EXERCISE, OTHER],
       volumeKg: 1140,
+    });
+  });
+
+  it('has the routine by its name then, without an id once it is gone', () => {
+    const push = { id: ROUTINE, name: 'Push day' };
+    expect(rowOf({ ...done, routine: push })).toMatchObject({
+      routineId: ROUTINE,
+      routineName: 'Push day',
+    });
+    expect(rowOf({ ...done, routine: { ...push, id: null } })).toMatchObject({
+      routineId: null,
+      routineName: 'Push day',
+    });
+  });
+
+  it('counts exercises that have sets, and names each once', () => {
+    const [bench, squat] = done.exercises;
+    const exercises = [
+      ...(bench && squat ? [bench, { ...squat, sets: [] }] : []),
+      ...(bench ? [{ ...bench, id: S3, position: 2 }] : []),
+    ];
+
+    expect(rowOf({ ...done, exercises })).toMatchObject({
+      exerciseCount: 2,
+      setCount: 2,
+      exerciseIds: [EXERCISE],
     });
   });
 });
 
-describe('overlayTotals', () => {
+describe('overlayRows', () => {
   it("is the server's answer when this device changed nothing", () => {
-    expect(totals(server, [])).toBe(server);
+    expect(rows(server, [])).toBe(server);
   });
 
   it("is not known without the server's, whatever was finished here", () => {
-    expect(totals(undefined, [])).toBeUndefined();
-    expect(totals(undefined, ops(...started, finish))).toBeUndefined();
+    expect(rows(undefined, [])).toBeUndefined();
+    expect(rows(undefined, ops(...started, finish))).toBeUndefined();
   });
 
   it('adds a workout finished here, oldest first', () => {
-    expect(totals([earlier, later], ops(...started, finish))).toEqual([
+    expect(rows([earlier, later], ops(...started, finish))).toEqual([
       earlier,
-      { ...totalsOf(done), volumeKg: 640 },
+      {
+        ...rowOf(done),
+        exerciseCount: 1,
+        setCount: 1,
+        exerciseIds: [EXERCISE],
+        volumeKg: 640,
+      },
       later,
     ]);
   });
 
   it('leaves out a workout in progress', () => {
-    expect(totals([earlier], ops(...started))).toEqual([earlier]);
-    expect(totals([earlier], ops(addSet(S3, 60, 5)), [{ ...done, endedAt: null }])).toEqual([
+    expect(rows([earlier], ops(...started))).toEqual([earlier]);
+    expect(rows([earlier], ops(addSet(S3, 60, 5)), [{ ...done, endedAt: null }])).toEqual([
       earlier,
     ]);
   });
@@ -135,28 +179,31 @@ describe('overlayTotals', () => {
       addSet(S3, 50, 4),
     );
 
-    expect(totals(server, changes, [done])?.map((w) => w.volumeKg)).toEqual([500, 1000, 700]);
+    const changed = rows(server, changes, [done]);
+
+    expect(changed?.map((w) => w.volumeKg)).toEqual([500, 1000, 700]);
+    expect(changed?.[1]).toMatchObject({ setCount: 2, exerciseIds: [EXERCISE] });
   });
 
   it('counts a synced change once, also when the rows already have it', () => {
     const changes = withStatus(ops(...started, finish), 'synced');
 
-    expect(totals(server, changes, [done])).toEqual(server);
+    expect(rows(server, changes, [done])).toEqual(server);
   });
 
   it('leaves out a workout deleted here', () => {
-    expect(totals(server, ops(remove), [done])).toEqual([earlier, later]);
+    expect(rows(server, ops(remove), [done])).toEqual([earlier, later]);
   });
 
   it('leaves out a deleted one the device has no copy of any more', () => {
-    expect(totals(server, withStatus(ops(remove), 'synced'))).toEqual([earlier, later]);
+    expect(rows(server, withStatus(ops(remove), 'synced'))).toEqual([earlier, later]);
   });
 
   it('still counts one whose deletion was refused', () => {
-    expect(totals(server, withStatus(ops(remove), 'rejected'), [done])).toEqual(server);
+    expect(rows(server, withStatus(ops(remove), 'rejected'), [done])).toEqual(server);
   });
 
   it("keeps the server's row of a changed workout that isn't known here", () => {
-    expect(totals(server, ops(addSet(S3, 50, 4)))).toEqual(server);
+    expect(rows(server, ops(addSet(S3, 50, 4)))).toEqual(server);
   });
 });

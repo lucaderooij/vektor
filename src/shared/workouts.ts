@@ -103,19 +103,20 @@ export const workoutHistoryPageSchema = z.object({
 export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
 export type WorkoutHistoryPage = z.infer<typeof workoutHistoryPageSchema>;
 
-/** What a completed workout counts for in the totals on the Progress tab (Future 8). */
-export const workoutTotalsSchema = z.object({
-  id: z.uuid(),
-  startedAt: z.iso.datetime({ offset: true }),
-  endedAt: z.iso.datetime({ offset: true }),
-  timezone: z.string(),
+/** What History and the totals on the Progress tab need of a completed workout. */
+export const workoutRowSchema = workoutSummarySchema.extend({
+  /** With a name but no id, the routine is gone. */
+  routineId: z.uuid().nullable(),
+  routineName: z.string().nullable(),
+  /** The exercises that have sets, each once. */
+  exerciseIds: z.array(z.uuid()),
   volumeKg: z.number(),
 });
 
 /** Every completed workout, oldest first. */
-export const totalsListSchema = z.object({ workouts: z.array(workoutTotalsSchema) });
+export const workoutRowsSchema = z.object({ workouts: z.array(workoutRowSchema) });
 
-export type WorkoutTotals = z.infer<typeof workoutTotalsSchema>;
+export type WorkoutRow = z.infer<typeof workoutRowSchema>;
 
 /** An exercise's sets in the most recent completed workout that has any. */
 export const lastTimeSchema = z.object({

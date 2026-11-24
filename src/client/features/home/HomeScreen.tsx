@@ -5,6 +5,7 @@ import { useRoutines } from '../routines/api.ts';
 import { useToday } from '../routines/useToday.ts';
 import { useLastTimes, useRecentWorkouts } from '../workouts/api.ts';
 import { workoutDate } from '../workouts/format.ts';
+import { useEndedGuard } from '../workouts/origin.ts';
 import { useOfflineData } from '../workouts/useOfflineData.ts';
 import { useStart } from '../workouts/useStart.ts';
 import { VolumeNote } from '../workouts/VolumeNote.tsx';
@@ -18,6 +19,7 @@ import { WeekTotals } from './WeekTotals.tsx';
 export function HomeScreen() {
   const { t, i18n } = useTranslation();
   useOfflineData();
+  useEndedGuard();
   const today = useToday();
   const { data: routines, ...routinesQuery } = useRoutines();
   const { data: workouts, ...workoutsQuery } = useRecentWorkouts();

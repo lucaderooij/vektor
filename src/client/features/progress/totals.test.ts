@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TotalsPeriod } from '../../../shared/settings.ts';
-import type { WorkoutTotals } from '../../../shared/workouts.ts';
+import type { WorkoutRow } from '../../../shared/workouts.ts';
 import {
   dateText,
   firstDay,
@@ -9,9 +9,9 @@ import {
   rangeProblem,
   rangeText,
   spanOf,
-  totalsIn,
   type Span,
-} from './totals.ts';
+} from '../workouts/period.ts';
+import { totalsIn } from './totals.ts';
 
 const TODAY = '2026-11-24';
 const ALL: Span = { from: null, to: null };
@@ -21,12 +21,17 @@ function workout(
   seconds = 3600,
   volumeKg = 100,
   timezone = 'Europe/Amsterdam',
-): WorkoutTotals {
+): WorkoutRow {
   return {
     id: startedAt,
     startedAt,
     endedAt: new Date(Date.parse(startedAt) + seconds * 1000).toISOString(),
     timezone,
+    routineId: null,
+    routineName: null,
+    exerciseCount: 1,
+    setCount: 1,
+    exerciseIds: [],
     volumeKg,
   };
 }
@@ -35,7 +40,7 @@ function workout(
 const within = (span: Span, days: string[]) =>
   days.filter((day) => totalsIn(span, [workout(`${day}T11:00:00Z`)]).workouts === 1);
 
-const count = (period: TotalsPeriod, workouts: WorkoutTotals[], today = TODAY) =>
+const count = (period: TotalsPeriod, workouts: WorkoutRow[], today = TODAY) =>
   totalsIn(spanOf(period, today), workouts).workouts;
 
 describe('totalsIn', () => {

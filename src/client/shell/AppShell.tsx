@@ -2,7 +2,6 @@ import { Link, useLocation } from '@tanstack/react-router';
 import {
   CalendarDays,
   ChartNoAxesColumn,
-  ClipboardList,
   Dumbbell,
   House,
   Settings,
@@ -14,26 +13,23 @@ import { ConnectionLabel, ConnectionStatusProvider } from '../pwa/ConnectionStat
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
-  to: '/' | '/workouts' | '/routines' | '/exercises' | '/progress' | '/settings';
-  /** Other paths that belong to this tab, such as the workout in progress to Workouts. */
-  also?: string[];
-  labelKey:
-    | 'nav.home'
-    | 'nav.workouts'
-    | 'nav.routines'
-    | 'nav.exercises'
-    | 'nav.progress'
-    | 'nav.settings';
+  to: '/' | '/routines' | '/exercises' | '/progress' | '/settings';
+  /** Other paths that belong to this tab, such as the workout in progress to Home. */
+  also?: RegExp;
+  labelKey: 'nav.home' | 'nav.routines' | 'nav.exercises' | 'nav.progress' | 'nav.settings';
   Icon: LucideIcon;
 }
 
-// Six labels fill a phone; a seventh tab (Knowledge) needs another place.
 const tabs: Tab[] = [
-  { to: '/', labelKey: 'nav.home', Icon: House },
-  { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
+  {
+    to: '/',
+    labelKey: 'nav.home',
+    Icon: House,
+    also: /^\/(workout|history|workouts\/.+)$/,
+  },
   { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
-  { to: '/progress', labelKey: 'nav.progress', Icon: ChartNoAxesColumn, also: ['/totals'] },
+  { to: '/progress', labelKey: 'nav.progress', Icon: ChartNoAxesColumn, also: /^\/totals$/ },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];
 
@@ -55,18 +51,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           {t('app.name').toUpperCase()}
         </p>
         <ul className="flex md:flex-col md:gap-1 md:px-3">
-          {tabs.map(({ to, labelKey, Icon, also = [] }) => {
+          {tabs.map(({ to, labelKey, Icon, also }) => {
             const active =
-              pathname === to || pathname.startsWith(`${to}/`) || also.includes(pathname);
+              pathname === to || pathname.startsWith(`${to}/`) || also?.test(pathname) === true;
             return (
               <li
                 key={to}
-                className="flex-1 max-[479px]:min-w-11 max-[479px]:flex-auto md:flex-none"
+                className="flex-1 max-[359px]:min-w-11 max-[359px]:flex-auto md:flex-none"
               >
                 <Link
                   to={to}
                   {...(active ? { 'aria-current': 'page' as const } : {})}
-                  className={`group relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute max-[399px]:text-[11px] max-[339px]:text-[10px] hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink before:absolute before:inset-x-0 before:top-0 before:h-px [&.is-active]:before:bg-violet md:before:hidden md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 ${active ? 'is-active' : ''}`}
+                  className={`group relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-mute hover:text-ink md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:border md:border-transparent md:px-3 md:text-sm [&.is-active]:text-ink before:absolute before:inset-x-0 before:top-0 before:h-px [&.is-active]:before:bg-violet md:before:hidden md:[&.is-active]:border-violet/60 md:[&.is-active]:bg-violet-soft/40 ${active ? 'is-active' : ''}`}
                 >
                   <Icon
                     size={20}

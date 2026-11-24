@@ -1,8 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { Figure } from '../../components/FigureRow.tsx';
-import type { TotalsPeriod } from '../../../shared/settings.ts';
 import { grouped } from '../workouts/format.ts';
-import { monthText } from './totals.ts';
 
 /** "45 min" or "12 h 20 min". */
 export function timeFigures(total: number, t: TFunction): Figure[] {
@@ -26,22 +24,3 @@ export const spokenFigures = (figures: Figure[] | null) =>
     : figures
         .map(({ value, after }) => [value.replaceAll(' ', ''), after].join(' ').trim())
         .join(' ');
-
-/** A period by name: "All time", "2026", "November 2026", "Last 30 days". */
-export function periodName(
-  period: TotalsPeriod,
-  today: string,
-  t: TFunction,
-  language: string,
-): string {
-  switch (period) {
-    case 'all':
-      return t('progress.all');
-    case 'year':
-      return today.slice(0, 4);
-    case 'month':
-      return monthText(today, language);
-    case 'days30':
-      return t('progress.days30');
-  }
-}

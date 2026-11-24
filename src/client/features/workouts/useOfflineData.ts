@@ -1,12 +1,7 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { exercisesQuery } from '../exercises/api.ts';
 import { routinesQuery } from '../routines/queries.ts';
-import {
-  lastTimesQuery,
-  recentWorkoutsQuery,
-  workoutHistoryQuery,
-  workoutTotalsQuery,
-} from './api.ts';
+import { lastTimesQuery, recentWorkoutsQuery, workoutRowsQuery } from './api.ts';
 
 /**
  * Loads what a workout without a connection needs (exercises, last times, routines) and what it
@@ -17,6 +12,5 @@ export function useOfflineData(): void {
   useQuery(lastTimesQuery);
   useQuery(routinesQuery);
   useQuery(recentWorkoutsQuery);
-  useQuery(workoutTotalsQuery);
-  useInfiniteQuery(workoutHistoryQuery);
+  useQuery(workoutRowsQuery);
 }

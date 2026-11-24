@@ -8,9 +8,8 @@ import type {
   LastTime,
   WorkoutDetail,
   WorkoutExercise,
-  WorkoutHistoryPage,
   WorkoutSummary,
-  WorkoutTotals,
+  WorkoutRow,
 } from '../../shared/workouts.ts';
 import { opTime, type Op } from './ops.ts';
 
@@ -174,68 +173,17 @@ export function summarize(w: WorkoutDetail): WorkoutSummary {
   };
 }
 
-/** A workout's row in the totals, as the server makes it. */
-export function totalsOf(w: WorkoutDetail): WorkoutTotals {
+/** A workout's row, as the server makes it. */
+export function rowOf(w: WorkoutDetail): WorkoutRow {
   return {
-    id: w.id,
-    startedAt: w.startedAt,
-    endedAt: w.endedAt ?? w.startedAt,
-    timezone: w.timezone,
+    ...summarize(w),
+    routineId: w.routine?.id ?? null,
+    routineName: w.routine?.name ?? null,
+    exerciseIds: [
+      ...new Set(w.exercises.filter((e) => e.sets.length > 0).map((e) => e.exerciseId)),
+    ],
     volumeKg: volumeLoad(w.exercises.flatMap((e) => e.sets)),
   };
-}
-
-/** History pages with this device's changes: finished, edited and deleted workouts. */
-export function overlayHistory(
-  pages: WorkoutHistoryPage[],
-  ops: Op[],
-  workoutFor: (id: string) => WorkoutDetail | null | undefined,
-): WorkoutHistoryPage[] {
-  const touched = new Set<string>();
-  for (const op of live(ops)) if ('workoutId' in op) touched.add(op.workoutId);
-  if (touched.size === 0) return pages;
-
-  let result = pages;
-  for (const id of touched) {
-    const w = workoutFor(id);
-    if (w === undefined) continue;
-    const listed = result.some((p) => p.workouts.some((s) => s.id === id));
-    if (w === null || w.endedAt === null) {
-      if (listed) {
-        result = result.map((p) => ({ ...p, workouts: p.workouts.filter((s) => s.id !== id) }));
-      }
-    } else if (listed) {
-      const summary = summarize(w);
-      result = result.map((p) => ({
-        ...p,
-        workouts: p.workouts.map((s) => (s.id === id ? summary : s)),
-      }));
-    } else {
-      result = insertSummary(result, summarize(w));
-    }
-  }
-  return result;
-}
-
-/** Newest first, like the server: into the page whose range it falls in (or the first). */
-function insertSummary(pages: WorkoutHistoryPage[], summary: WorkoutSummary): WorkoutHistoryPage[] {
-  if (pages.length === 0) return [{ workouts: [summary], nextCursor: null }];
-  const index = Math.max(
-    0,
-    pages.findIndex((p, i) => {
-      const last = p.workouts.at(-1);
-      return !last || last.startedAt <= summary.startedAt || i === pages.length - 1;
-    }),
-  );
-  return pages.map((p, i) => {
-    if (i !== index) return p;
-    const workouts = [...p.workouts, summary].sort((a, b) =>
-      b.startedAt === a.startedAt
-        ? b.id.localeCompare(a.id)
-        : b.startedAt.localeCompare(a.startedAt),
-    );
-    return { ...p, workouts };
-  });
 }
 
 /** The workouts changed on this device as they are here, as far as known; null: deleted. */
@@ -274,14 +222,14 @@ export function overlayRecent(
 }
 
 /**
- * The totals' rows with this device's changes, oldest first. Unknown without the server's: the
- * workouts finished here alone would add up to a wrong total.
+ * The completed workouts' rows with this device's changes, oldest first. Unknown without the
+ * server's: the workouts finished here alone would add up to a wrong total.
  */
-export function overlayTotals(
-  base: WorkoutTotals[] | undefined,
+export function overlayRows(
+  base: WorkoutRow[] | undefined,
   ops: Op[],
   workoutFor: (id: string) => WorkoutDetail | null | undefined,
-): WorkoutTotals[] | undefined {
+): WorkoutRow[] | undefined {
   if (base === undefined) return undefined;
   const changed = changedWorkouts(ops, workoutFor);
   // Nothing of a deleted workout may be left on the device to see the deletion in.
@@ -290,7 +238,7 @@ export function overlayTotals(
   const finished = [...changed.values()].filter(
     (w): w is WorkoutDetail => w !== null && w.endedAt !== null,
   );
-  return [...base.filter((w) => !changed.has(w.id)), ...finished.map(totalsOf)].sort(oldestFirst);
+  return [...base.filter((w) => !changed.has(w.id)), ...finished.map(rowOf)].sort(oldestFirst);
 }
 
 /** What a completed workout holds per exercise, as last-time entries. */

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../shared/exercises.ts';
-import type { LastTime, WorkoutDetail, WorkoutHistoryPage } from '../../shared/workouts.ts';
+import type { LastTime, WorkoutDetail } from '../../shared/workouts.ts';
 import { newOp, opSchema, type Op, type OpBody } from './ops.ts';
 import {
   lastTimeFor,
   overlayActive,
   overlayExercises,
-  overlayHistory,
   overlayLastTimes,
   overlayRecent,
   overlaySettings,
@@ -207,72 +206,8 @@ describe('overlayActive', () => {
   });
 });
 
-describe('overlayHistory', () => {
-  const summary = (id: string, startedAt: string) => ({
-    id,
-    startedAt,
-    endedAt: startedAt,
-    timezone: 'Europe/Amsterdam',
-    exerciseCount: 1,
-    setCount: 1,
-  });
-  const pages = (): WorkoutHistoryPage[] => [
-    {
-      workouts: [summary(W2, '2026-11-21T08:00:00.000Z')],
-      nextCursor: null,
-    },
-  ];
-
-  it('inserts a workout finished offline in startedAt order with its counts', () => {
-    const finished = base({
-      endedAt: '2026-11-22T09:00:00.000Z',
-      exercises: [
-        ...base().exercises,
-        {
-          id: WE2,
-          exerciseId: EX2,
-          name: 'Row',
-          position: 1,
-          sets: [
-            { id: S2, position: 0, weightKg: 60, reps: 10, rir: null },
-            { id: S3, position: 1, weightKg: 60, reps: 10, rir: null },
-          ],
-        },
-      ],
-    });
-    const result = overlayHistory(
-      pages(),
-      ops({ type: 'finishWorkout', workoutId: W, endedAt: '2026-11-22T09:00:00.000Z' }),
-      (id) => (id === W ? finished : undefined),
-    );
-    expect(result[0]?.workouts.map((w) => w.id)).toEqual([W, W2]);
-    expect(result[0]?.workouts[0]).toMatchObject({ exerciseCount: 2, setCount: 3 });
-  });
-
-  it('removes a deleted workout', () => {
-    const result = overlayHistory(
-      pages(),
-      ops({ type: 'deleteWorkout', workoutId: W2 }),
-      () => null,
-    );
-    expect(result[0]?.workouts).toEqual([]);
-  });
-
-  it('recomputes counts for an edited history workout', () => {
-    const edited = base({ id: W2, endedAt: '2026-11-21T09:00:00.000Z' });
-    edited.startedAt = '2026-11-21T08:00:00.000Z';
-    edited.exercises[0]?.sets.push({ id: S2, position: 1, weightKg: 80, reps: 8, rir: 2 });
-    const result = overlayHistory(pages(), ops(addSet(S2, W2)), () => edited);
-    expect(result[0]?.workouts).toHaveLength(1);
-    expect(result[0]?.workouts[0]).toMatchObject({ id: W2, setCount: 2 });
-  });
-
-  it('leaves a workout alone when workoutFor returns undefined', () => {
-    const p = pages();
-    expect(overlayHistory(p, ops(addSet(S2, W2)), () => undefined)).toEqual(p);
-  });
-
-  it('summarize counts only the exercises that have sets, and names the routine', () => {
+describe('summarize', () => {
+  it('counts only the exercises that have sets, and names the routine', () => {
     const planned = base({
       routine: { id: null, name: 'Push day' },
       exercises: [
@@ -288,7 +223,7 @@ describe('overlayHistory', () => {
     expect(summarize(base()).routineName).toBeNull();
   });
 
-  it('summarize counts exercises and sets', () => {
+  it('counts exercises and sets', () => {
     expect(summarize(base({ endedAt: '2026-11-22T09:00:00.000Z' }))).toMatchObject({
       id: W,
       exerciseCount: 1,

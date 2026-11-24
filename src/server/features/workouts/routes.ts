@@ -13,7 +13,7 @@ import { ApiProblem } from '../../problem.ts';
 import {
   listCompletedSince,
   listCompletedWorkouts,
-  listWorkoutTotals,
+  listWorkoutRows,
   parseFrom,
 } from './history.ts';
 import { listLastTimes } from './last-times.ts';
@@ -55,9 +55,7 @@ export function workoutRoutes(db: Db): Hono<ApiEnv> {
     return c.json({ workouts: await listCompletedSince(db, c.var.userId, from) });
   });
 
-  routes.get('/totals', async (c) =>
-    c.json({ workouts: await listWorkoutTotals(db, c.var.userId) }),
-  );
+  routes.get('/rows', async (c) => c.json({ workouts: await listWorkoutRows(db, c.var.userId) }));
 
   routes.get('/last-times', async (c) =>
     c.json({ lastTimes: await listLastTimes(db, c.var.userId) }),

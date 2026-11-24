@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Routine } from '../../../shared/routines.ts';
 import type { WorkoutDetail } from '../../../shared/workouts.ts';
@@ -8,7 +9,7 @@ import { summarize } from '../../sync/overlay.ts';
 import { dayText, routineSize } from '../routines/format.ts';
 import { workoutSummaryText } from '../workouts/format.ts';
 import type { Start } from '../workouts/useStart.ts';
-import { nextSession, type Day } from './week.ts';
+import { latestOn, nextSession, type Day } from './week.ts';
 
 function RowText({ title, about }: { title: string; about: string }) {
   return (
@@ -29,6 +30,7 @@ function CompletedRow({ workout }: { workout: WorkoutDetail }) {
       <Link
         to="/workouts/$workoutId"
         params={{ workoutId: workout.id }}
+        state={{ openedFrom: 'home' }}
         className={`${rowClass} hover:bg-raised`}
       >
         <RowText
@@ -76,14 +78,16 @@ interface Props {
   start: Start;
 }
 
-/** Today's sessions and the other workouts completed today. */
+/** Today's sessions still to do, the workouts completed last, and the way to all others. */
 export function Today({ day, routines, known, start }: Props) {
   const { t, i18n } = useTranslation();
-  const empty = day.sessions.length + day.others.length === 0;
+  const planned = day.sessions.filter((session) => session.workout === null);
+  const completed = latestOn(day);
+  const empty = planned.length + completed.length === 0;
   const next = empty ? nextSession(day.date, routines) : null;
 
   return (
-    <section aria-labelledby="today-title" className="pb-8">
+    <section aria-labelledby="today-title" className="pb-5">
       <h2 id="today-title" className="label px-5 pb-3">
         {t('home.today')}
       </h2>
@@ -105,18 +109,21 @@ export function Today({ day, routines, known, start }: Props) {
         </div>
       ) : (
         <ul className="border-b border-line">
-          {day.sessions.map(({ routine, workout }) =>
-            workout ? (
-              <CompletedRow key={routine.id} workout={workout} />
-            ) : (
-              <PlannedRow key={routine.id} routine={routine} start={start} />
-            ),
-          )}
-          {day.others.map((workout) => (
+          {planned.map(({ routine }) => (
+            <PlannedRow key={routine.id} routine={routine} start={start} />
+          ))}
+          {completed.map((workout) => (
             <CompletedRow key={workout.id} workout={workout} />
           ))}
         </ul>
       )}
+      <Link
+        to="/history"
+        className="flex min-h-11 items-center justify-between gap-3.5 px-5 text-[13px] text-mute hover:text-ink"
+      >
+        {t('home.allHistory')}
+        <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+      </Link>
     </section>
   );
 }

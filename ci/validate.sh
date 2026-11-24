@@ -132,7 +132,7 @@ if [[ -z "$healthy" ]]; then
   exit 1
 fi
 curl -fsS "http://127.0.0.1:${app_port}/api/health" | grep -q '"database":"ok"'
-curl -fsS "http://127.0.0.1:${app_port}/workouts" | grep -q '<div id="root">'
+curl -fsS "http://127.0.0.1:${app_port}/history" | grep -q '<div id="root">'
 owner_rows="$(docker exec "$db_container" psql -tA -U vektor -d vektor_smoke -p "$db_port" \
   -c "select count(*) from users where id = '00000000-0000-4000-8000-000000000001'")"
 test "$owner_rows" = 1

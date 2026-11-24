@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
 import { useToday } from '../routines/useToday.ts';
 import { useSettings } from '../settings/api.ts';
-import { useWorkoutTotals } from '../workouts/api.ts';
+import { useWorkoutRows } from '../workouts/api.ts';
+import { periodName, spanOf } from '../workouts/period.ts';
 import { VolumeNote } from '../workouts/VolumeNote.tsx';
-import { periodName } from './figures.ts';
-import { spanOf, totalsIn } from './totals.ts';
+import { totalsIn } from './totals.ts';
 import { TotalsMetrics } from './TotalsMetrics.tsx';
 
 /** How much was trained in the period chosen on the totals page. */
@@ -14,7 +14,7 @@ export function ProgressScreen() {
   const { t, i18n } = useTranslation();
   const today = useToday();
   const { totalsPeriod } = useSettings();
-  const { data: workouts, isError } = useWorkoutTotals();
+  const { data: workouts, isError } = useWorkoutRows();
 
   const totals = useMemo(
     () => (workouts === undefined ? null : totalsIn(spanOf(totalsPeriod, today), workouts)),
