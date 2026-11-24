@@ -405,6 +405,10 @@ test.describe('sorts and filters', () => {
     await workout(page, id).scrollIntoViewIfNeeded();
     const place = await scrollY(page);
     expect(place).toBeGreaterThan(500);
+    // Not left to the browser, whose own restoring depends on when the page is drawn.
+    await page.evaluate(() => {
+      history.scrollRestoration = 'manual';
+    });
 
     await workout(page, id).click();
     await expect(button(page, 'Delete workout')).toBeVisible();
