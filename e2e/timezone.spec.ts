@@ -22,7 +22,7 @@ test.describe('in Tokyo', () => {
     page,
     request,
   }) => {
-    await page.goto('/workouts');
+    await page.goto('/');
     await expect.poll(() => savedTimezone(request)).toBe('Asia/Tokyo');
     await expect(page.getByText(/waiting to sync|Syncing/)).toHaveCount(0);
 

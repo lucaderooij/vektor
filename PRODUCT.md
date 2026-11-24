@@ -61,10 +61,11 @@ for real once the exercise knowledge base exists (a later step).
   planned workouts (Future 6): a workout started from a routine, logged against a copy of its plan;
   the Home tab (Future 7): the week, today, completed against planned workouts and volume, and
   starting a workout; and the Progress tab with totals (Future 8): time, workouts, volume and average
-  volume per session, of a chosen period, and a totals page for choosing it or a date range.
+  volume per session, of a chosen period, and a totals page for choosing it or a date range; and a
+  History page, opened from Home, that sorts and filters all workouts (the Workouts tab is gone).
 - Later (designed for, not built): PRs, favourites, badges and charts on the Progress tab, knowledge
-  base, accounts. Six tabs (Home, Workouts, Routines, Exercises, Progress, Settings) fill a phone;
-  Knowledge needs another place than a seventh tab.
+  base, accounts. The navigation has five tabs (Home, Routines, Exercises, Progress, Settings);
+  Knowledge needs another place than a sixth.
 
 ## Brand Commitments
 

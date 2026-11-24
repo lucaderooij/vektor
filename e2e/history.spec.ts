@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { GUARD_MS, startFreeForm } from './start.ts';
 
 test.beforeEach(async ({ request }) => {
   const { workout } = (await (await request.get('/api/workouts/active')).json()) as {
@@ -39,7 +40,7 @@ test('a completed workout is listed and can be edited and deleted', async ({ pag
   const name = `Squat ${randomUUID().slice(0, 8)}`;
   const workoutId = await completedWorkout(request, name);
 
-  await page.goto('/workouts');
+  await page.goto('/history');
   const row = page.locator(`a[href="/workouts/${workoutId}"]`);
   await expect(row).toBeVisible();
   await expect(row).toContainText('1 exercise · 2 sets');
@@ -75,16 +76,16 @@ test('a completed workout is listed and can be edited and deleted', async ({ pag
     .getByRole('dialog', { name: 'Delete this workout?' })
     .getByRole('button', { name: 'Delete' })
     .click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/\/history$/);
   await expect(page.locator(`a[href="/workouts/${workoutId}"]`)).toHaveCount(0);
 });
 
-test('a finished workout shows up in the history right away', async ({ page, request }) => {
+test('a finished workout shows up on Home and in History right away', async ({ page, request }) => {
   const name = `Row ${randomUUID().slice(0, 8)}`;
   await request.post('/api/exercises', { data: { id: randomUUID(), name } });
 
-  await page.goto('/workouts');
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.goto('/');
+  await startFreeForm(page);
   await page.getByRole('button', { name: 'Add exercise' }).click();
   const picker = page.getByRole('dialog', { name: 'Add exercise' });
   await picker.getByRole('textbox', { name: 'Search or create' }).fill(name);
@@ -93,8 +94,14 @@ test('a finished workout shows up in the history right away', async ({ page, req
   await expect(page.getByRole('button', { name: /^Set 1[^0-9]/ })).toBeVisible();
   await page.getByRole('button', { name: 'Finish workout' }).click();
 
-  await expect(page).toHaveURL(/\/workouts$/);
-  await expect(page.getByRole('link', { name: /1 exercise · 1 set/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  const row = page.getByRole('link', { name: /1 exercise · 1 set/ }).first();
+  await expect(row).toBeVisible();
+  const href = (await row.getAttribute('href')) ?? '';
+  await page.waitForTimeout(GUARD_MS);
+  await page.getByRole('link', { name: 'All history' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+  await expect(page.locator(`a[href="${href}"]`)).toContainText('1 exercise · 1 set');
 });
 
 test('an unknown workout id shows a not-found message', async ({ page }) => {

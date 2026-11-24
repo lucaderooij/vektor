@@ -24,6 +24,11 @@ interface Row {
   startedAt: string;
   endedAt: string;
   timezone: string;
+  routineId: string | null;
+  routineName: string | null;
+  exerciseCount: number;
+  setCount: number;
+  exerciseIds: string[];
   volumeKg: number;
 }
 
@@ -49,6 +54,11 @@ const row = (startedAt: string, minutes: number, volumeKg: number): Row => ({
   startedAt,
   endedAt: new Date(Date.parse(startedAt) + minutes * 60_000).toISOString(),
   timezone: 'Europe/Amsterdam',
+  routineId: null,
+  routineName: null,
+  exerciseCount: 1,
+  setCount: 1,
+  exerciseIds: [],
   volumeKg,
 });
 
@@ -181,7 +191,7 @@ test('shows the four metrics beside each other, and opens their page', async ({ 
   await expect(page).toHaveURL(/\/totals$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Totals' })).toBeVisible();
   await expect(tab(page, 'Progress')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(5);
   await expect(page.getByRole('navigation').locator('a[href="/totals"]')).toHaveCount(0);
   // Exact here.
   await expect(page.getByText('118\u00a0800')).toBeVisible();
@@ -437,17 +447,17 @@ test('counts a workout finished and one deleted with the server unreachable, onc
   // The one in progress doesn't count.
   await expectTotals(app, before.length, volumeOf(before));
 
-  await tab(app, 'Workouts').click();
+  await tab(app, 'Home').click();
   await app.getByRole('button', { name: 'Resume workout' }).click();
   await app.getByRole('button', { name: 'Finish workout' }).click();
-  await expect(app).toHaveURL(/\/workouts$/);
+  await expect(app).toHaveURL(/:\d+\/$/);
   await openTotals(app);
   await expectTotals(app, before.length + 1, volumeOf(before) + 1280);
 
   await app.goto(`/workouts/${old}`);
   await app.getByRole('button', { name: 'Delete workout' }).click();
   await app.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(app).toHaveURL(/\/workouts$/);
+  await expect(app).toHaveURL(/\/history$/);
   await openTotals(app);
   await expectTotals(app, before.length, volumeOf(before));
   // There, requests may get through again by now.
@@ -503,6 +513,7 @@ for (const [width, language] of [
   [320, 'nl'],
   [339, 'nl'],
   [340, 'nl'],
+  [359, 'nl'],
   [360, 'nl'],
   [399, 'nl'],
   [400, 'nl'],
@@ -510,7 +521,7 @@ for (const [width, language] of [
   [480, 'nl'],
   [767, 'nl'],
 ] as const) {
-  test(`six tabs keep apart at ${String(width)} px (${language})`, async ({ page, request }) => {
+  test(`five tabs keep apart at ${String(width)} px (${language})`, async ({ page, request }) => {
     await request.patch('/api/settings', { data: { language } });
     await page.setViewportSize({ width, height: 700 });
     await page.goto('/');
@@ -526,7 +537,7 @@ for (const [width, language] of [
         return { left, right, width: link.getBoundingClientRect().width };
       }),
     );
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(5);
     for (const [n, one] of tabs.entries()) {
       expect(one.left - (tabs[n - 1]?.right ?? 0)).toBeGreaterThanOrEqual(n === 0 ? 2 : 3.5);
       expect(one.width).toBeGreaterThanOrEqual(44);

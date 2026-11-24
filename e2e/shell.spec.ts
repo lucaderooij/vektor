@@ -20,12 +20,12 @@ test('the start page is Home', async ({ page }) => {
   // Only Home: its path is the start of every other one.
   const current = mainNav(page).locator('[aria-current="page"]');
   await expect(current).toHaveText('Home');
-  await mainNav(page).getByRole('link', { name: 'Workouts' }).click();
-  await expect(current).toHaveText('Workouts');
+  await mainNav(page).getByRole('link', { name: 'Routines' }).click();
+  await expect(current).toHaveText('Routines');
 });
 
-test('the tabs switch between Workouts and Exercises', async ({ page }) => {
-  await page.goto('/workouts');
+test('the tabs switch between Routines and Exercises', async ({ page }) => {
+  await page.goto('/routines');
 
   await mainNav(page).getByRole('link', { name: 'Exercises' }).click();
 
@@ -35,13 +35,36 @@ test('the tabs switch between Workouts and Exercises', async ({ page }) => {
     'aria-current',
     'page',
   );
-  await expect(mainNav(page).getByRole('link', { name: 'Workouts' })).not.toHaveAttribute(
+  await expect(mainNav(page).getByRole('link', { name: 'Routines' })).not.toHaveAttribute(
     'aria-current',
   );
 });
 
-test('phones get a bottom tab bar, desktop a side rail', async ({ page, isMobile }) => {
+test('there are five tabs; a workout and History belong to Home', async ({ page }) => {
+  for (const path of ['/history', '/workout', '/workouts/00000000-0000-4000-8000-000000000000']) {
+    await page.goto(path);
+    await expect(mainNav(page).getByRole('link')).toHaveText([
+      'Home',
+      'Routines',
+      'Exercises',
+      'Progress',
+      'Settings',
+    ]);
+    await expect(mainNav(page).locator('[aria-current="page"]')).toHaveText('Home');
+  }
+});
+
+test('Workouts is gone: its address finds nothing and leads to Home', async ({ page }) => {
   await page.goto('/workouts');
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+  await expect(mainNav(page).locator('[aria-current="page"]')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Go to Home' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+});
+
+test('phones get a bottom tab bar, desktop a side rail', async ({ page, isMobile }) => {
+  await page.goto('/');
   const viewport = page.viewportSize();
   const box = await mainNav(page).boundingBox();
   if (!viewport || !box) throw new Error('No layout');
@@ -57,7 +80,7 @@ test('phones get a bottom tab bar, desktop a side rail', async ({ page, isMobile
 });
 
 test('nav targets are at least 44 px', async ({ page }) => {
-  await page.goto('/workouts');
+  await page.goto('/');
 
   for (const link of await mainNav(page).getByRole('link').all()) {
     const box = await link.boundingBox();
@@ -134,7 +157,7 @@ test('the dialog traps focus, closes on Escape and returns focus', async ({ page
 
 for (const path of [
   '/',
-  '/workouts',
+  '/history',
   '/exercises',
   '/progress',
   '/totals',

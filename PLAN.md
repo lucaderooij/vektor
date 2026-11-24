@@ -271,14 +271,35 @@ Done when:
 - [x] Opened at Home only, the totals are on the device (end-to-end).
 - [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
 - [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-24).
-- [ ] Validated, merged and deployed. Not before the Workouts tab is removed: six Dutch tab labels are
-      too close together under 360 px on Linux, which its tests rightly refuse. The owner chose the
-      removal over a fix of the labels (2026-11-24).
+- [ ] Validated, merged and deployed, together with the next part: six Dutch tab labels are too close
+      together under 360 px on Linux, which its tests rightly refuse. The owner chose to remove the
+      Workouts tab over a fix of the labels (2026-11-24).
 
-### Remove the Workouts tab
-Decided by the owner on 2026-11-24, to be built directly after item 8. One tab fewer solves the space
-in the navigation bar. Not designed yet: where Workouts' parts (History, starting and resuming a
-workout) go.
+### 8b. Home and History, without the Workouts tab
+Asked for by the owner on 2026-11-24, after the totals. Home lists only today's workouts, at most three,
+with a subtle "All history" under them; the History page (not in the navigation bar) sorts and filters
+all workouts.
+
+Design: `docs/superpowers/specs/2026-11-24-history-design.md`. Plan:
+`docs/superpowers/plans/2026-11-24-history.md`.
+
+Done when:
+- [x] Five tabs; `/workouts` is gone; a workout is started, resumed, finished and discarded from Home
+      (end-to-end on iPhone, Android and desktop viewports).
+- [x] Home lists only today's workouts, newest first, at most three, and leads to History (end-to-end).
+- [x] History sorts (newest, oldest, longest, most volume) and filters (period, date range, routine,
+      exercise) all workouts (unit tests and end-to-end), also those changed on this device with the
+      server unreachable, before and after they sync (end-to-end).
+- [x] Sort, filter, the number shown and the place are kept when a workout is opened and left
+      (end-to-end).
+- [x] The 30 newest workouts' details are on the device (end-to-end).
+- [x] Units, English and Dutch; axe in both themes; fits 320 px; five tabs' labels keep apart on Linux
+      too.
+- [ ] The owner checks it in "Vektor test" on the iPhone.
+- [ ] Validated, merged and deployed.
+
+Next change: remove the server's paged list (`GET /api/workouts?status=completed`), which only an app
+from before this still asks for.
 
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all

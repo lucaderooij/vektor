@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
+import { GUARD_MS } from './start.ts';
 
 // Future 7: the Home tab. The browser's clock is in a week of its own, so neither the day of the
 // run nor the other tests' workouts matter.
@@ -146,7 +147,7 @@ async function logAndFinish(page: Page, sets: number) {
   // Finish ignores taps for half a second after a set was logged.
   await expect(async () => {
     await button(page, 'Finish workout').click({ timeout: 1000 });
-    await expect(page).toHaveURL(/\/workouts$/, { timeout: 1000 });
+    await expect(page).toHaveURL(/:\d+\/$/, { timeout: 1000 });
   }).toPass();
 }
 
@@ -306,7 +307,7 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   test.setTimeout(60_000);
   await makeRoutine(request, 'Push day', [WEDNESDAY]);
   const before = await makeRoutine(request, 'Before day', []);
-  // Now, not in the tests' week: the first page of History has the newest 20, and the other tests
+  // Now, not in the tests' week: History shows the newest 30, and the other tests
   // and devices may have left more than that (CI's share one database).
   await done(request, new Date().toISOString(), [[80, 8]], before);
   // One route from the start, switched below (Playwright's WebKit ignores later routes).
@@ -331,7 +332,10 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   await logAndFinish(app, 2);
 
   // Everything the other screens need came along with Home.
-  const history = app.getByRole('region', { name: 'History' });
+  await app.waitForTimeout(GUARD_MS);
+  await app.getByRole('link', { name: 'All history' }).click();
+  await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+  const history = app.getByRole('main').getByRole('list');
   await expect(history).toContainText('Push day');
   await expect(history).toContainText('Before day');
   await homeTab(app).click();
@@ -432,7 +436,7 @@ for (const theme of ['dark', 'light']) {
           return { left, right };
         }),
       );
-    expect(labels).toHaveLength(6);
+    expect(labels).toHaveLength(5);
     for (const [n, { left }] of labels.entries()) {
       expect(left - (labels[n - 1]?.right ?? 0)).toBeGreaterThanOrEqual(n === 0 ? 2 : 4);
     }

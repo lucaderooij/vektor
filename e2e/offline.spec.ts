@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
+import { startFreeForm } from './start.ts';
 
 const unique = (base: string) => `${base} ${randomUUID().slice(0, 8)}`;
 
@@ -25,7 +26,7 @@ async function createExercise(request: APIRequestContext, name: string) {
 async function loadData(page: Page, exercise: string) {
   await page.goto('/exercises');
   await expect(page.getByRole('button', { name: exercise })).toBeVisible();
-  await page.getByRole('link', { name: 'Workouts' }).first().click();
+  await page.getByRole('link', { name: 'Home' }).first().click();
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeEnabled();
 }
 
@@ -41,7 +42,7 @@ async function pickExercise(page: Page, name: string, create = false) {
 
 async function finishAndFindId(page: Page, summary: RegExp): Promise<string> {
   await page.getByRole('button', { name: 'Finish workout' }).click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
   const row = page.getByRole('link', { name: summary }).first();
   await expect(row).toBeVisible();
   const href = await row.getAttribute('href');
@@ -122,7 +123,7 @@ test("logs a whole workout while the server can't be reached, then syncs", async
   // The PC is off: every API call fails, but the page itself still loads.
   serverDown = true;
 
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await startFreeForm(page);
   await expect(page).toHaveURL(/\/workout$/);
   await pickExercise(page, bench);
   await page.getByRole('button', { name: 'Log set 1' }).click();
@@ -184,7 +185,7 @@ test('a workout started online stays visible when reopened while the server is d
   await loadData(page, row);
 
   // Started and first set logged with the server up: these sync straight away.
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await startFreeForm(page);
   await pickExercise(page, row);
   await page.getByRole('button', { name: 'Log set 1' }).click();
   await expect(page.getByRole('button', { name: /^Set 1[^0-9]/ })).toBeVisible();
@@ -192,7 +193,7 @@ test('a workout started online stays visible when reopened while the server is d
 
   // The PC goes away; a refetch fails before the next set.
   serverDown = true;
-  await page.getByRole('link', { name: 'Workouts' }).first().click();
+  await page.getByRole('link', { name: 'Home' }).first().click();
   await page.getByRole('button', { name: 'Resume workout' }).click();
   await expect(page.getByText("Can't reach Vektor.")).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Log set 2' }).click();
@@ -269,8 +270,8 @@ test("a workout that just synced stays on the screen until the server's copy is 
   });
   const finish = (on: Page) => on.getByRole('button', { name: 'Finish workout' });
 
-  await page.goto('/workouts');
-  await page.getByRole('button', { name: 'Start workout' }).click({ timeout: 15_000 });
+  await page.goto('/');
+  await startFreeForm(page);
   await expect(finish(page)).toBeVisible();
   await expect
     .poll(async () => {
@@ -318,7 +319,7 @@ test('changes the server refuses are kept until discarding them is confirmed', a
       : route.continue(),
   );
   await loadData(page, press);
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await startFreeForm(page);
   await pickExercise(page, press);
 
   refuseSets = true;
@@ -361,7 +362,7 @@ test.describe('device offline', () => {
     await page.reload();
     await expect(page.getByText("You're offline.")).toBeVisible();
 
-    await page.getByRole('button', { name: 'Start workout' }).click();
+    await startFreeForm(page);
     await pickExercise(page, squat);
     await page.getByRole('button', { name: 'Log set 1' }).click();
     const id = await finishAndFindId(page, /1 exercise · 1 set/);

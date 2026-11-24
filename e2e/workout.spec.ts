@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { startFreeForm } from './start.ts';
 
 const unique = (base: string) => `${base} ${randomUUID().slice(0, 8)}`;
 
@@ -21,9 +22,8 @@ async function createExercise(request: APIRequestContext, name: string) {
 }
 
 async function startWorkout(page: Page) {
-  await page.goto('/workouts');
-  await page.getByRole('button', { name: 'Start workout' }).click();
-  await expect(page).toHaveURL(/\/workout$/);
+  await page.goto('/');
+  await startFreeForm(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Workout' })).toBeVisible();
 }
 
@@ -106,14 +106,14 @@ test('logs a full workout and keeps it across a reload', async ({ page, request 
 
   // Finish.
   await page.getByRole('button', { name: 'Finish workout' }).click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible();
 });
 
-test('the Workouts screen offers to resume a workout in progress', async ({ page }) => {
+test('Home offers to resume a workout in progress', async ({ page }) => {
   await startWorkout(page);
 
-  await page.goto('/workouts');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Resume workout' }).click();
 
   await expect(page).toHaveURL(/\/workout$/);
@@ -122,7 +122,7 @@ test('the Workouts screen offers to resume a workout in progress', async ({ page
     .getByRole('dialog', { name: 'Discard this workout?' })
     .getByRole('button', { name: 'Discard' })
     .click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test('finishing a workout without sets offers to discard it', async ({ page }) => {
@@ -133,6 +133,6 @@ test('finishing a workout without sets offers to discard it', async ({ page }) =
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Discard' }).click();
 
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible();
 });
