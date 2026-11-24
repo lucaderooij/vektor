@@ -220,7 +220,7 @@ Done when:
 - [x] A workout started from a routine with the server unreachable survives reopening the app and
       syncs, also when the routine was deleted meanwhile (end-to-end).
 - [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
-- [ ] The owner checks it in the installed app on the iPhone.
+- [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-24.
 
 ### 7. Home tab
 - Week days at the top, with planned sessions marked and today highlighted.

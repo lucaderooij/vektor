@@ -36,7 +36,7 @@ One entry per completed step, newest first.
 - The plan can't be changed during a workout, and today's values don't change the routine.
 
 **What needs attention**
-- Please check it in the installed app on your iPhone.
+- **Checked on the real iPhone (2026-11-24): passed.**
 
 ## Future 5 — Routine builder tab (2026-11-24)
 
