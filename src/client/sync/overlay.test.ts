@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../shared/exercises.ts';
 import type { LastTime, WorkoutDetail, WorkoutHistoryPage } from '../../shared/workouts.ts';
-import { newOp, type Op, type OpBody } from './ops.ts';
+import { newOp, opSchema, type Op, type OpBody } from './ops.ts';
 import {
   lastTimeFor,
   overlayActive,
@@ -26,13 +26,13 @@ const S3 = '00000000-0000-4000-8000-0000000000b3';
 
 const ops = (...bodies: OpBody[]): Op[] => bodies.map((b, i) => newOp(b, 1_000 + i));
 
-const start: OpBody = {
+const start: Extract<OpBody, { type: 'startWorkout' }> = {
   type: 'startWorkout',
   workoutId: W,
   startedAt: '2026-11-22T08:00:00.000Z',
   timezone: 'Europe/Amsterdam',
 };
-const addBench: OpBody = {
+const addBench: Extract<OpBody, { type: 'addWorkoutExercise' }> = {
   type: 'addWorkoutExercise',
   workoutId: W,
   workoutExerciseId: WE1,
@@ -271,6 +271,22 @@ describe('overlayHistory', () => {
     expect(overlayHistory(p, ops(addSet(S2, W2)), () => undefined)).toEqual(p);
   });
 
+  it('summarize counts only the exercises that have sets, and names the routine', () => {
+    const planned = base({
+      routine: { id: null, name: 'Push day' },
+      exercises: [
+        ...base().exercises,
+        { id: WE2, exerciseId: EX2, name: 'Row', position: 1, sets: [] },
+      ],
+    });
+    expect(summarize(planned)).toMatchObject({
+      exerciseCount: 1,
+      setCount: 1,
+      routineName: 'Push day',
+    });
+    expect(summarize(base()).routineName).toBeNull();
+  });
+
   it('summarize counts exercises and sets', () => {
     expect(summarize(base({ endedAt: '2026-11-22T09:00:00.000Z' }))).toMatchObject({
       id: W,
@@ -496,5 +512,40 @@ describe('overlaySettings', () => {
     expect(overlayWorkout(W, w, ops({ type: 'updateSettings', patch: { theme: 'light' } }))).toBe(
       w,
     );
+  });
+});
+
+describe('planned workouts', () => {
+  const R = '00000000-0000-4000-8000-0000000000c1';
+  const plannedSets = [
+    { id: S2, weightKg: 60, reps: 12, rir: 3 },
+    { id: S3, weightKg: null, reps: 8, rir: null },
+  ];
+  const planned: OpBody[] = [
+    { ...start, routine: { id: R, name: 'Push day' } },
+    { ...addBench, plannedSets },
+  ];
+
+  it('show their routine and planned sets before they reach the server', () => {
+    const w = overlayActive(null, ops(...planned, addSet(S1)));
+    expect(w?.routine).toEqual({ id: R, name: 'Push day' });
+    expect(w?.exercises[0]).toMatchObject({ plannedSets, sets: [{ id: S1 }] });
+  });
+
+  it('take the server copy once it has them', () => {
+    const server = base({ routine: { id: null, name: 'Push day' } });
+    expect(overlayWorkout(W, server, ops(...planned))).toEqual(server);
+  });
+
+  it('leave a free-form workout without either', () => {
+    const w = overlayWorkout(W, undefined, ops(start, addBench));
+    expect(w).not.toHaveProperty('routine');
+    expect(w?.exercises[0]).not.toHaveProperty('plannedSets');
+  });
+
+  it('are kept in the outbox as they are, and so are changes from before them', () => {
+    for (const op of ops(...planned, start, addBench)) {
+      expect(opSchema.parse(JSON.parse(JSON.stringify(op)))).toEqual(op);
+    }
   });
 });

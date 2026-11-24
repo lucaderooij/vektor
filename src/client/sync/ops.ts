@@ -3,7 +3,12 @@ import { plannedSetsSchema, updateRoutineSchema } from '../../shared/routines.ts
 import { rirSchema } from '../../shared/set-values.ts';
 import { settingsPatchSchema } from '../../shared/settings.ts';
 import { timezoneSchema } from '../../shared/timezone.ts';
-import { orderExercisesSchema, setInputSchema, updateSetSchema } from '../../shared/workouts.ts';
+import {
+  orderExercisesSchema,
+  setInputSchema,
+  startWorkoutSchema,
+  updateSetSchema,
+} from '../../shared/workouts.ts';
 
 const id = z.uuid();
 const time = z.iso.datetime({ offset: true });
@@ -19,6 +24,7 @@ export const opBodySchema = z.discriminatedUnion('type', [
     workoutId: id,
     startedAt: time,
     timezone: z.string(),
+    routine: startWorkoutSchema.shape.routine,
   }),
   z.object({ type: z.literal('finishWorkout'), workoutId: id, endedAt: time }),
   z.object({ type: z.literal('deleteWorkout'), workoutId: id }),
@@ -29,6 +35,7 @@ export const opBodySchema = z.discriminatedUnion('type', [
     workoutExerciseId: id,
     exerciseId: id,
     name: z.string(),
+    plannedSets: plannedSetsSchema.optional(),
   }),
   z.object({ type: z.literal('removeWorkoutExercise'), workoutId: id, workoutExerciseId: id }),
   z.object({

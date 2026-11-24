@@ -40,6 +40,7 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
         startedAt: op.startedAt,
         endedAt: null,
         timezone: op.timezone,
+        ...(op.routine ? { routine: op.routine } : {}),
         exercises: [],
       }
     );
@@ -63,6 +64,7 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
             name: op.name,
             position: nextPosition(w.exercises),
             sets: [],
+            ...(op.plannedSets ? { plannedSets: op.plannedSets } : {}),
           },
         ],
       };
@@ -164,7 +166,8 @@ export function summarize(w: WorkoutDetail): WorkoutSummary {
     startedAt: w.startedAt,
     endedAt: w.endedAt ?? w.startedAt,
     timezone: w.timezone,
-    exerciseCount: w.exercises.length,
+    routineName: w.routine?.name ?? null,
+    exerciseCount: w.exercises.filter((e) => e.sets.length > 0).length,
     setCount: w.exercises.reduce((sum, e) => sum + e.sets.length, 0),
   };
 }

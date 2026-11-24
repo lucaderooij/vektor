@@ -119,7 +119,12 @@ describe('Outbox', () => {
     };
     const [synced] = await outbox.enqueue(add);
     await outbox.markSynced(synced?.opId ?? '', 1);
-    await outbox.enqueue({ ...add, workoutExerciseId: '00000000-0000-4000-8000-0000000000a2' });
+    const plannedSets = [{ id: S1, weightKg: null, reps: 8, rir: 2 }];
+    await outbox.enqueue({
+      ...add,
+      workoutExerciseId: '00000000-0000-4000-8000-0000000000a2',
+      plannedSets,
+    });
     await outbox.replaceExerciseId(EX_OLD, EX_NEW);
     const ids = outbox
       .snapshot()
@@ -127,7 +132,10 @@ describe('Outbox', () => {
     expect(ids).toEqual([EX_OLD, EX_NEW]);
     const reopened = new Outbox(store);
     await reopened.load();
-    expect(reopened.snapshot().ops.at(-1)).toMatchObject({ exerciseId: EX_NEW });
+    expect(reopened.snapshot().ops.at(-1)).toMatchObject({
+      exerciseId: EX_NEW,
+      plannedSets,
+    });
   });
 
   it('replaceExerciseId rewrites pending addRoutineExercise ops too', async () => {

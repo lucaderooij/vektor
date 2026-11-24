@@ -266,6 +266,33 @@ describe('syncOnce', () => {
     expect(statuses(outbox)).toEqual(['synced', 'synced', 'synced']);
   });
 
+  it("on workout_in_progress adds a planned workout's exercises to the server's workout", async () => {
+    const { outbox, deps, sent, bodies } = setup((path) =>
+      path === '/workouts'
+        ? { kind: 'refused', status: 409, code: 'workout_in_progress' }
+        : { kind: 'ok' },
+    );
+    await outbox.enqueue(
+      { ...start, routine: { id: R, name: 'Push' } },
+      {
+        type: 'addWorkoutExercise',
+        workoutId: W,
+        workoutExerciseId: WE,
+        exerciseId: EX,
+        name: 'Row',
+        plannedSets: [planned],
+      },
+      addSet(S2),
+    );
+    await syncOnce(deps);
+    expect(sent.slice(1)).toEqual([
+      `POST /workouts/${W_SERVER}/exercises`,
+      `POST /workout-exercises/${WE}/sets`,
+    ]);
+    expect(bodies[1]).toMatchObject({ plannedSets: [planned] });
+    expect(outbox.snapshot().rejected).toBe(0);
+  });
+
   it('on workout_in_progress with no workout in progress after all, tries the start again later', async () => {
     const { outbox, deps } = setup(() => ({
       kind: 'refused',
@@ -359,6 +386,28 @@ describe('toRequest', () => {
       },
       `POST /workouts/${W}/exercises`,
       { id: WE, exerciseId: EX },
+    ],
+    [
+      { ...start, routine: { id: R, name: 'Push' } },
+      'POST /workouts',
+      {
+        id: W,
+        startedAt: '2026-11-22T08:00:00.000Z',
+        timezone: 'Europe/Amsterdam',
+        routine: { id: R, name: 'Push' },
+      },
+    ],
+    [
+      {
+        type: 'addWorkoutExercise',
+        workoutId: W,
+        workoutExerciseId: WE,
+        exerciseId: EX,
+        name: 'Row',
+        plannedSets: [planned],
+      },
+      `POST /workouts/${W}/exercises`,
+      { id: WE, exerciseId: EX, plannedSets: [planned] },
     ],
     [
       { type: 'removeWorkoutExercise', workoutId: W, workoutExerciseId: WE },
