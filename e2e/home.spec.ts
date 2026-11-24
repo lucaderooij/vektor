@@ -272,7 +272,7 @@ test('follows the day and the week while the app stays open', async ({ page, req
   await expect(button(page, 'Start Push day')).toBeVisible();
 
   // Monday: a new week, with nothing completed yet.
-  await page.clock.fastForward('96:00:00');
+  await page.clock.fastForward(4 * 24 * 3_600_000);
   await expect(current).toHaveText(/Monday 16 March/);
   await expect(totals(page)).toContainText('0 of 1 planned workouts');
 });
@@ -305,6 +305,8 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
 }) => {
   test.setTimeout(60_000);
   await makeRoutine(request, 'Push day', [WEDNESDAY]);
+  const before = await makeRoutine(request, 'Before day', []);
+  await done(request, '2026-03-07T17:00:00Z', [[80, 8]], before);
   // One route from the start, switched below (Playwright's WebKit ignores later routes).
   let serverDown = false;
   await context.route('**/api/**', (route) =>
@@ -327,17 +329,19 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   await logAndFinish(app, 2);
 
   // Everything the other screens need came along with Home.
-  await expect(app.getByRole('region', { name: 'History' })).toContainText('Push day');
+  const history = app.getByRole('region', { name: 'History' });
+  await expect(history).toContainText('Push day');
+  await expect(history).toContainText('Before day');
   await homeTab(app).click();
   await expect(day(app, 'Wednesday 11 March')).toHaveText(/Push day, completed/);
   await expect(totals(app)).toContainText('1 of 1 planned workouts');
   await expect(totals(app)).toContainText('1280 of 1280 kg planned');
   // There, requests may get through again by now.
-  if (browserName !== 'webkit') expect(await thisWeek(request)).toEqual([]);
+  if (browserName !== 'webkit') expect(await thisWeek(request)).toHaveLength(1);
 
   serverDown = false;
   await announceOnline(app);
-  await expect.poll(async () => (await thisWeek(request)).length, { timeout: 20_000 }).toBe(1);
+  await expect.poll(async () => (await thisWeek(request)).length, { timeout: 20_000 }).toBe(2);
   await expect(app.getByText(/waiting to sync/)).toHaveCount(0);
   await expect(totals(app)).toContainText('1 of 1 planned workouts');
   await expect(totals(app)).toContainText('1280 of 1280 kg planned');
