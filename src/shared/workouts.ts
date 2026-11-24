@@ -72,6 +72,9 @@ export const workoutDetailSchema = z.object({
 
 export const activeWorkoutSchema = z.object({ workout: workoutDetailSchema.nullable() });
 
+/** Completed workouts as a whole, oldest first. */
+export const recentWorkoutsSchema = z.object({ workouts: z.array(workoutDetailSchema) });
+
 export type SetInput = z.infer<typeof setInputSchema>;
 export type SetPatch = z.infer<typeof updateSetSchema>;
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;

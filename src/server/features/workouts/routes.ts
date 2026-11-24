@@ -10,7 +10,7 @@ import {
 import type { Db } from '../../db/types.ts';
 import { readId, readJson, type ApiEnv } from '../../http.ts';
 import { ApiProblem } from '../../problem.ts';
-import { listCompletedWorkouts } from './history.ts';
+import { listCompletedSince, listCompletedWorkouts, parseFrom } from './history.ts';
 import { listLastTimes } from './last-times.ts';
 import {
   addSet,
@@ -44,6 +44,11 @@ export function workoutRoutes(db: Db): Hono<ApiEnv> {
   });
 
   routes.get('/active', async (c) => c.json({ workout: await getActiveWorkout(db, c.var.userId) }));
+
+  routes.get('/recent', async (c) => {
+    const from = parseFrom(c.req.query('from'));
+    return c.json({ workouts: await listCompletedSince(db, c.var.userId, from) });
+  });
 
   routes.get('/last-times', async (c) =>
     c.json({ lastTimes: await listLastTimes(db, c.var.userId) }),

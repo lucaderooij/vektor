@@ -3,13 +3,13 @@ import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { apiErrorSchema } from '../../../shared/api-error.ts';
 import { OWNER_USER_ID } from '../../../shared/owner.ts';
-import { workoutHistoryPageSchema } from '../../../shared/workouts.ts';
+import { recentWorkoutsSchema, workoutHistoryPageSchema } from '../../../shared/workouts.ts';
 import { createApp } from '../../app.ts';
 import { exercises, users, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { createTestDb } from '../../test/db.ts';
 import { createExercise } from '../exercises/service.ts';
-import { listCompletedWorkouts } from './history.ts';
+import { listCompletedSince, listCompletedWorkouts } from './history.ts';
 import { addSet, addWorkoutExercise, finishWorkout, startWorkout } from './service.ts';
 
 let db: Db;
@@ -155,4 +155,90 @@ describe('GET /api/workouts?status=completed', () => {
       expect(apiErrorSchema.parse(await res.json()).error.code).toBe('invalid_input');
     },
   );
+});
+
+describe('listCompletedSince', () => {
+  const since = (from: string) => listCompletedSince(db, owner, new Date(from));
+
+  it('lists the completed workouts from that moment on, oldest first', async () => {
+    const later = await completed('2026-11-24T08:00:00.000Z');
+    const exactly = await completed('2026-11-23T08:00:00.000Z');
+    await completed('2026-11-23T07:59:59.999Z');
+
+    const list = await since('2026-11-23T08:00:00.000Z');
+
+    expect(list.map((w) => w.id)).toEqual([exactly, later]);
+    expect(list.map((w) => w.endedAt)).toEqual([
+      '2026-11-23T09:00:00.000Z',
+      '2026-11-24T09:00:00.000Z',
+    ]);
+  });
+
+  it('gives each workout its own exercises, sets and planned sets, in order', async () => {
+    await completed('2026-11-23T08:00:00.000Z', [2, 0]);
+    const id = randomUUID();
+    const exerciseId = randomUUID();
+    const weId = randomUUID();
+    const plannedSets = [
+      { id: randomUUID(), weightKg: 60, reps: 8, rir: 2 },
+      { id: randomUUID(), weightKg: null, reps: 6, rir: null },
+    ];
+    await createExercise(db, owner, { id: exerciseId, name: 'Bench press' });
+    await startWorkout(db, owner, {
+      id,
+      startedAt: '2026-11-24T08:00:00.000Z',
+      timezone: 'Asia/Tokyo',
+      routine: { id: randomUUID(), name: 'Push day' },
+    });
+    await addWorkoutExercise(db, owner, id, { id: weId, exerciseId, plannedSets });
+    await addSet(db, owner, weId, { id: randomUUID(), weightKg: 62.5, reps: 7, rir: 1 });
+    await finishWorkout(db, owner, id, '2026-11-24T09:00:00.000Z');
+
+    const [first, second] = await since('2026-11-20T00:00:00.000Z');
+
+    expect(first?.exercises.map((e) => e.sets.length)).toEqual([2, 0]);
+    expect(second).toMatchObject({
+      id,
+      timezone: 'Asia/Tokyo',
+      routine: { id: null, name: 'Push day' },
+      exercises: [
+        { name: 'Bench press', sets: [{ weightKg: 62.5, reps: 7, rir: 1 }], plannedSets },
+      ],
+    });
+  });
+
+  it('leaves out the workout in progress and other users', async () => {
+    const other = randomUUID();
+    await db.insert(users).values({ id: other });
+    await completed('2026-11-23T08:00:00.000Z', [1], other);
+    await startWorkout(db, owner, {
+      id: randomUUID(),
+      startedAt: '2026-11-24T08:00:00.000Z',
+      timezone: 'Europe/Amsterdam',
+    });
+
+    expect(await since('2026-11-20T00:00:00.000Z')).toEqual([]);
+  });
+});
+
+describe('GET /api/workouts/recent', () => {
+  const call = (query: string) => createApp({ db }).request(`/api/workouts/recent${query}`);
+
+  it('answers the workouts since a moment, also one given with an offset', async () => {
+    const id = await completed('2026-11-23T08:00:00.000Z', [2]);
+    await completed('2026-11-22T08:00:00.000Z');
+
+    const res = await call(`?from=${encodeURIComponent('2026-11-23T09:00:00+01:00')}`);
+
+    expect(res.status).toBe(200);
+    const { workouts: list } = recentWorkoutsSchema.parse(await res.json());
+    expect(list.map((w) => w.id)).toEqual([id]);
+  });
+
+  it.each(['', '?from=monday', '?from=2026-11-23'])('answers 400 for "%s"', async (query) => {
+    const res = await call(query);
+
+    expect(res.status).toBe(400);
+    expect(apiErrorSchema.parse(await res.json()).error.code).toBe('invalid_input');
+  });
 });
