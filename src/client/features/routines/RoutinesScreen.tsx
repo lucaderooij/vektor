@@ -4,7 +4,6 @@ import { ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Routine } from '../../../shared/routines.ts';
-import { nextOccurrence } from '../../../shared/schedule.ts';
 import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { TextField } from '../../components/TextField.tsx';
@@ -12,16 +11,11 @@ import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
 import { exercisesQuery } from '../exercises/api.ts';
 import { lastTimesQuery } from '../workouts/api.ts';
 import { useCreateRoutine, useRoutines } from './api.ts';
-import { dayText } from './format.ts';
+import { routineSummary } from './format.ts';
 import { useToday } from './useToday.ts';
 
 function RoutineRow({ routine, today }: { routine: Routine; today: string }) {
   const { t, i18n } = useTranslation();
-  const next = nextOccurrence(routine.schedule, today);
-  const summary = [
-    t('routines.exercises', { count: routine.exercises.length }),
-    ...(next === null ? [] : [t('routines.next', { day: dayText(next, today, t, i18n.language) })]),
-  ].join(' · ');
   return (
     <li className="border-t border-line">
       <Link
@@ -31,7 +25,9 @@ function RoutineRow({ routine, today }: { routine: Routine; today: string }) {
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-base font-medium text-ink">{routine.name}</span>
-          <span className="truncate text-[13px] text-mute">{summary}</span>
+          <span className="truncate text-[13px] text-mute">
+            {routineSummary(routine, today, t, i18n.language)}
+          </span>
         </span>
         <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="text-mute" />
       </Link>

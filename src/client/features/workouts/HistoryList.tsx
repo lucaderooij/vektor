@@ -24,6 +24,9 @@ function HistoryRow({ workout }: { workout: WorkoutSummary }) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-base font-medium text-ink">
             {workoutDate(workout.startedAt, workout.timezone, i18n.language)}
+            {workout.routineName != null && (
+              <span className="font-normal text-mute"> · {workout.routineName}</span>
+            )}
           </span>
           <span className="truncate text-[13px] text-mute">{summary}</span>
         </span>

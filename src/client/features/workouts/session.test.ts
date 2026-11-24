@@ -74,7 +74,8 @@ describe('nextSet without a plan', () => {
   });
 
   it('is the same for a workout saved by a version without plans', () => {
-    const { plannedSets: _none, ...e } = exercise([[60, 10, 3]]);
+    const { id: weId, exerciseId, name, position, sets } = exercise([[60, 10, 3]]);
+    const e = { id: weId, exerciseId, name, position, sets };
     expect(next(e)).toEqual([60, 10, 3]);
     expect(plannedAhead(e, null)).toEqual([]);
   });

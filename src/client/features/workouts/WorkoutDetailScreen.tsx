@@ -15,7 +15,7 @@ import { AddSetDialog } from './AddSetDialog.tsx';
 import { useDiscardWorkout, useLastTimes, useRemoveWorkoutExercise, useWorkout } from './api.ts';
 import { EditSetDialog } from './EditSetDialog.tsx';
 import { exerciseLetter, workoutDate, workoutDuration, workoutTime } from './format.ts';
-import { SetCell } from './OpenExercise.tsx';
+import { AddSetCell, SetCell } from './OpenExercise.tsx';
 import { ReorderWorkoutDialog } from './ReorderWorkoutDialog.tsx';
 
 export function WorkoutDetailScreen({ workoutId }: { workoutId: string }) {
@@ -83,6 +83,11 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
             : [workoutDuration(workout.startedAt, workout.endedAt, t)]),
         ].join(' · ')}
       />
+      {workout.routine != null && (
+        <p className="-mt-2 px-5 pb-4 text-[15px] wrap-anywhere text-mute">
+          {workout.routine.name}
+        </p>
+      )}
 
       {workout.exercises.length === 0 && <EmptyState title={t('workout.noSets')} body="" />}
 
@@ -128,18 +133,13 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
                 }}
               />
             ))}
-            <button
-              type="button"
-              aria-label={t('workout.addSetTo', { name: exercise.name })}
-              onClick={(event) => {
-                opener.current = event.currentTarget;
+            <AddSetCell
+              name={exercise.name}
+              onAdd={(el) => {
+                opener.current = el;
                 setAddingSetTo(exercise.id);
               }}
-              className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-sm border border-line px-1 text-center text-violet hover:border-control"
-            >
-              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className="text-[11px] font-medium">{t('workout.addSet')}</span>
-            </button>
+            />
           </div>
         </section>
       ))}

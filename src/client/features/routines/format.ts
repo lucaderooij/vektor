@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
-import { addDays, type Schedule } from '../../../shared/schedule.ts';
+import type { Routine } from '../../../shared/routines.ts';
+import { addDays, nextOccurrence, type Schedule } from '../../../shared/schedule.ts';
 import { displayLocale, formatReps, workoutDate } from '../workouts/format.ts';
 
 const noon = (date: string) => `${date}T12:00:00Z`;
@@ -53,4 +54,18 @@ export function plannedText(
     count: sets.length,
     sets: texts.filter((text, n) => text !== texts[n - 1]).join(', '),
   });
+}
+
+/** A routine in one line: "3 exercises · Next: today". */
+export function routineSummary(
+  routine: Routine,
+  today: string,
+  t: TFunction,
+  language: string,
+): string {
+  const next = nextOccurrence(routine.schedule, today);
+  return [
+    t('routines.exercises', { count: routine.exercises.length }),
+    ...(next === null ? [] : [t('routines.next', { day: dayText(next, today, t, language) })]),
+  ].join(' · ');
 }
