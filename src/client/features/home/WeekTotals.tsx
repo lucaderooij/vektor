@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useDisplay } from '../settings/useDisplay.ts';
-import { formatVolume } from './format.ts';
+import { formatVolume } from '../workouts/format.ts';
 import type { totals } from './week.ts';
 
 /** A thin bar in equal parts, filled as far as it is done; at most full. */

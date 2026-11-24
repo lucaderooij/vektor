@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import { rpeToRir } from '../../../shared/effort.ts';
+import { localDateIn } from '../../../shared/schedule.ts';
 import type { EffortUnit } from '../../../shared/settings.ts';
+import { isTimeZone } from '../../../shared/timezone.ts';
 import { fromKg, type WeightUnit } from '../../../shared/units.ts';
 import type { WorkoutSet, WorkoutSummary } from '../../../shared/workouts.ts';
 import { formatNumber } from '../../components/stepper-math.ts';
@@ -10,6 +12,15 @@ import { effortOptions, repsOptions, weightOptions } from './steppers.ts';
 export const formatWeight = (kg: number, unit: WeightUnit) =>
   formatNumber(fromKg(kg, unit), weightOptions(unit));
 export const formatReps = (reps: number) => formatNumber(reps, repsOptions);
+
+/**
+ * A whole number, its thousands apart by a space ("12 600"): a comma or a point would mean
+ * something else in the other language.
+ */
+export const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+
+/** A volume in whole units. */
+export const formatVolume = (kg: number, unit: WeightUnit) => grouped(Math.round(fromKg(kg, unit)));
 
 /** Stored effort (as RIR) in the user's unit: RIR, or RPE = 10 − RIR. */
 export const effortValue = (rir: number, unit: EffortUnit): number =>
@@ -83,13 +94,24 @@ export function workoutTime(startedAt: string, timezone: string, language: strin
   }).format(new Date(startedAt));
 }
 
+/** A workout's date in its own timezone, as History shows it. */
+export function workoutDay(workout: { startedAt: string; timezone: string }): string {
+  // An unknown timezone must not take the screen down.
+  const timezone = isTimeZone(workout.timezone) ? workout.timezone : 'UTC';
+  return localDateIn(new Date(workout.startedAt), timezone);
+}
+
+/** The whole minutes between two instants. */
+export const workoutMinutes = (startedAt: string, endedAt: string) =>
+  Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60_000));
+
 /** "52 min" or "1 h 05 min" between two instants. */
 export function workoutDuration(
   startedAt: string,
   endedAt: string,
   t: (key: 'workout.elapsed' | 'workout.elapsedLong', options: Record<string, number>) => string,
 ): string {
-  const minutes = Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60_000));
+  const minutes = workoutMinutes(startedAt, endedAt);
   return minutes < 60
     ? t('workout.elapsed', { minutes })
     : t('workout.elapsedLong', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });

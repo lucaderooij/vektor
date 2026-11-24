@@ -1,14 +1,8 @@
 import type { PlannedSet, Routine } from '../../../shared/routines.ts';
-import {
-  addDays,
-  isoWeekday,
-  localDateIn,
-  nextOccurrence,
-  occursOn,
-} from '../../../shared/schedule.ts';
-import { isTimeZone } from '../../../shared/timezone.ts';
+import { addDays, isoWeekday, nextOccurrence, occursOn } from '../../../shared/schedule.ts';
 import { volumeLoad } from '../../../shared/volume.ts';
 import type { LastTime, WorkoutDetail } from '../../../shared/workouts.ts';
+import { workoutDay } from '../workouts/format.ts';
 
 /*
  * The week on the Home tab (Future 7): what is planned per day, what was completed, and both added
@@ -33,13 +27,6 @@ export interface Day {
 export function weekOf(date: string): string[] {
   const monday = addDays(date, 1 - isoWeekday(date));
   return Array.from({ length: 7 }, (_, n) => addDays(monday, n));
-}
-
-/** A workout's date in its own timezone, as History shows it. */
-function workoutDay(workout: WorkoutDetail): string {
-  // An unknown timezone must not take the start screen down.
-  const timezone = isTimeZone(workout.timezone) ? workout.timezone : 'UTC';
-  return localDateIn(new Date(workout.startedAt), timezone);
 }
 
 const byStart = (a: WorkoutDetail, b: WorkoutDetail) =>
