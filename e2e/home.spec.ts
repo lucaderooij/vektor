@@ -306,7 +306,9 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   test.setTimeout(60_000);
   await makeRoutine(request, 'Push day', [WEDNESDAY]);
   const before = await makeRoutine(request, 'Before day', []);
-  await done(request, '2026-03-07T17:00:00Z', [[80, 8]], before);
+  // Now, not in the tests' week: the first page of History has the newest 20, and the other tests
+  // and devices may have left more than that (CI's share one database).
+  await done(request, new Date().toISOString(), [[80, 8]], before);
   // One route from the start, switched below (Playwright's WebKit ignores later routes).
   let serverDown = false;
   await context.route('**/api/**', (route) =>
@@ -337,11 +339,11 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   await expect(totals(app)).toContainText('1 of 1 planned workouts');
   await expect(totals(app)).toContainText('1280 of 1280 kg planned');
   // There, requests may get through again by now.
-  if (browserName !== 'webkit') expect(await thisWeek(request)).toHaveLength(1);
+  if (browserName !== 'webkit') expect(await thisWeek(request)).toHaveLength(0);
 
   serverDown = false;
   await announceOnline(app);
-  await expect.poll(async () => (await thisWeek(request)).length, { timeout: 20_000 }).toBe(2);
+  await expect.poll(async () => (await thisWeek(request)).length, { timeout: 20_000 }).toBe(1);
   await expect(app.getByText(/waiting to sync/)).toHaveCount(0);
   await expect(totals(app)).toContainText('1 of 1 planned workouts');
   await expect(totals(app)).toContainText('1280 of 1280 kg planned');

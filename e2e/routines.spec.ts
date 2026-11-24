@@ -507,6 +507,7 @@ test('renaming an exercise shows in its routines', async ({ page, request }) => 
 
   const nav = page.getByRole('navigation', { name: 'Main' });
   await nav.getByRole('link', { name: 'Exercises' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Exercises' })).toBeVisible();
   await page.getByRole('button', { name: bench }).click();
   await dialog(page, 'Edit exercise').getByRole('textbox', { name: 'Name' }).fill(renamed);
   await dialog(page, 'Edit exercise').getByRole('button', { name: 'Save' }).click();
