@@ -9,6 +9,7 @@ import type { Routine } from '../../../shared/routines.ts';
 import {
   activeWorkoutSchema,
   lastTimesSchema,
+  recentWorkoutsSchema,
   workoutDetailSchema,
   workoutHistoryPageSchema,
   type LastTime,
@@ -24,6 +25,7 @@ import {
   overlayActive,
   overlayHistory,
   overlayLastTimes,
+  overlayRecent,
   overlayWorkout,
 } from '../../sync/overlay.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
@@ -76,6 +78,22 @@ export const lastTimesQuery = queryOptions({
   queryKey: ['workouts', 'last-times'],
   queryFn: async () =>
     (await apiRequest('/workouts/last-times', { schema: lastTimesSchema })).lastTimes,
+});
+
+// A week, and the most two timezones can differ (26 hours), rounded up.
+const RECENT_MS = 9 * 24 * 60 * 60 * 1000;
+
+/** The last days' completed workouts as a whole. One entry, so it doesn't pile up per week. */
+export const recentWorkoutsQuery = queryOptions({
+  queryKey: ['workouts', 'recent'],
+  queryFn: async () => {
+    const from = new Date(Date.now() - RECENT_MS).toISOString();
+    return (
+      await apiRequest(`/workouts/recent?from=${encodeURIComponent(from)}`, {
+        schema: recentWorkoutsSchema,
+      })
+    ).workouts;
+  },
 });
 
 interface Read<T> {
@@ -158,6 +176,25 @@ export function useLastTimes(): LastTime[] | undefined {
       ),
     [query.data, active.data, ops],
   );
+}
+
+/** At least this week's completed workouts, oldest first; undefined while not known. */
+export function useRecentWorkouts(): { data: WorkoutDetail[] | undefined; isError: boolean } {
+  const query = useQuery(recentWorkoutsQuery);
+  const active = useQuery(activeWorkoutQuery);
+  const { ops } = useOutbox();
+  const data = useMemo(
+    () =>
+      overlayRecent(query.data, ops, (id) =>
+        overlayWorkout(
+          id,
+          query.data?.find((w) => w.id === id) ?? cachedWorkout(id, active.data),
+          ops,
+        ),
+      ),
+    [query.data, active.data, ops],
+  );
+  return { data, isError: data === undefined && query.isError };
 }
 
 const now = () => new Date().toISOString();
