@@ -164,6 +164,12 @@ components:
     rounded: "{rounded.sm}"
     padding: "8px"
     height: "84px"
+  planned-cell:
+    textColor: "{colors.mute}"
+    typography: "{typography.cell-figure}"
+    rounded: "{rounded.sm}"
+    padding: "8px"
+    height: "84px"
   number-stepper:
     backgroundColor: "{colors.ground}"
     textColor: "{colors.ink}"

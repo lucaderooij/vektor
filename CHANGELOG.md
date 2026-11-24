@@ -2,6 +2,44 @@
 
 One entry per completed step, newest first.
 
+## Future 5 — Routine builder tab (2026-11-24)
+
+**What changed**
+- **A Routines tab**, second after Workouts. Add a routine by name; it opens. Rename or delete it
+  at the bottom of its screen.
+- **Exercises with planned sets:** add exercises (or create one in the picker), reorder and remove
+  them. Each has planned sets with reps, and a weight and effort if you want. Tap a set to change
+  it: when all sets are the same, the change is for all of them unless you untick it. "Add set"
+  copies the last one.
+- **Repeat:** not, on days of the week, or every few days from a start date. The list and the
+  routine show the next day.
+- Works offline like everything else, in kg or lb, RIR or RPE, English and Dutch.
+- An exercise in a routine can't be deleted, as with workouts.
+
+**Fixed on the way**
+- After the server refuses a change, the app now shows at once what the server has instead.
+- Long names without spaces no longer make a screen scroll sideways.
+
+**How to see it**
+- Open Vektor → Routines. Starting a workout from a routine is Future 6.
+
+**How it was tested**
+- 115 new unit and API tests, and 13 end-to-end tests on iPhone, Android and desktop viewports,
+  with axe in both themes.
+
+**Calls I made (tell me if you want them different)**
+- Every set has its own plan (so ramp-ups and back-off sets fit).
+- A weight or effort may be left open; an open weight will be filled from last time when you train
+  (Future 6).
+- An added exercise starts with 3 sets of 8 reps, the rest open: only a starting point to change.
+- "Every few days" counts from the start date on the calendar; a missed day doesn't shift it.
+- Two routines may have the same name. At most 30 sets per exercise.
+
+**What needs attention**
+- Your check on the iPhone, in particular the date field under Repeat → Every few days.
+- Seen, not changed: on a phone 360 px wide, the − and + in the set dialogs are 43 px wide instead
+  of 44 (already so before). Your iPhone is wider.
+
 ## Fix — notices no longer move the page (2026-11-23)
 
 **What changed**

@@ -31,17 +31,23 @@ export function useRoutines() {
     data,
     isPending: missing && query.isPending,
     isError: missing && query.isError,
-    error: missing ? query.error : null,
     refetch: () => query.refetch(),
   };
 }
 
 /** One routine: undefined while not known, null when it doesn't exist. */
 export function useRoutine(id: string) {
-  const { data, isPending, error } = useRoutines();
-  const routine: Routine | null | undefined =
-    data === undefined ? undefined : (data.find((r) => r.id === id) ?? null);
-  return { data: routine, isPending, error };
+  const query = useQuery(routinesQuery);
+  const { data } = useRoutines();
+  const found = data?.find((r) => r.id === id);
+  // Without the server's list, one that isn't here may still exist.
+  const missing = found === undefined && query.data === undefined;
+  const routine: Routine | null | undefined = found ?? (missing ? undefined : null);
+  return {
+    data: routine,
+    isPending: missing && query.isPending,
+    error: missing ? query.error : null,
+  };
 }
 
 export function useCreateRoutine() {

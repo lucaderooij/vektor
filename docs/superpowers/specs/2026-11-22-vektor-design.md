@@ -183,6 +183,9 @@ offline queue can retry requests safely. Every table also has `updated_at`, so o
 | `workouts` | id, user_id, started_at, ended_at (null = in progress), timezone, created_at | `routine_id` / `planned_workout_id`, duration and volume stats |
 | `workout_exercises` | id, workout_id, exercise_id, position, created_at | reordering uses `position`; notes |
 | `sets` | id, workout_exercise_id, position, weight_kg numeric(6,2) ≥ 0 (numeric(8,4) since Future 2), reps int ≥ 0, rpe numeric(3,1) null, created_at | planned vs completed fields added by migration |
+| `routines` (Future 5) | id, user_id, name (not unique), schedule_kind none/weekdays/interval, schedule_weekdays (ISO 1–7), schedule_interval_days, schedule_start (local date) | exactly the fields of the kind are filled (check) |
+| `routine_exercises` (Future 5) | id, user_id, routine_id, exercise_id, position | an exercise in one can't be deleted |
+| `routine_sets` (Future 5) | id, user_id, routine_exercise_id, position, weight_kg null, reps ≥ 1, rpe null | null = left open |
 | `user_settings` (Future 2) | user_id (PK), weight_unit kg/lb, effort_unit rir/rpe, theme dark/light, language en/nl, timezone (IANA, null = not known; Future 3) | no row = defaults (kg, RIR, dark, English, no timezone) |
 
 Rules:
@@ -210,6 +213,7 @@ with proper status codes. All input validated with the shared Zod schemas.
 - `POST /api/workouts/:id/exercises` · `DELETE /api/workouts/:id/exercises/:weId`
 - `GET /api/workouts/last-times` (per exercise, the sets of the newest completed workout with it) · `PUT /api/workouts/:id/exercise-order` (`{ ids }`; unknown ids ignored, exercises not named keep their place) (Future 4)
 - `POST /api/workout-exercises/:weId/sets` · `PATCH /api/sets/:id` · `DELETE /api/sets/:id`
+- `GET /api/routines` (all, with exercises and planned sets) · `POST /api/routines` · `PATCH /api/routines/:id` (name, schedule) · `DELETE /api/routines/:id` · `POST /api/routines/:id/exercises` · `PATCH /api/routines/:id/exercises/:reId` (its planned sets, whole) · `DELETE /api/routines/:id/exercises/:reId` · `PUT /api/routines/:id/exercise-order` (Future 5)
 - `GET /api/settings` · `PATCH /api/settings` (Future 2; partial, upserts, returns all settings; `timezone` from Future 3, a known IANA name, can't be cleared)
 
 Exact route shapes are the builder's call as long as the behaviour above holds.
@@ -232,6 +236,7 @@ DESIGN.md); the text below is structure only.
 - **Settings (Future 2):** units, effort unit, theme and language; see `docs/superpowers/specs/2026-11-22-future-2-settings-design.md`.
 - **Automatic timezone (Future 3):** saved quietly from the device on load and when the app returns to the foreground, shown read-only in Settings; see `docs/superpowers/specs/2026-11-23-future-3-timezone-design.md`.
 - **Last time and editing (Future 4):** last time's sets on the open exercise, the first set pre-filled from them, exercises reordered, exercises and sets added to a finished workout; see `docs/superpowers/specs/2026-11-23-future-4-workout-session-design.md`.
+- **Routines (Future 5):** the second tab: routines by name with their next day; a routine's repeat (none, days of the week, every n days) and exercises with planned sets (weight and effort may be left open); see `docs/superpowers/specs/2026-11-24-future-5-routines-design.md`.
 - Touch targets ≥ 44 px, WCAG 2.2 AA, usable one-handed.
 - *(Builder's call:)* +/− steps are 2.5 kg for weight, 1 for reps, 0.5 for RIR; any value can
   also be typed. A new set is pre-filled with the previous set of the same exercise in this
