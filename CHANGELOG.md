@@ -36,7 +36,7 @@ One entry per completed step, newest first.
 - Two routines may have the same name. At most 30 sets per exercise.
 
 **What needs attention**
-- Your check on the iPhone, in particular the date field under Repeat → Every few days.
+- **Checked on the real iPhone (2026-11-24): passed.**
 - Seen, not changed: on a phone 360 px wide, the − and + in the set dialogs are 43 px wide instead
   of 44 (already so before). Your iPhone is wider.
 
