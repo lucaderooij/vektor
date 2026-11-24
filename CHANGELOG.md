@@ -2,6 +2,23 @@
 
 One entry per completed step, newest first.
 
+## Process — Vektor test first (2026-11-24)
+
+**What changed** (your decision)
+- Every change you can see or use goes to "Vektor test" first and waits for your check on the iPhone,
+  before validation, merge and deploy. One validation at the end.
+- Your passed check is recorded on the same branch, so it needs no validation of its own.
+- A change of only documents is merged but not deployed, so `--rollback` keeps returning to the
+  version before.
+
+**Why**
+- The old rule named only what the real iPhone can show. Future 5 was deployed before your check, and
+  Future 6 wasn't on "Vektor test" at all: that was my mistake.
+
+**Corrected on the way**
+- The flow in CLAUDE.md, the design documents, PLAN.md and the README now say the same. The local
+  end-to-end tests take 4.5 minutes, not 2.
+
 ## Future 6 — Planned workouts (2026-11-24)
 
 **What changed**
@@ -36,7 +53,7 @@ One entry per completed step, newest first.
 - The plan can't be changed during a workout, and today's values don't change the routine.
 
 **What needs attention**
-- Please check it in the installed app on your iPhone.
+- **Checked on the real iPhone (2026-11-24): passed.**
 
 ## Future 5 — Routine builder tab (2026-11-24)
 

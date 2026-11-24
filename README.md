@@ -27,12 +27,13 @@ From a validated, clean `main`, with `.env` filled in from `.env.example`:
 ```sh
 bash scripts/deploy.sh              # checks, backs up, deploys
 bash scripts/deploy.sh --rollback   # the previous version of the app again
+bash scripts/preview.sh             # the test version, from what is checked out (any branch)
 ```
 
 The app is on https://vektor.<tailnet>.ts.net from any device on the tailnet (Tailscale serve, HTTPS),
 and on http://127.0.0.1:3080 on this PC (`VEKTOR_LOCAL_PORT`). Migrations run on start-up.
 The test version (`compose.preview.yaml`, "Vektor test") is on port 8443 of the same name, with its
-own data; see the top of that file. The development database is a separate Compose project (`vektor-dev`) and never touches this data.
+own data; see the top of that file. Every visible change is checked there first (CLAUDE.md). The development database is a separate Compose project (`vektor-dev`) and never touches this data.
 
 ## Backups
 

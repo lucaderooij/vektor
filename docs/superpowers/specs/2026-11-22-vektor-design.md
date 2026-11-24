@@ -289,10 +289,12 @@ DESIGN.md); the text below is structure only.
 
 - **Bootstrap:** the very first commit (skeleton + workflow) goes straight to `main`, because
   GitHub only allows manual runs of a workflow that already exists on the default branch.
-- **After that, one branch per step:** push the branch → start Validate on it
-  (`gh workflow run validate.yml --ref <branch>`) → self-review the diff → open a pull request
-  with the changelog and the validation result → merge (squash) into `main` once validation
-  passes → Validate runs again on `main`.
+- **After that, one branch per step:** build, local tests and self-review → push the branch → a
+  change the owner can see or use: the test version and their check on the iPhone (since
+  2026-11-24; CLAUDE.md, "Vektor test first") → start Validate on it
+  (`gh workflow run validate.yml --ref <branch>`) → open a pull request with the changelog and the
+  validation result → merge (squash) into `main` once validation passes → deploy (not when only
+  documents changed) → Validate runs again on `main`.
 - **The owner does not review or approve steps.** The builder reviews, validates and merges on
   its own, then moves straight on to the next step. After each step the owner gets a change log
   (also kept in `CHANGELOG.md`): what changed, how to see it, and anything that needs attention.
@@ -302,8 +304,8 @@ DESIGN.md); the text below is structure only.
 - Deploys are only made from a validated `main`: exactly the files of a commit that passed
   Validate (2026-11-23, see `2026-11-23-shorter-feedback-design.md`). The run on `main` follows; a
   failure there is reported and rolled back.
-- The test version (`compose.preview.yaml`) may run unvalidated code, with its own data, apart from
-  production, on the tailnet only.
+- The test version (`compose.preview.yaml`, `scripts/preview.sh`) may run unvalidated code, with its
+  own data, apart from production, on the tailnet only.
 
 ## 12. Version 1 steps
 
