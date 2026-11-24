@@ -186,6 +186,8 @@
     "noSets": "Nog geen sets",
     "setsSummary_one": "{{count}} set · top {{top}}",
     "setsSummary_other": "{{count}} sets · top {{top}}",
+    "plannedSummary_one": "{{count}} set gepland · {{sets}}",
+    "plannedSummary_other": "{{count}} sets gepland · {{sets}}",
     "addExercise": "Oefening toevoegen",
     "finish": "Training afronden",
     "discard": "Training weggooien",

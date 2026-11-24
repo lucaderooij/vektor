@@ -186,6 +186,8 @@
     "noSets": "No sets yet",
     "setsSummary_one": "{{count}} set · top {{top}}",
     "setsSummary_other": "{{count}} sets · top {{top}}",
+    "plannedSummary_one": "{{count}} set planned · {{sets}}",
+    "plannedSummary_other": "{{count}} sets planned · {{sets}}",
     "addExercise": "Add exercise",
     "finish": "Finish workout",
     "discard": "Discard workout",
