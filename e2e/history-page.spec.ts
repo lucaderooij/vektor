@@ -27,6 +27,8 @@ test.beforeEach(async ({ request }) => {
 });
 
 test.afterEach(async ({ request }) => {
+  for (const id of made) await request.delete(`/api/workouts/${id}`);
+  made = [];
   await request.patch('/api/settings', { data: DEFAULTS });
 });
 
@@ -77,9 +79,15 @@ async function createExercise(request: APIRequestContext, name: string) {
   return id;
 }
 
-/** A completed workout of one set on the server. */
+/** Among the newest 30 whatever other tests and devices left (CI's share one database). */
+const justNow = () => new Date(Date.now() - 60_000).toISOString();
+
+let made: string[] = [];
+
+/** A completed workout of one set on the server; gone after the test. */
 async function done(request: APIRequestContext, startedAt: string, weightKg = 50) {
   const id = randomUUID();
+  made.push(id);
   const weId = randomUUID();
   const exerciseId = await createExercise(request, `Lift ${randomUUID().slice(0, 8)}`);
   await request.post('/api/workouts', {
@@ -471,7 +479,7 @@ test.describe('sorts and filters', () => {
 });
 
 test('a workout opened by its address leads to History', async ({ page, request }) => {
-  const id = await done(request, new Date(Date.now() - 3_600_000).toISOString());
+  const id = await done(request, justNow());
   await page.goto(`/workouts/${id}`);
   await page.getByRole('main').getByRole('link', { name: 'History' }).click();
   await expect(page).toHaveURL(/\/history$/);
@@ -484,7 +492,7 @@ test('a workout opened by its address leads to History', async ({ page, request 
 });
 
 test('a second tap on the back link goes back once', async ({ page, request }) => {
-  const id = await done(request, new Date(Date.now() - 3_600_000).toISOString());
+  const id = await done(request, justNow());
   await page.goto('/');
   await page.getByRole('link', { name: 'All history' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
@@ -557,7 +565,7 @@ test('works with the server unreachable: finished and deleted workouts are sorte
   test.setTimeout(60_000);
   const name = `Offline ${randomUUID().slice(0, 8)}`;
   await createExercise(request, name);
-  const old = await done(request, new Date(Date.now() - 7_200_000).toISOString(), 900);
+  const old = await done(request, justNow(), 900);
   const rowsOnServer = async () =>
     ((await (await request.get('/api/workouts/rows')).json()) as { workouts: Row[] }).workouts;
   const before = await rowsOnServer();
