@@ -24,16 +24,23 @@ export function CodeChip({ code }: { code: string }) {
   );
 }
 
+/** The catalogue's ringed item: done. Small and unspoken where the words are elsewhere. */
+export function DoneTick({ label, small = false }: { label?: string; small?: boolean }) {
+  return (
+    <span
+      className={`flex flex-none items-center justify-center rounded-full bg-orange text-on-orange ${small ? 'size-4 max-[359px]:size-3.5' : 'size-[22px]'}`}
+    >
+      <Check size={small ? 10 : 13} strokeWidth={2.5} aria-hidden="true" />
+      {label !== undefined && <span className="sr-only">{label}</span>}
+    </span>
+  );
+}
+
 function Trailing({ trailing }: { trailing: NonNullable<ListRowProps['trailing']> }) {
   if (trailing.kind === 'chevron') {
     return <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="text-mute" />;
   }
-  return (
-    <span className="flex size-[22px] items-center justify-center rounded-full bg-orange text-on-orange">
-      <Check size={13} strokeWidth={2.5} aria-hidden="true" />
-      <span className="sr-only">{trailing.label}</span>
-    </span>
-  );
+  return <DoneTick label={trailing.label} />;
 }
 
 /** A hairline-separated row: optional code chip, title, subtitle and a trailing mark. */

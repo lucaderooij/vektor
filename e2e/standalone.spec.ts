@@ -41,7 +41,7 @@ test('in a browser tab a page is as tall as what the browser leaves visible', as
   expect(await rootVariable(page, '--app-height')).toBe('100dvh');
 });
 
-for (const path of ['/workouts', '/exercises', '/settings']) {
+for (const path of ['/', '/workouts', '/exercises', '/settings']) {
   test(`${path}: nothing is in the blurred zone, and the title follows it closely`, async ({
     page,
     isMobile,

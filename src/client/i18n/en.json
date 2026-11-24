@@ -4,10 +4,41 @@
   },
   "nav": {
     "label": "Main",
+    "home": "Home",
     "workouts": "Workouts",
     "routines": "Routines",
     "exercises": "Exercises",
     "settings": "Settings"
+  },
+  "home": {
+    "title": "Home",
+    "days": "Days of this week",
+    "completed": "{{name}}, completed",
+    "planned": "{{name}}, planned",
+    "todayMark": "{{day}}, today",
+    "today": "Today",
+    "nothingPlanned": "Nothing planned today.",
+    "next": "Next: {{name}}, {{day}}",
+    "start": "Start",
+    "startNamed": "Start {{name}}",
+    "inProgress": "In progress",
+    "plannedToday": "Planned today",
+    "freeForm": "Free-form workout",
+    "freeFormBody": "Add exercises as you go.",
+    "thisWeek": "This week",
+    "workouts": "Workouts",
+    "volume": "Volume",
+    "workoutsValue_one": "{{count}} workout",
+    "workoutsValue_other": "{{count}} workouts",
+    "workoutsOf_one": "{{done}} of {{count}} planned workouts",
+    "workoutsOf_other": "{{done}} of {{count}} planned workouts",
+    "volumeValue": "{{done}} {{unit}}",
+    "volumeOf": "{{done}} of {{planned}} {{unit}} planned",
+    "uncounted_one": "Not counted: {{count}} planned set without a weight.",
+    "uncounted_other": "Not counted: {{count}} planned sets without a weight.",
+    "volumeNote": "Volume is weight × reps, added up over all sets; bodyweight counts as 0.",
+    "volumeSource": "McBride et al. (2009), J Strength Cond Res 23(1):106–110.",
+    "loadFailed": "This week couldn't be loaded."
   },
   "workouts": {
     "title": "Workouts",
@@ -139,7 +170,7 @@
   },
   "notFound": {
     "title": "Page not found",
-    "home": "Go to Workouts"
+    "home": "Go to Home"
   },
   "pwa": {
     "offlineShort": "Offline",

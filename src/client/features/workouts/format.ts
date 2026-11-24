@@ -1,7 +1,8 @@
+import type { TFunction } from 'i18next';
 import { rpeToRir } from '../../../shared/effort.ts';
 import type { EffortUnit } from '../../../shared/settings.ts';
 import { fromKg, type WeightUnit } from '../../../shared/units.ts';
-import type { WorkoutSet } from '../../../shared/workouts.ts';
+import type { WorkoutSet, WorkoutSummary } from '../../../shared/workouts.ts';
 import { formatNumber } from '../../components/stepper-math.ts';
 import { effortOptions, repsOptions, weightOptions } from './steppers.ts';
 
@@ -92,4 +93,18 @@ export function workoutDuration(
   return minutes < 60
     ? t('workout.elapsed', { minutes })
     : t('workout.elapsedLong', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+}
+
+/** A completed workout in one line: "16:04 · 2 exercises · 5 sets · 58 min". */
+export function workoutSummaryText(
+  workout: WorkoutSummary,
+  t: TFunction,
+  language: string,
+): string {
+  return [
+    workoutTime(workout.startedAt, workout.timezone, language),
+    t('history.exercises', { count: workout.exerciseCount }),
+    t('history.sets', { count: workout.setCount }),
+    workoutDuration(workout.startedAt, workout.endedAt, t),
+  ].join(' · ');
 }

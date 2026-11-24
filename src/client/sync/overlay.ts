@@ -225,6 +225,40 @@ function insertSummary(pages: WorkoutHistoryPage[], summary: WorkoutSummary): Wo
   });
 }
 
+/** The workouts changed on this device as they are here, as far as known; null: deleted. */
+function changedWorkouts(
+  ops: Op[],
+  workoutFor: (id: string) => WorkoutDetail | null | undefined,
+): Map<string, WorkoutDetail | null> {
+  const changed = new Map<string, WorkoutDetail | null>();
+  for (const op of live(ops)) {
+    if (!('workoutId' in op) || changed.has(op.workoutId)) continue;
+    const w = workoutFor(op.workoutId);
+    if (w !== undefined) changed.set(op.workoutId, w);
+  }
+  return changed;
+}
+
+/**
+ * Completed workouts with this device's changes, oldest first like the server's. Without the
+ * server's list only those finished here are known; undefined when there are none.
+ */
+export function overlayRecent(
+  base: WorkoutDetail[] | undefined,
+  ops: Op[],
+  workoutFor: (id: string) => WorkoutDetail | null | undefined,
+): WorkoutDetail[] | undefined {
+  const changed = changedWorkouts(ops, workoutFor);
+  if (changed.size === 0) return base;
+  const finished = [...changed.values()].filter(
+    (w): w is WorkoutDetail => w !== null && w.endedAt !== null,
+  );
+  if (base === undefined && finished.length === 0) return undefined;
+  return [...(base ?? []).filter((w) => !changed.has(w.id)), ...finished].sort(
+    (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt) || (a.id < b.id ? -1 : 1),
+  );
+}
+
 /** What a completed workout holds per exercise, as last-time entries. */
 function lastTimesIn(w: WorkoutDetail): LastTime[] {
   const entries = new Map<string, LastTime>();
@@ -262,12 +296,7 @@ export function overlayLastTimes(
   ops: Op[],
   workoutFor: (id: string) => WorkoutDetail | null | undefined,
 ): LastTime[] | undefined {
-  const touched = new Map<string, WorkoutDetail | null>();
-  for (const op of live(ops)) {
-    if (!('workoutId' in op) || touched.has(op.workoutId)) continue;
-    const w = workoutFor(op.workoutId);
-    if (w !== undefined) touched.set(op.workoutId, w);
-  }
+  const touched = changedWorkouts(ops, workoutFor);
   if (touched.size === 0) return base;
 
   const latest = new Map<string, LastTime>();

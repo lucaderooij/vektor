@@ -221,11 +221,12 @@ test("a workout finished while the server can't be reached is the next one's las
   await announceOnline(page);
   await expect
     .poll(async () => {
-      const { workout } = (await (await request.get('/api/workouts/active')).json()) as {
-        workout: { exercises: { name: string }[] } | null;
-      };
+      // In this order: last times first, so the workout in progress after it can only be the second.
       const { lastTimes } = (await (await request.get('/api/workouts/last-times')).json()) as {
         lastTimes: { exerciseId: string; sets: { weightKg: number }[] }[];
+      };
+      const { workout } = (await (await request.get('/api/workouts/active')).json()) as {
+        workout: { exercises: { name: string }[] } | null;
       };
       return {
         // Finished: the first workout. (While it is in progress it looks like the second.)

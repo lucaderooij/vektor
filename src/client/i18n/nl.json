@@ -4,10 +4,41 @@
   },
   "nav": {
     "label": "Hoofdmenu",
+    "home": "Home",
     "workouts": "Trainingen",
     "routines": "Routines",
     "exercises": "Oefeningen",
     "settings": "Instellingen"
+  },
+  "home": {
+    "title": "Home",
+    "days": "Dagen van deze week",
+    "completed": "{{name}}, afgerond",
+    "planned": "{{name}}, gepland",
+    "todayMark": "{{day}}, vandaag",
+    "today": "Vandaag",
+    "nothingPlanned": "Niets gepland vandaag.",
+    "next": "Volgende: {{name}}, {{day}}",
+    "start": "Starten",
+    "startNamed": "{{name}} starten",
+    "inProgress": "Bezig",
+    "plannedToday": "Vandaag gepland",
+    "freeForm": "Vrije training",
+    "freeFormBody": "Voeg onderweg oefeningen toe.",
+    "thisWeek": "Deze week",
+    "workouts": "Trainingen",
+    "volume": "Volume",
+    "workoutsValue_one": "{{count}} training",
+    "workoutsValue_other": "{{count}} trainingen",
+    "workoutsOf_one": "{{done}} van {{count}} geplande trainingen",
+    "workoutsOf_other": "{{done}} van {{count}} geplande trainingen",
+    "volumeValue": "{{done}} {{unit}}",
+    "volumeOf": "{{done}} van {{planned}} {{unit}} gepland",
+    "uncounted_one": "Niet meegeteld: {{count}} geplande set zonder gewicht.",
+    "uncounted_other": "Niet meegeteld: {{count}} geplande sets zonder gewicht.",
+    "volumeNote": "Volume is gewicht × herhalingen, opgeteld over alle sets; lichaamsgewicht telt als 0.",
+    "volumeSource": "McBride et al. (2009), J Strength Cond Res 23(1):106–110.",
+    "loadFailed": "Deze week kon niet worden geladen."
   },
   "workouts": {
     "title": "Trainingen",
@@ -139,7 +170,7 @@
   },
   "notFound": {
     "title": "Pagina niet gevonden",
-    "home": "Naar Trainingen"
+    "home": "Naar Home"
   },
   "pwa": {
     "offlineShort": "Offline",

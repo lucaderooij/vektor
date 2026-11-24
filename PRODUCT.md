@@ -57,10 +57,12 @@ for real once the exercise knowledge base exists (a later step).
   No third-party font or asset CDNs at runtime.
 - Built since version 1: offline saving (Future 1), settings (Future 2), automatic timezone
   (Future 3), last time and editing (Future 4), routines (Future 5): exercises with planned
-  sets (weight and effort may be left open), repeating on days of the week or every n days; and
-  planned workouts (Future 6): a workout started from a routine, logged against a copy of its plan.
-- Later (designed for, not built): home tab, progress tab with charts, PRs, favourites and badges, knowledge base,
-  accounts. Navigation must leave room for Home, Progress and Knowledge beside Workouts,
+  sets (weight and effort may be left open), repeating on days of the week or every n days;
+  planned workouts (Future 6): a workout started from a routine, logged against a copy of its plan;
+  and the Home tab (Future 7): the week, today, completed against planned workouts and volume, and
+  starting a workout.
+- Later (designed for, not built): progress tab with charts, PRs, favourites and badges, knowledge base,
+  accounts. Navigation must leave room for Progress and Knowledge beside Home, Workouts,
   Routines, Exercises and Settings.
 
 ## Brand Commitments

@@ -2,6 +2,50 @@
 
 One entry per completed step, newest first.
 
+## Future 7 — Home tab (2026-11-24)
+
+**What changed**
+- **A Home tab**, first in the bar; the app opens on it.
+- **The week at the top,** Monday to Sunday: an orange tick on a day with a completed workout, a small
+  dashed square while a planned session isn't done. Today has a bright border.
+- **Today:** what is planned, with Start (one tap), and what you completed, which opens it. Nothing
+  planned: the next session.
+- **This week:** completed and planned workouts, and completed and planned volume, each with a bar.
+- **Start workout** asks: today's planned workout, a free-form session, or another routine. While a
+  workout is in progress it is Resume workout.
+- Works offline, counts what isn't synced yet, in kg or lb, English and Dutch.
+
+**How to see it**
+- Open Vektor: it is the first screen.
+
+**How it was tested**
+- 50 new unit and API tests, and 12 end-to-end tests on iPhone, Android and desktop viewports, with
+  axe in both themes and at 320 px. I broke the app on purpose in five places; the tests caught each
+  one, after I made one test stricter.
+- The first validation failed: one of the new tests counted on its workout being on History's first
+  page, which isn't so when the devices share a database (CI). The test is fixed; the app was right.
+- Two older tests that sometimes failed are fixed too, each shown to fail and then to pass under the
+  timing that breaks it.
+
+**Calls I made (tell me if you want them different)**
+- A planned session is done only by a workout from that routine on that day. Done a day late, its own
+  day stays open; the workout itself does count in the totals.
+- Completed workouts are all workouts, free-form too, so "4 / 3" is possible.
+- Volume is weight × reps over all sets (McBride et al. 2009, cited on the screen); bodyweight counts
+  as 0.
+- A weight your plan leaves open counts as last time's. When there is no last time the set isn't
+  counted, and the screen says how many.
+- What a routine repeats on now counts for the whole week, also for days before you set it.
+- A missed session isn't marked as missed.
+- The days can't be tapped: seven of them are too narrow for a safe tap on a small phone.
+- Finishing a workout still goes to Workouts, not to Home.
+
+**What needs attention**
+- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
+- An older bug, found on the way and not fixed here: after a reload the workout screen can go blank
+  for a moment, when changes that just synced are let go before the server's copy has loaded. Nothing
+  is lost. It can make an older test fail now and then.
+
 ## Process — Vektor test first (2026-11-24)
 
 **What changed** (your decision)

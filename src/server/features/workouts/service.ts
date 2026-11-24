@@ -47,9 +47,12 @@ function setValues(input: SetPatch) {
   };
 }
 
-async function detail(db: Db, row: WorkoutRow): Promise<WorkoutDetail> {
+/** Workouts as a whole, in the order given. */
+export async function details(db: Db, rows: WorkoutRow[]): Promise<WorkoutDetail[]> {
+  if (rows.length === 0) return [];
   const exerciseRows = await db
     .select({
+      workoutId: workoutExercises.workoutId,
       id: workoutExercises.id,
       exerciseId: workoutExercises.exerciseId,
       position: workoutExercises.position,
@@ -57,7 +60,12 @@ async function detail(db: Db, row: WorkoutRow): Promise<WorkoutDetail> {
     })
     .from(workoutExercises)
     .innerJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
-    .where(eq(workoutExercises.workoutId, row.id))
+    .where(
+      inArray(
+        workoutExercises.workoutId,
+        rows.map((row) => row.id),
+      ),
+    )
     .orderBy(asc(workoutExercises.position));
 
   const ids = exerciseRows.map((e) => e.id);
@@ -78,18 +86,29 @@ async function detail(db: Db, row: WorkoutRow): Promise<WorkoutDetail> {
           .where(inArray(plannedSets.workoutExerciseId, ids))
           .orderBy(asc(plannedSets.position));
 
-  return {
+  return rows.map((row) => ({
     id: row.id,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt?.toISOString() ?? null,
     timezone: row.timezone,
     routine: row.routineName === null ? null : { id: row.routineId, name: row.routineName },
-    exercises: exerciseRows.map((e) => ({
-      ...e,
-      sets: setRows.filter((s) => s.workoutExerciseId === e.id).map(toSet),
-      plannedSets: plannedRows.filter((s) => s.workoutExerciseId === e.id).map(toPlannedSet),
-    })),
-  };
+    exercises: exerciseRows
+      .filter((e) => e.workoutId === row.id)
+      .map(({ id, exerciseId, name, position }) => ({
+        id,
+        exerciseId,
+        name,
+        position,
+        sets: setRows.filter((s) => s.workoutExerciseId === id).map(toSet),
+        plannedSets: plannedRows.filter((s) => s.workoutExerciseId === id).map(toPlannedSet),
+      })),
+  }));
+}
+
+async function detail(db: Db, row: WorkoutRow): Promise<WorkoutDetail> {
+  const [workout] = await details(db, [row]);
+  if (!workout) throw new Error('A workout row without a detail.');
+  return workout;
 }
 
 async function ownedWorkout(db: Db, userId: string, id: string): Promise<WorkoutRow> {

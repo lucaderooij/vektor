@@ -1,9 +1,10 @@
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import type { WorkoutHistoryPage } from '../../../shared/workouts.ts';
+import type { WorkoutDetail, WorkoutHistoryPage } from '../../../shared/workouts.ts';
 import { workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { ApiProblem } from '../../problem.ts';
+import { details } from './service.ts';
 
 export const HISTORY_PAGE_SIZE = 20;
 
@@ -81,4 +82,28 @@ export async function listCompletedWorkouts(
         ? encodeCursor({ s: last.startedAt.toISOString(), i: last.id })
         : null,
   };
+}
+
+const instantSchema = z.iso.datetime({ offset: true });
+
+export function parseFrom(text: string | undefined): Date {
+  const parsed = instantSchema.safeParse(text);
+  if (!parsed.success) throw new ApiProblem(400, 'invalid_input', 'from must be a date and time.');
+  return new Date(parsed.data);
+}
+
+/** The completed workouts started since a moment (which counts) as a whole, oldest first. */
+export async function listCompletedSince(
+  db: Db,
+  userId: string,
+  from: Date,
+): Promise<WorkoutDetail[]> {
+  const rows = await db
+    .select()
+    .from(workouts)
+    .where(
+      and(eq(workouts.userId, userId), isNotNull(workouts.endedAt), gte(workouts.startedAt, from)),
+    )
+    .orderBy(asc(workouts.startedAt), asc(workouts.id));
+  return details(db, rows);
 }

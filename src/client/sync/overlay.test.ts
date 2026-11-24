@@ -8,6 +8,7 @@ import {
   overlayExercises,
   overlayHistory,
   overlayLastTimes,
+  overlayRecent,
   overlaySettings,
   overlayWorkout,
   summarize,
@@ -547,5 +548,96 @@ describe('planned workouts', () => {
     for (const op of ops(...planned, start, addBench)) {
       expect(opSchema.parse(JSON.parse(JSON.stringify(op)))).toEqual(op);
     }
+  });
+});
+
+describe('overlayRecent', () => {
+  const done = base({ endedAt: '2026-11-22T09:00:00.000Z' });
+  const earlier = base({
+    id: W2,
+    startedAt: '2026-11-21T08:00:00.000Z',
+    endedAt: '2026-11-21T09:00:00.000Z',
+    exercises: [],
+  });
+  const finish: OpBody = {
+    type: 'finishWorkout',
+    workoutId: W,
+    endedAt: '2026-11-22T09:00:00.000Z',
+  };
+  /** As the app calls it: changed workouts are the known copy with the changes over it. */
+  const recent = (list: WorkoutDetail[] | undefined, changes: Op[], known: WorkoutDetail[] = []) =>
+    overlayRecent(list, changes, (id) =>
+      overlayWorkout(
+        id,
+        [...(list ?? []), ...known].find((w) => w.id === id),
+        changes,
+      ),
+    );
+  const weights = (list: WorkoutDetail[] | undefined) =>
+    list?.map((w) => w.exercises.flatMap((e) => e.sets.map((s) => s.weightKg)));
+
+  it("is the server's answer when this device changed nothing", () => {
+    const server = [done];
+    expect(recent(server, [])).toBe(server);
+    expect(recent(undefined, [])).toBeUndefined();
+  });
+
+  it('adds a workout finished here, oldest first', () => {
+    const later = { ...earlier, startedAt: '2026-11-23T08:00:00.000Z' };
+    const list = recent([earlier, { ...later, id: S3 }], ops(start, addBench, addSet(S1), finish));
+
+    expect(list?.map((w) => w.id)).toEqual([W2, W, S3]);
+    expect(weights(list)).toEqual([[], [80], []]);
+  });
+
+  it('leaves out a workout in progress, known or started here', () => {
+    expect(recent([earlier], ops(start, addBench, addSet(S1)))).toEqual([earlier]);
+    expect(recent([earlier], ops(addSet(S2)), [base()])).toEqual([earlier]);
+  });
+
+  it('counts a workout changed here once, as it is here', () => {
+    const changes = ops(
+      { type: 'updateSet', workoutId: W, setId: S1, patch: { weightKg: 85 } },
+      addSet(S2),
+    );
+
+    expect(weights(recent([earlier, done], changes))).toEqual([[], [85, 80]]);
+  });
+
+  it('leaves out a workout deleted here', () => {
+    expect(recent([earlier, done], ops({ type: 'deleteWorkout', workoutId: W }))).toEqual([
+      earlier,
+    ]);
+  });
+
+  it('does not double a synced change the server data already has', () => {
+    const changes = ops(start, addBench, addSet(S1), finish).map((op): Op => ({
+      ...op,
+      status: 'synced',
+      syncedAt: 2,
+    }));
+
+    expect(weights(recent([done], changes))).toEqual([[80]]);
+  });
+
+  it('keeps what it has of a workout this device does not know', () => {
+    const changes = ops(addSet(S2, S3));
+    expect(recent([earlier], changes)).toEqual([earlier]);
+  });
+
+  it('ignores refused changes', () => {
+    const refused = ops({ type: 'deleteWorkout', workoutId: W }).map((op): Op => ({
+      ...op,
+      status: 'rejected',
+    }));
+    expect(recent([done], refused)).toEqual([done]);
+  });
+
+  it("without the server's answer, knows only what was finished here", () => {
+    expect(recent(undefined, ops(start, addBench, addSet(S1), finish))?.map((w) => w.id)).toEqual([
+      W,
+    ]);
+    // Nothing finished here says nothing about the week.
+    expect(recent(undefined, ops(start))).toBeUndefined();
   });
 });
