@@ -2,6 +2,50 @@
 
 One entry per completed step, newest first.
 
+## Future 9 — Progress: personal records and favourites (2026-11-25)
+
+**What changed**
+- **Progress shows the records of your favourites**, at most five, under the totals. Tapping them opens
+  all records.
+- **Personal records** is a page for every exercise you have done: its heaviest set, its estimated 1RM,
+  and the most reps with bodyweight alone, each with its date. The star chooses a favourite and takes it
+  off.
+- **The estimated 1RM** has an i with its formula and sources: Brzycki (1993), for sets of at most 10
+  reps (Reynolds et al. 2006, for the bench and leg press). I checked both in the papers themselves.
+- Works offline and counts what isn't synced yet, in kg or lb, English and Dutch.
+- **Future 10** now has tiers per badge and a temporary placeholder for their logos; designing the badges
+  is a new Future 14, after the knowledge base (your changes). What came after it moved up by one.
+
+**How to see it**
+- "Vektor test" → Progress → Personal records.
+
+**How it was tested**
+- All local tests pass (Windows): 820 unit and API tests, 519 end-to-end (6 skipped: each is for other
+  devices than the one it skips), on iPhone, Android and desktop viewports, with axe in both themes and
+  at 320 px.
+- I broke the app on purpose in 56 places. Five breaks weren't caught at first; now all are.
+- Reviewing the code showed that the explanation of the estimate was set in capitals, which the tests had
+  missed. Fixed, and tested as for every other explanation.
+
+**Calls I made (tell me if you want them different)**
+- A record is the most weight, then the most reps at it. Progress shows that one, or the reps of an
+  exercise you only do with bodyweight.
+- A record you equal later keeps its first date. A set of 0 reps doesn't count, and neither does the
+  workout in progress until it is finished.
+- The estimate leaves out sets over 10 reps. It is of sets to failure: logged reps in reserve aren't added
+  to it, because neither paper covers that, so it can be too low.
+- An exercise you also do with bodyweight alone has no estimate: its whole load isn't known. Change or
+  delete the set when that was a mistake.
+- Choosing a favourite doesn't move its row: the list stays by name.
+- A sixth favourite opens a message instead of replacing one.
+- An exercise without a record can't be favourited. A favourite whose workouts you delete stays, with "–".
+
+**What needs attention**
+- **Your check in "Vektor test"** comes first; then it is validated, merged and deployed.
+- One additive migration (a table for the favourites). It loses no data, and `--rollback` works; after a
+  rollback the favourites aren't shown, and ones not synced yet wait until the new version is back.
+- What the phone loads for History and Progress about doubles, to some 180 kB for a year of training.
+
 ## Clean-up — the server's old History list, and room in CI (2026-11-25)
 
 **What changed**

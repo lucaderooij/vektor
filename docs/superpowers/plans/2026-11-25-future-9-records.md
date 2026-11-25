@@ -28,7 +28,7 @@ axe in both themes; explanations behind an i with their sources; no test loosene
 `src/shared/workouts.ts`: `liftSchema`, `Lift = { exerciseId, sets: [number, number][] }`,
 `workoutRowSchema.lifts` optional. Server `listWorkoutRows`; `rowOf` in `overlay.ts`.
 
-- [ ] Failing tests (one-rep-max, history, overlay-rows: the server's and the device's row are equal) →
+- [x] Failing tests (one-rep-max, history, overlay-rows: the server's and the device's row are equal) →
       implement → pass → commit
 
 ### Task 2: Records
@@ -37,7 +37,7 @@ axe in both themes; explanations behind an i with their sources; no test loosene
 undefined`; `ExerciseRecords = { heaviest, oneRepMax, bodyweight }`, each a `RecordSet | null`
 (`{ weightKg, reps, startedAt, timezone }`; `oneRepMax` also `estimateKg`).
 
-- [ ] Failing tests → implement → pass → commit
+- [x] Failing tests → implement → pass → commit
 
 ### Task 3: Favourites on the server
 
@@ -45,27 +45,27 @@ undefined`; `ExerciseRecords = { heaviest, oneRepMax, bodyweight }`, each a `Rec
 `Exercise.favourite` (optional) in `shared/exercises.ts`. Service `addFavourite`, `removeFavourite`;
 routes `PUT`/`DELETE /:id/favourite`.
 
-- [ ] Failing tests (service, routes, schema) → implement → pass → commit
+- [x] Failing tests (service, routes, schema) → implement → pass → commit
 
 ### Task 4: Favourites on the device
 
 Op `setFavourite { exerciseId, favourite }` in `ops.ts`; `toRequest`; `replaceExerciseId`;
 `overlayExercises`. Hook `useSetFavourite` in `exercises/api.ts`.
 
-- [ ] Failing tests (engine, outbox, overlay) → implement → pass → commit
+- [x] Failing tests (engine, outbox, overlay) → implement → pass → commit
 
 ### Task 5: Screens
 
 `records/{api,format}.ts`, `records/RecordsScreen.tsx`, `records/FavouriteRecords.tsx`,
 `routes/records.tsx`, Progress, AppShell, strings.
 
-- [ ] Failing tests (format) → implement → pass → commit
+- [x] Failing tests (format) → implement → pass → commit
 
 ### Task 6: End-to-end
 
 `e2e/records.spec.ts`; the estimate in `e2e/info.spec.ts`.
 
-- [ ] Commit
+- [x] Commit
 
 ### Task 7: Prove it
 
