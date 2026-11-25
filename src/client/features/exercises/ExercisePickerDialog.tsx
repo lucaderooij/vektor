@@ -18,7 +18,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** min-h-12 and no more: names are cut off. */
+/** min-h-12, of a name on one line. */
 const ROW_HEIGHT = 48;
 
 /** Pick an exercise by searching, or create one with the typed name. */
@@ -73,8 +73,8 @@ export function ExercisePickerDialog({
         />
         {/* As tall as with everything in it: the field must not move while typing. */}
         <ul
-          style={{ flexBasis: list.length === 0 ? undefined : (list.length + 1) * ROW_HEIGHT }}
-          className="mt-3 max-h-[40dvh] min-h-24 overflow-y-auto"
+          style={{ flexBasis: list.length * ROW_HEIGHT }}
+          className="mt-3 max-h-[40dvh] min-h-12 overflow-y-auto empty:hidden"
         >
           {trimmed !== '' && !exact && (
             <li>

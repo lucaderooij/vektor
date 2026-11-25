@@ -240,6 +240,41 @@ test('what fits is nothing to scroll, so it takes no focus', async ({ page }) =>
   await expect(page.getByRole('dialog').locator('[tabindex]')).toHaveCount(0);
 });
 
+test('a field in what scrolls is focused instead of it', async ({ page }) => {
+  const dialog = await editExercise(page);
+  await report(page, 'resize', { height: 170 });
+
+  const scrolls = (el: Element) => el.scrollHeight > el.clientHeight;
+  expect(await dialog.locator('> div').first().evaluate(scrolls)).toBe(true);
+  await expect(dialog.locator('[tabindex]')).toHaveCount(0);
+});
+
+test('without exercises the picker shows no empty list', async ({ page }) => {
+  const dialog = await picker(page, 0);
+  const field = await boxOf(dialog.getByRole('textbox'));
+  const said = await boxOf(dialog.getByRole('paragraph'));
+  expect(said.y - field.bottom).toBeLessThanOrEqual(GAP);
+
+  await dialog.getByRole('textbox').fill('Squat');
+  await expect(dialog.getByRole('button', { name: /Squat/ })).toBeInViewport({ ratio: 1 });
+});
+
+test('in the installed app a tall one is not over the blurred zone, keyboard or not', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true });
+  });
+  // As tall as may be: in the middle it would be over the zone.
+  await page.setViewportSize({ width: 402, height: 440 });
+  const dialog = await picker(page);
+  await page.addStyleTag({ content: 'dialog ul { max-height: none !important }' });
+
+  const box = await boxOf(dialog);
+  expect(Math.abs(box.y - 40)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.bottom - (440 - GAP))).toBeLessThanOrEqual(1);
+});
+
 test('in the installed app a tall one stays clear of the blurred zone', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true });

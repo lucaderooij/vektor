@@ -32,6 +32,9 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   scrolling, content may go into it. No plain band there (decided 2026-11-23).
 - Notices never move the page: the connection status (offline, unreachable, syncing) is in the
   title row, every other notice in a bar at the bottom (decided 2026-11-23).
+- Every pop-up (dialog) is in the middle of the screen. Only the on-screen keyboard moves it: up, as
+  far as it must, following the keyboard that is there and never a fixed position (decided
+  2026-11-25).
 - Explaining information (what a figure or a choice means, with its source) is never shown outright:
   it is behind a small i beside what it explains, pressed to show it (`InfoButton`; decided
   2026-11-25). This holds for all future explanations.

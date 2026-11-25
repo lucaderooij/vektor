@@ -320,7 +320,11 @@ Done when:
       refused on the device and on the server, also when two come at once (end-to-end).
 - [x] Opened at Home only, the records are on the device (end-to-end).
 - [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
-- [ ] The owner checks it in "Vektor test" on the iPhone.
+- [x] The owner checks it in "Vektor test" on the iPhone (passed 2026-11-25, with changes asked).
+- [x] As asked after that check: the records on Progress beside each other, the stars in the middle of
+      their rows, and every pop-up of the app in the middle of the screen, pushed up by the on-screen
+      keyboard as far as it must (end-to-end, with a reported keyboard).
+- [ ] The owner checks those changes in "Vektor test" on the iPhone.
 - [ ] Validated, merged and deployed.
 
 ### 10. Progress: badges

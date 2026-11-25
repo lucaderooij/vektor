@@ -70,3 +70,12 @@ Op `setFavourite { exerciseId, favourite }` in `ops.ts`; `toRequest`; `replaceEx
 ### Task 7: Prove it
 
 Deliberate breaks; full suite; design record, PRODUCT, PLAN, CHANGELOG; push; Vektor test.
+
+### Task 8: What the owner asked after their first check (2026-11-25)
+
+The records on Progress beside each other; the stars in the middle of their rows; every dialog in the
+middle of the screen, pushed up by the keyboard. `useSeenArea.ts` says on the open dialog what the
+visual viewport shows (`--screen`, `--seen-top`, `--seen-height`); `dialog` in `app.css` places it from
+that and its own height. `e2e/dialogs.spec.ts`.
+
+- [x] Failing tests → implement → pass → commit

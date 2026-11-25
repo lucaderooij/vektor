@@ -86,13 +86,14 @@ TOTALS · ALL TIME                         >
 …
 -------------------------------------------
 PERSONAL RECORDS                          >
-Bench press                      100 kg × 5
-22 Nov
-Pull-up                             15 reps
-20 Nov · bodyweight
+100 kg × 5     15 reps        140 kg × 3
+Bench press    Pull-up        Squat
+22 Nov         20 Nov         18 Nov
 -------------------------------------------
 ```
 
+- Beside each other, as the totals (the owner, 2026-11-25, after their first check): on a phone three
+  in a row, four as two and two; one row where that fits.
 - The section is one link to the records, as the totals are. The favourites are by name.
 - The record shown is the heaviest set, or else the bodyweight one (_builder's call_).
 - No favourites: "Choose up to 5 exercises to show here." A favourite without a record (its workouts
@@ -107,13 +108,13 @@ Personal records
 -------------------------------------------
 HEAVIEST SET      EST. 1RM (i)          2/5
 -------------------------------------------
-Bench press                               ★
-100 kg × 5        112.5 kg
+Bench press
+100 kg × 5        112.5 kg                ★
 22 Nov            14 Oct
 -------------------------------------------
-Pull-up                                   ☆
+Pull-up
 10 kg × 5         –
-20 Nov
+20 Nov                                    ☆
 15 reps
 20 Nov · bodyweight
 -------------------------------------------
@@ -122,8 +123,9 @@ Pull-up                                   ☆
 - Not in the navigation; the Progress tab stays the active one.
 - Every exercise with a record, by name, and favourites without one. Favouriting doesn't move a row
   (_builder's call_): nothing jumps from under the finger.
-- **Star:** 44 px, spoken "Favourite Bench press", pressed or not; filled violet when on. With five
-  chosen, another star opens a dialog that says so (_builder's call_).
+- **Star:** in the middle of its row's height (the owner), 44 px, spoken "Favourite Bench press", pressed or not; filled violet when on. With five
+  chosen, another star opens a dialog that says so (_builder's call_). That dialog, like every other, is
+  in the middle of the screen (the owner; see Dialog in the design record).
 - The date has a year when it isn't this one. The estimate is rounded to 0.1, except from one rep.
 - Nothing yet: an empty state. Not loaded: one sentence. Nothing is orange.
 

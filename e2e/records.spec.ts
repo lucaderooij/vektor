@@ -125,8 +125,11 @@ const favourites = (page: Page, name = /^Personal records/) =>
 /** The rows on the records page, as far as they are of this exercise. */
 const recordsOf = (page: Page, { name }: { name: string }) =>
   main(page).getByRole('listitem').filter({ hasText: name });
-const star = (page: Page, { name }: { name: string }) =>
-  main(page).getByRole('button', { name: `Favourite ${name}`, exact: true });
+const star = (page: Page, { name }: { name: string }, language: 'en' | 'nl' = 'en') =>
+  main(page).getByRole('button', {
+    name: language === 'nl' ? `${name} als favoriet` : `Favourite ${name}`,
+    exact: true,
+  });
 
 async function expectAccessible(page: Page) {
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
@@ -533,6 +536,12 @@ for (const theme of ['dark', 'light']) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         320,
       );
+      // A long name takes two lines on Progress, and no more.
+      if (path === '/progress') {
+        const name = await main(page).locator('li').getByText(long.name).boundingBox();
+        expect(name?.height).toBeGreaterThan(30);
+        expect(name?.height).toBeLessThan(42);
+      }
       // No record runs into the one beside it.
       const wide = await main(page)
         .locator('li')
@@ -558,6 +567,14 @@ for (const theme of ['dark', 'light']) {
       .locator('div')
       .evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth).length);
     expect(overflowing).toBe(0);
+    // The estimates are under their label, and the stars under how many there are.
+    const estimate = await recordsOf(page, bench).getByText('230.4', { exact: true }).boundingBox();
+    expect(Math.abs((estimate?.x ?? 0) - label.x)).toBeLessThanOrEqual(1);
+    const chosen = await page.getByText('4/5', { exact: true }).boundingBox();
+    const icon = await star(page, bench, 'nl').locator('svg').boundingBox();
+    if (!chosen || !icon) throw new Error('No stars.');
+    const beside = icon.x + icon.width / 2 - (chosen.x + chosen.width / 2);
+    expect(Math.abs(beside)).toBeLessThanOrEqual(1);
     // Each star is in the middle of its row.
     for (const item of await main(page).getByRole('listitem').all()) {
       const whole = await item.boundingBox();

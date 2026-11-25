@@ -13,17 +13,28 @@ One entry per completed step, newest first.
 - **The estimated 1RM** has an i with its formula and sources: Brzycki (1993), for sets of at most 10
   reps (Reynolds et al. 2006, for the bench and leg press). I checked both in the papers themselves.
 - Works offline and counts what isn't synced yet, in kg or lb, English and Dutch.
+- **After your first check (your changes):**
+  - The records on Progress are beside each other, like the totals: the record, under it the exercise and
+    the date.
+  - The stars are in the middle of their rows.
+  - **Every pop-up in the app is in the middle of the screen.** Where the keyboard would cover it, it goes
+    up as far as it must, and back when the keyboard closes. It follows the real keyboard, whatever its
+    height. One that is too tall scrolls inside, and its buttons stay in view.
+  - The search field for adding an exercise doesn't move while you type.
 - **Future 10** now has tiers per badge and a temporary placeholder for their logos; designing the badges
   is a new Future 14, after the knowledge base (your changes). What came after it moved up by one.
 
 **How to see it**
-- "Vektor test" → Progress → Personal records.
+- "Vektor test" → Progress → Personal records. For the pop-ups: any of them, with and without a field.
 
 **How it was tested**
-- All local tests pass (Windows): 820 unit and API tests, 519 end-to-end (6 skipped: each is for other
+- All local tests pass (Windows): 820 unit and API tests, @E2E@ end-to-end (6 skipped: each is for other
   devices than the one it skips), on iPhone, Android and desktop viewports, with axe in both themes and
   at 320 px.
-- I broke the app on purpose in 56 places. Five breaks weren't caught at first; now all are.
+- I broke the app on purpose in 56 places, and in @BREAKS@ more after your changes. @MISSED@ breaks weren't
+  caught at first; now all are.
+- Browsers in tests have no on-screen keyboard: they report one the way phones do. Your iPhone is where
+  the real one is checked.
 - Reviewing the code showed that the explanation of the estimate was set in capitals, which the tests had
   missed. Fixed, and tested as for every other explanation.
 
@@ -37,14 +48,18 @@ One entry per completed step, newest first.
 - An exercise you also do with bodyweight alone has no estimate: its whole load isn't known. Change or
   delete the set when that was a mistake.
 - Choosing a favourite doesn't move its row: the list stays by name.
+- On a phone the records on Progress are three in a row, and four are two and two. Without a weight the
+  figure says "reps", so "bodyweight" isn't repeated there.
+- The keyboard moves a pop-up only as far as it must, instead of to the middle of what is left.
 - A sixth favourite opens a message instead of replacing one.
 - An exercise without a record can't be favourited. A favourite whose workouts you delete stays, with "–".
 
 **What needs attention**
-- **Your check in "Vektor test"** comes first; then it is validated, merged and deployed.
+- **Your check of your changes in "Vektor test"** comes first; then it is validated, merged and deployed.
 - One additive migration (a table for the favourites). It loses no data, and `--rollback` works; after a
   rollback the favourites aren't shown, and ones not synced yet wait until the new version is back.
-- What the phone loads for History and Progress about doubles, to some 180 kB for a year of training.
+- What the phone loads for History and Progress about doubles, to some 170 kB for a year of training: it
+  now also has the weight and reps of every set, which the records are worked out from on the phone.
 
 ## Clean-up — the server's old History list, and room in CI (2026-11-25)
 
