@@ -467,6 +467,8 @@ test('a change to a routine deleted on another device is reported, not re-create
   const id = await makeRoutine(request, name);
   await page.goto(`/routines/${id}`);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  // A first load saves the timezone and then refreshes: not one that is answered after the deletion.
+  await page.waitForLoadState('networkidle');
 
   await page.route('**/api/**', (route) => route.abort());
   await request.delete(`/api/routines/${id}`);

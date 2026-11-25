@@ -2,6 +2,32 @@
 
 One entry per completed step, newest first.
 
+## Clean-up — the server's old History list, and room in CI (2026-11-25)
+
+**What changed**
+- The server's paged list of completed workouts is gone. Only an app from before History still asked
+  for it.
+- CI's end-to-end tests take less time, with every check kept: the tab labels are checked at all widths
+  in one page instead of ten, and a trace is recorded only when a test is retried (they aren't uploaded).
+- An older routines test could fail by chance; it now waits until the app is done loading.
+
+**How to see it**
+- Nothing looks different.
+
+**How it was tested**
+- All local tests pass (Windows): 769 unit and API tests, 486 end-to-end (6 skipped: each is for other
+  devices than the one it skips). Fewer than before: 8 checks were of the removed list (2 are new), and
+  30 tests of the tab labels are 6 now, with the same widths and limits.
+- The whole suite on Linux, with 2 processors and 2 GB: 19.8 minutes, where CI took 24 to 26 of the 30
+  it may. One test failed there once and passed on its retry: the routines test above.
+
+**Calls I made (tell me if you want them different)**
+- The limit of 30 minutes stays.
+
+**What needs attention**
+- An app that still has the old version can't load its History list until it is reloaded.
+- Not visible, so there was no check in "Vektor test".
+
 ## Home and History, without the Workouts tab (2026-11-24)
 
 **What changed**
@@ -55,7 +81,7 @@ One entry per completed step, newest first.
   synced change on the device forever.
 - After a rollback the app loads its data from the server once; changes not synced yet are kept.
 - An older workout whose details aren't on the device needs a connection to open, as before.
-- The server still has the old paged list for an app that isn't updated yet; it goes in the next change.
+- The server still had the old paged list, for an app that wasn't updated yet; it is gone now (above).
 
 ## Future 8 — Progress tab: totals (2026-11-24)
 

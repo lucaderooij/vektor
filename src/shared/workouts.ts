@@ -82,32 +82,24 @@ export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
 export type WorkoutRoutine = z.infer<typeof workoutRoutineSchema>;
 export type WorkoutDetail = z.infer<typeof workoutDetailSchema>;
 
-export const workoutSummarySchema = z.object({
+const workoutSummarySchema = z.object({
   id: z.uuid(),
   startedAt: z.iso.datetime({ offset: true }),
   endedAt: z.iso.datetime({ offset: true }),
   timezone: z.string(),
-  /** Null (or absent, from a version before Future 6): a free-form workout. */
-  routineName: z.string().nullable().optional(),
+  /** Null: a free-form workout. */
+  routineName: z.string().nullable(),
   /** Exercises that have sets: a planned one nobody did isn't one that was done. */
   exerciseCount: z.number().int(),
   setCount: z.number().int(),
 });
 
-export const workoutHistoryPageSchema = z.object({
-  workouts: z.array(workoutSummarySchema),
-  /** Pass back to get the next page; null on the last page. */
-  nextCursor: z.string().nullable(),
-});
-
 export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
-export type WorkoutHistoryPage = z.infer<typeof workoutHistoryPageSchema>;
 
 /** What History and the totals on the Progress tab need of a completed workout. */
 export const workoutRowSchema = workoutSummarySchema.extend({
   /** With a name but no id, the routine is gone. */
   routineId: z.uuid().nullable(),
-  routineName: z.string().nullable(),
   /** The exercises that have sets, each once. */
   exerciseIds: z.array(z.uuid()),
   volumeKg: z.number(),

@@ -9,13 +9,7 @@ import {
 } from '../../../shared/workouts.ts';
 import type { Db } from '../../db/types.ts';
 import { readId, readJson, type ApiEnv } from '../../http.ts';
-import { ApiProblem } from '../../problem.ts';
-import {
-  listCompletedSince,
-  listCompletedWorkouts,
-  listWorkoutRows,
-  parseFrom,
-} from './history.ts';
+import { listCompletedSince, listWorkoutRows, parseFrom } from './history.ts';
 import { listLastTimes } from './last-times.ts';
 import {
   addSet,
@@ -39,13 +33,6 @@ export function workoutRoutes(db: Db): Hono<ApiEnv> {
     const input = await readJson(c, startWorkoutSchema);
     const { workout, created } = await startWorkout(db, c.var.userId, input);
     return c.json(workout, created ? 201 : 200);
-  });
-
-  routes.get('/', async (c) => {
-    if (c.req.query('status') !== 'completed') {
-      throw new ApiProblem(400, 'invalid_input', 'Only status=completed can be listed.');
-    }
-    return c.json(await listCompletedWorkouts(db, c.var.userId, c.req.query('cursor') ?? null));
   });
 
   routes.get('/active', async (c) => c.json({ workout: await getActiveWorkout(db, c.var.userId) }));
