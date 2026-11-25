@@ -311,6 +311,10 @@ PRs, where exercises can be favourited and unfavourited.
 - The Progress tab shows the 3 most recent badges.
 - A badges screen shows earned and still-available badges, each with its own logo, name and
   progress.
+- **Tiers** (the owner, 2026-11-25): a badge has tiers, each reached at a higher amount of the same
+  thing. For example, bench pressed X, Y and Z of weight are three tiers of one badge.
+- **No badge is designed here** (the owner, 2026-11-25): every badge and tier shows the same
+  temporary placeholder for its logo. The designs are item 14, after the knowledge base.
 
 Badges build on totals (item 8) and PRs (item 9).
 
@@ -322,7 +326,7 @@ Multiple users, email + password login, persistent login. Still reachable only o
 until the owner says otherwise. Signing out must clear the device's saved data and outbox
 (IndexedDB database `vektor`, from offline saving). Every table already has `user_id`, and
 settings and favourites are per user, so nothing before this item waits for it. Public access
-(item 14) needs it.
+(item 15) needs it.
 
 ### 13. Knowledge base
 Exercise library with filtering and sorting. Each exercise has: name and synonyms; primary and
@@ -333,16 +337,20 @@ fact must come from reputable, scientific sources and carry a citation. It
 replaces the hand-added version 1 exercises, which may then be deleted. The owner starts using
 the app once this exists.
 
-### 14. Public access
+### 14. Badge designs
+Design the badges of item 10: a logo for every badge and each of its tiers, in place of the temporary
+placeholder (the owner, 2026-11-25). After the knowledge base (item 13).
+
+### 15. Public access
 Make the app publicly reachable on the owner's own domain (not via Cloudflare Tunnel). Separate
 decision later; Tailscale only until then.
 
-### 15. Improve backups
+### 16. Improve backups
 Look into and improve backup capabilities beyond storing them on this PC: off-machine or
 off-site copies, encryption, automated restore tests. (Version 1 keeps 14 days of daily backups
 in `D:\vektor-backup` and checks restores in CI.)
 
-### 16. Reach the tailnet address from this PC
+### 17. Reach the tailnet address from this PC
 This PC can't open `https://vektor.<tailnet>.ts.net`: Windows refuses the outgoing connection
 to the node before it leaves the machine. Other devices (the iPhone) are not affected; on this
 PC the app is at http://127.0.0.1:3080. Cause unknown. Not the `codex_sandbox_offline_block_*`

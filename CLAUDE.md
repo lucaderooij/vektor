@@ -40,8 +40,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual
   world is a doujin event circle catalogue's structure rendered that way (decided 2026-11-22;
   see PRODUCT.md and DESIGN.md).
-- Future priority order: offline saving → extra functionality → knowledge base → public access
-  → improving backups.
+- Future priority order: offline saving → extra functionality → knowledge base → badge designs
+  (decided 2026-11-25) → public access → improving backups.
 - When the owner makes a decision that should apply going forward, add it to this file.
 
 ## Conventions
