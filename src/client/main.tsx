@@ -8,7 +8,12 @@ import { routeTree } from './routeTree.gen.ts';
 import './styles/app.css';
 import { initSync } from './sync/index.ts';
 
-const router = createRouter({ routeTree, context: {} });
+const router = createRouter({
+  routeTree,
+  context: {},
+  // Going back leads to the place one left.
+  scrollRestoration: true,
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

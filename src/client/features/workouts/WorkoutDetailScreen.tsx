@@ -1,9 +1,9 @@
-import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowUpDown, ChevronLeft, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkoutDetail, WorkoutSet } from '../../../shared/workouts.ts';
 import { errorCode, errorMessageKey } from '../../api/request.ts';
+import { BackLink } from '../../components/BackLink.tsx';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
@@ -16,42 +16,49 @@ import { useDiscardWorkout, useLastTimes, useRemoveWorkoutExercise, useWorkout }
 import { EditSetDialog } from './EditSetDialog.tsx';
 import { exerciseLetter, workoutDate, workoutDuration, workoutTime } from './format.ts';
 import { AddSetCell, SetCell } from './OpenExercise.tsx';
+import { useOrigin } from './origin.ts';
 import { ReorderWorkoutDialog } from './ReorderWorkoutDialog.tsx';
 
 export function WorkoutDetailScreen({ workoutId }: { workoutId: string }) {
   const { t } = useTranslation();
   const detail = useWorkout(workoutId);
+  const origin = useOrigin();
+  const back = <BackLink to={origin.to} label={t(origin.labelKey)} onClick={origin.onClick} />;
 
-  if (detail.isPending) return <ScreenHeader title={t('workout.title')} />;
+  if (detail.isPending) {
+    return (
+      <>
+        {back}
+        <ScreenHeader title={t('workout.title')} />
+      </>
+    );
+  }
   if (!detail.data) {
     // null: deleted (here or on the server); undefined: it couldn't be loaded.
     const missing = detail.data === null || errorCode(detail.error) === 'not_found';
     return (
       <>
+        {back}
         <ScreenHeader title={t('workout.title')} />
         <EmptyState
           title={missing ? t('history.notFound') : t('workout.loadFailed')}
           body={missing ? '' : t(errorMessageKey(detail.error))}
         />
-        <div className="px-5">
-          <Link
-            to="/workouts"
-            className="inline-flex min-h-11 items-center text-violet underline underline-offset-4"
-          >
-            {t('history.back')}
-          </Link>
-        </div>
       </>
     );
   }
-  return <Detail workout={detail.data} />;
+  return (
+    <>
+      {back}
+      <Detail workout={detail.data} onLeave={origin.goBack} />
+    </>
+  );
 }
 
 type Confirm = { kind: 'remove'; id: string; name: string } | { kind: 'delete' };
 
-function Detail({ workout }: { workout: WorkoutDetail }) {
+function Detail({ workout, onLeave }: { workout: WorkoutDetail; onLeave: () => void }) {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const removeExercise = useRemoveWorkoutExercise();
   const deleteWorkout = useDiscardWorkout();
   const opener = useRef<HTMLElement | null>(null);
@@ -66,14 +73,6 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
 
   return (
     <>
-      {/* An installed iPhone app has no browser back button. */}
-      <Link
-        to="/workouts"
-        className="-mb-3 ml-2 inline-flex min-h-11 items-center gap-1 px-3 pt-3 text-sm font-medium text-violet"
-      >
-        <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-        {t('nav.workouts')}
-      </Link>
       <ScreenHeader
         title={workoutDate(workout.startedAt, workout.timezone, i18n.language)}
         meta={[
@@ -267,7 +266,7 @@ function Detail({ workout }: { workout: WorkoutDetail }) {
                     );
                   } else {
                     deleteWorkout.mutate(workout.id, {
-                      onSuccess: () => void navigate({ to: '/workouts' }),
+                      onSuccess: onLeave,
                       onSettled: () => {
                         setConfirm(null);
                       },

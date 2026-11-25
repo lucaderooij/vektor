@@ -295,6 +295,10 @@ export const userSettings = pgTable(
       .default('en'),
     // The device's IANA timezone, saved automatically (Future 3); null until one is known.
     timezone: text('timezone'),
+    // What the totals on the Progress tab cover (Future 8).
+    totalsPeriod: text('totals_period', { enum: ['all', 'year', 'month', 'days30'] })
+      .notNull()
+      .default('all'),
     ...timestamps,
   },
   (t) => [
@@ -302,6 +306,10 @@ export const userSettings = pgTable(
     check('user_settings_effort_unit_valid', sql`${t.effortUnit} in ('rir', 'rpe')`),
     check('user_settings_theme_valid', sql`${t.theme} in ('dark', 'light')`),
     check('user_settings_language_valid', sql`${t.language} in ('en', 'nl')`),
+    check(
+      'user_settings_totals_period_valid',
+      sql`${t.totalsPeriod} in ('all', 'year', 'month', 'days30')`,
+    ),
     check(
       'user_settings_timezone_length',
       sql`${t.timezone} is null or char_length(${t.timezone}) between 1 and 64`,

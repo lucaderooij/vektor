@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Settings } from '../../../shared/settings.ts';
+import { InfoButton } from '../../components/InfoButton.tsx';
 import { Segmented } from '../../components/Segmented.tsx';
 import { ScreenHeader } from '../../shell/AppShell.tsx';
 import { useSettings, useUpdateSettings } from './api.ts';
@@ -40,14 +41,14 @@ export function SettingsScreen() {
           { value: 'rir', label: t('fields.rir.short') },
           { value: 'rpe', label: t('fields.rpe.short') },
         ]}
-      >
-        <p className="mt-3 max-w-[48ch] text-[13px] text-pretty text-mute">
-          {t('settings.effortNote')}
-        </p>
-        <p className="mt-1 max-w-[48ch] text-[13px] text-pretty text-faint">
-          {t('settings.effortSource')}
-        </p>
-      </Segmented>
+        info={
+          <InfoButton
+            title={t('settings.effortTitle')}
+            body={t('settings.effortNote')}
+            source={t('settings.effortSource')}
+          />
+        }
+      />
 
       <Segmented
         legend={t('settings.theme')}

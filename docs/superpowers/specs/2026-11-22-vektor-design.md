@@ -214,6 +214,7 @@ with proper status codes. All input validated with the shared Zod schemas.
 - `POST /api/workouts/:id/exercises` · `DELETE /api/workouts/:id/exercises/:weId`
 - `GET /api/workouts/last-times` (per exercise, the sets of the newest completed workout with it) · `PUT /api/workouts/:id/exercise-order` (`{ ids }`; unknown ids ignored, exercises not named keep their place) (Future 4)
 - Future 6: `POST /api/workouts` also takes `routine: { id, name }` and `POST /api/workouts/:id/exercises` takes `plannedSets`; workouts answer both, history rows the routine's name
+- `GET /api/workouts/recent?from=` (completed workouts since then, whole, oldest first) (Future 7) · `GET /api/workouts/totals` (per completed workout its times, timezone and volume, oldest first) (Future 8)
 - `POST /api/workout-exercises/:weId/sets` · `PATCH /api/sets/:id` · `DELETE /api/sets/:id`
 - `GET /api/routines` (all, with exercises and planned sets) · `POST /api/routines` · `PATCH /api/routines/:id` (name, schedule) · `DELETE /api/routines/:id` · `POST /api/routines/:id/exercises` · `PATCH /api/routines/:id/exercises/:reId` (its planned sets, whole) · `DELETE /api/routines/:id/exercises/:reId` · `PUT /api/routines/:id/exercise-order` (Future 5)
 - `GET /api/settings` · `PATCH /api/settings` (Future 2; partial, upserts, returns all settings; `timezone` from Future 3, a known IANA name, can't be cleared)
@@ -240,6 +241,9 @@ DESIGN.md); the text below is structure only.
 - **Last time and editing (Future 4):** last time's sets on the open exercise, the first set pre-filled from them, exercises reordered, exercises and sets added to a finished workout; see `docs/superpowers/specs/2026-11-23-future-4-workout-session-design.md`.
 - **Routines (Future 5):** the second tab: routines by name with their next day; a routine's repeat (none, days of the week, every n days) and exercises with planned sets (weight and effort may be left open); see `docs/superpowers/specs/2026-11-24-future-5-routines-design.md`.
 - **Planned workouts (Future 6):** a workout started from a routine, on its screen or from Workouts; the planned exercises listed under a segmented progress bar, each set started from the plan and last time; see `docs/superpowers/specs/2026-11-24-future-6-planned-workouts-design.md`.
+- **Home (Future 7):** the first tab and the page the app opens on; see `docs/superpowers/specs/2026-11-24-future-7-home-design.md`.
+- **Progress, totals (Future 8):** time spent, completed workouts, volume and average volume per session; a totals page (`/totals`, not in the navigation) chooses the period, saved as a setting, or a date range; see `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`.
+- **History (2026-11-24):** replaces *Workouts*: Home lists today's last three workouts, and `/history` (not in the navigation) sorts and filters all; see `docs/superpowers/specs/2026-11-24-history-design.md`.
 - Touch targets ≥ 44 px, WCAG 2.2 AA, usable one-handed.
 - *(Builder's call:)* +/− steps are 2.5 kg for weight, 1 for reps, 0.5 for RIR; any value can
   also be typed. A new set is pre-filled with the previous set of the same exercise in this

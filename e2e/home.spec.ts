@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
+import { GUARD_MS } from './start.ts';
 
 // Future 7: the Home tab. The browser's clock is in a week of its own, so neither the day of the
 // run nor the other tests' workouts matter.
@@ -146,7 +147,7 @@ async function logAndFinish(page: Page, sets: number) {
   // Finish ignores taps for half a second after a set was logged.
   await expect(async () => {
     await button(page, 'Finish workout').click({ timeout: 1000 });
-    await expect(page).toHaveURL(/\/workouts$/, { timeout: 1000 });
+    await expect(page).toHaveURL(/:\d+\/$/, { timeout: 1000 });
   }).toPass();
 }
 
@@ -259,6 +260,55 @@ test('a rest day names the next session', async ({ page, request }) => {
   await expect(today(page)).toContainText('Next: Push day, tomorrow');
 });
 
+test('Start workout stays above the navigation bar, whatever is scrolled or noticed', async ({
+  page,
+  request,
+  isMobile,
+}) => {
+  for (const name of ['Arm day', 'Leg day', 'Push day']) {
+    await makeRoutine(request, name, [WEDNESDAY]);
+  }
+  await page.addInitScript(() => {
+    localStorage.setItem('vektor.iosInstallHint.dismissed', '1');
+  });
+  await page.setViewportSize({ width: isMobile ? 402 : 1280, height: 560 });
+  await openHome(page);
+  const start = button(page, 'Start workout');
+  await expect(button(page, 'Start Push day')).toBeVisible();
+  const before = await start.boundingBox();
+  const nav = await page.getByRole('navigation', { name: 'Main' }).boundingBox();
+  if (!before || !nav) throw new Error('No layout');
+  const floor = isMobile ? nav.y : 560;
+  expect(floor - before.y - before.height).toBeGreaterThanOrEqual(8);
+  expect(floor - before.y - before.height).toBeLessThanOrEqual(24);
+
+  // The end of the page comes clear of it.
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await start.boundingBox()).toEqual(before);
+  const last = await totals(page).getByRole('listitem').last().boundingBox();
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(before.y - 8);
+  await expectAccessible(page);
+
+  // A notice is above it, and doesn't move it.
+  await page.evaluate(() => {
+    const notice = document.createElement('div');
+    notice.style.height = '60px';
+    document.querySelector('.notices')?.append(notice);
+  });
+  expect(await start.boundingBox()).toEqual(before);
+  const notices = await page.locator('.notices').boundingBox();
+  expect((notices?.y ?? 0) + (notices?.height ?? 0)).toBeLessThanOrEqual(before.y - 8);
+
+  // Only Home has it.
+  await page.getByRole('navigation').getByRole('link', { name: 'Routines' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Routines' })).toBeVisible();
+  const onRoutines = await page.locator('.notices').boundingBox();
+  expect((onRoutines?.y ?? 0) + (onRoutines?.height ?? 0)).toBeCloseTo(floor, 0);
+});
+
 test('follows the day and the week while the app stays open', async ({ page, request }) => {
   await makeRoutine(request, 'Push day', [THURSDAY]);
   await done(request, '2026-03-10T17:00:00Z', [[50, 10]]);
@@ -306,7 +356,7 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   test.setTimeout(60_000);
   await makeRoutine(request, 'Push day', [WEDNESDAY]);
   const before = await makeRoutine(request, 'Before day', []);
-  // Now, not in the tests' week: the first page of History has the newest 20, and the other tests
+  // Now, not in the tests' week: History shows the newest 30, and the other tests
   // and devices may have left more than that (CI's share one database).
   await done(request, new Date().toISOString(), [[80, 8]], before);
   // One route from the start, switched below (Playwright's WebKit ignores later routes).
@@ -331,7 +381,10 @@ test('works with the server unreachable, opened at Home only, and syncs once', a
   await logAndFinish(app, 2);
 
   // Everything the other screens need came along with Home.
-  const history = app.getByRole('region', { name: 'History' });
+  await app.waitForTimeout(GUARD_MS);
+  await app.getByRole('link', { name: 'All history' }).click();
+  await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+  const history = app.getByRole('main').getByRole('list');
   await expect(history).toContainText('Push day');
   await expect(history).toContainText('Before day');
   await homeTab(app).click();

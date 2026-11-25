@@ -1,74 +1,100 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkoutSummary } from '../../../shared/workouts.ts';
+import type { WorkoutRow } from '../../../shared/workouts.ts';
 import { Button } from '../../components/Button.tsx';
-import { useWorkoutHistory } from './api.ts';
-import { workoutDate, workoutSummaryText } from './format.ts';
+import { useDisplay } from '../settings/useDisplay.ts';
+import { formatVolume, workoutDate, workoutDuration, workoutSummaryText } from './format.ts';
+import type { Sort } from './history.ts';
 
-function HistoryRow({ workout }: { workout: WorkoutSummary }) {
+function HistoryRow({ workout, sort }: { workout: WorkoutRow; sort: Sort }) {
   const { t, i18n } = useTranslation();
+  const { weightUnit } = useDisplay();
+  // What it is sorted by, when that isn't the date.
+  const figure =
+    sort === 'longest'
+      ? workoutDuration(workout.startedAt, workout.endedAt, t)
+      : sort === 'volume'
+        ? `${formatVolume(workout.volumeKg, weightUnit)} ${t(`units.${weightUnit}`)}`
+        : null;
   return (
     <li className="border-t border-line">
       <Link
         to="/workouts/$workoutId"
         params={{ workoutId: workout.id }}
+        state={{ openedFrom: 'history' }}
         className="flex min-h-[58px] items-center gap-3.5 px-5 hover:bg-raised"
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-base font-medium text-ink">
             {workoutDate(workout.startedAt, workout.timezone, i18n.language)}
-            {workout.routineName != null && (
+            {workout.routineName !== null && (
               <span className="font-normal text-mute"> · {workout.routineName}</span>
             )}
-          </span>
+          </span>{' '}
           <span className="truncate text-[13px] text-mute">
-            {workoutSummaryText(workout, t, i18n.language)}
+            {workoutSummaryText(workout, t, i18n.language, sort !== 'longest')}
           </span>
         </span>
-        <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="text-mute" />
+        {figure !== null && (
+          <>
+            {' '}
+            <span className="flex-none text-[15px] whitespace-nowrap text-ink">{figure}</span>
+          </>
+        )}
+        <ChevronRight
+          size={18}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="flex-none text-mute"
+        />
       </Link>
     </li>
   );
 }
 
-/** Completed workouts, newest first, with "Show older workouts" for the next page. */
-export function HistoryList() {
+interface HistoryListProps {
+  workouts: WorkoutRow[];
+  sort: Sort;
+  /** How many are shown. */
+  shown: number;
+  onShowMore: () => void;
+}
+
+/** Workouts in the order given, as far as shown; "Show more" adds to them in place. */
+export function HistoryList({ workouts, sort, shown, onShowMore }: HistoryListProps) {
   const { t } = useTranslation();
-  const history = useWorkoutHistory();
-  const workouts = history.workouts ?? [];
+  const list = useRef<HTMLUListElement>(null);
+  // The first row that "Show more" adds: reading goes on there, also when the button is gone.
+  const continueAt = useRef<number | null>(null);
+  useEffect(() => {
+    const index = continueAt.current;
+    if (index === null || index >= shown) return;
+    continueAt.current = null;
+    list.current?.querySelectorAll('a')[index]?.focus({ preventScroll: true });
+  }, [shown]);
 
   return (
-    <section aria-labelledby="history-title" className="pt-2">
-      <h2 id="history-title" className="label px-5 pb-3">
-        {t('history.title')}
-      </h2>
-      {history.isError && (
-        <p className="border-t border-line px-5 py-6 text-mute">{t('history.loadFailed')}</p>
-      )}
-      {history.workouts !== undefined && workouts.length === 0 && (
-        <p className="max-w-[42ch] border-t border-line px-5 py-6 text-[15px] text-mute">
-          {t('history.empty')}
-        </p>
-      )}
-      {workouts.length > 0 && (
-        <ul className="border-b border-line">
-          {workouts.map((workout) => (
-            <HistoryRow key={workout.id} workout={workout} />
-          ))}
-        </ul>
-      )}
-      {history.hasNextPage && (
-        <div className="px-5 pt-4">
+    <>
+      <ul ref={list} className="border-b border-line">
+        {workouts.slice(0, shown).map((workout) => (
+          <HistoryRow key={workout.id} workout={workout} sort={sort} />
+        ))}
+      </ul>
+      {shown < workouts.length && (
+        <div className="px-5 pt-6 pb-10">
           <Button
-            variant="ghost"
-            disabled={history.isFetchingNextPage}
-            onClick={() => void history.fetchNextPage()}
+            block
+            onClick={() => {
+              continueAt.current = shown;
+              onShowMore();
+            }}
           >
-            {t('history.loadMore')}
+            {t('history.showMore')}
           </Button>
         </div>
       )}
-    </section>
+    </>
   );
 }

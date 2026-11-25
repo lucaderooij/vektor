@@ -1,0 +1,2 @@
+ALTER TABLE "user_settings" ADD COLUMN "totals_period" text DEFAULT 'all' NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_totals_period_valid" CHECK ("user_settings"."totals_period" in ('all', 'year', 'month', 'days30'));

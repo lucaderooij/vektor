@@ -231,7 +231,7 @@ function IosInstallHint() {
 
 /**
  * App-wide notices that ask for something, in a bar over the bottom of the screen: they never move
- * the page. The page ends with as much extra space (app.css), so nothing stays hidden behind it.
+ * the page or its action (ActionBar.tsx). The page ends with as much extra space (app.css), so nothing stays hidden behind it.
  * The connection status is not here but in the title row (ConnectionStatus.tsx).
  */
 export function Notices() {
@@ -256,7 +256,7 @@ export function Notices() {
       <SyncTriggers />
       <div
         ref={bar}
-        className="notices pointer-events-none fixed inset-x-0 bottom-(--tab-bar) z-10 flex max-h-[50dvh] flex-col overflow-y-auto overscroll-contain bg-raised empty:hidden md:left-56 md:pb-[env(safe-area-inset-bottom)]"
+        className="notices pointer-events-none fixed inset-x-0 bottom-[calc(var(--tab-bar)+var(--action-bar))] z-10 flex max-h-[50dvh] flex-col overflow-y-auto overscroll-contain bg-raised empty:hidden md:left-56 md:pb-[env(safe-area-inset-bottom)]"
       >
         <StorageNotice />
         <RejectedNotice />

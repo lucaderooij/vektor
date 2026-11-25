@@ -2,7 +2,14 @@ import { dehydrate, hydrate, type DehydratedState, type QueryClient } from '@tan
 import type { KeyValue } from './storage.ts';
 
 /** Bump when the shape of cached API data changes, so an old cache is not shown. */
-export const CACHE_VERSION = 1;
+export const CACHE_VERSION = 2;
+/** Versions whose data this one can show, but that can't show this one's (after a rollback). */
+const READABLE_VERSIONS = [1, CACHE_VERSION];
+/**
+ * Queries of earlier versions, which nothing asks for any more. Never refreshed, they would hold
+ * on to every synced change (refetch.ts).
+ */
+const RETIRED = ['workouts,history', 'workouts,totals'];
 export const CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const KEY = 'query-cache';
 
@@ -38,8 +45,9 @@ export async function saveQueryCache(client: QueryClient, kv: KeyValue, now: num
 export async function restoreQueryCache(client: QueryClient, kv: KeyValue, now: number) {
   const saved = await kv.get(KEY);
   if (!isSavedCache(saved)) return;
-  if (saved.version !== CACHE_VERSION || now - saved.savedAt > CACHE_MAX_AGE_MS) return;
-  hydrate(client, saved.state);
+  if (!READABLE_VERSIONS.includes(saved.version) || now - saved.savedAt > CACHE_MAX_AGE_MS) return;
+  const queries = saved.state.queries.filter((q) => !RETIRED.includes(q.queryKey.join()));
+  hydrate(client, { ...saved.state, queries });
 }
 
 /** Saves after changes (at most once a second) and when the app is hidden. */

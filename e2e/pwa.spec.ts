@@ -8,7 +8,7 @@ interface ManifestIcon {
 }
 
 test('the web app manifest describes an installable Vektor', async ({ page, request }) => {
-  await page.goto('/workouts');
+  await page.goto('/history');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(href).toBeTruthy();
 
@@ -44,7 +44,7 @@ test('the web app manifest describes an installable Vektor', async ({ page, requ
 });
 
 test('the iPhone home-screen icon and status bar are set', async ({ page }) => {
-  await page.goto('/workouts');
+  await page.goto('/history');
 
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
     'href',
@@ -61,18 +61,18 @@ test.describe('offline', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'Service workers need Chromium here');
 
   test('the installed shell opens offline and says so', async ({ page, context }) => {
-    await page.goto('/workouts');
+    await page.goto('/history');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
     // The page must be controlled by the service worker before going offline.
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
 
     await context.setOffline(true);
     await page.reload();
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
     await expect(page.getByText("You're offline.")).toBeVisible();
 
     await context.setOffline(false);
@@ -80,7 +80,7 @@ test.describe('offline', () => {
   });
 
   test('API requests are never answered from the cache', async ({ page, context }) => {
-    await page.goto('/workouts');
+    await page.goto('/history');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
@@ -102,10 +102,10 @@ test.describe('offline', () => {
 test('when the server cannot be reached the shell says so', async ({ page }) => {
   await page.route('**/api/health', (route) => route.abort('connectionrefused'));
 
-  await page.goto('/workouts');
+  await page.goto('/history');
 
   await expect(page.getByText("Can't reach Vektor.")).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
 });
 
 test('the iOS install hint shows on iPhone only and stays dismissed', async ({
@@ -113,7 +113,7 @@ test('the iOS install hint shows on iPhone only and stays dismissed', async ({
   browserName,
   isMobile,
 }) => {
-  await page.goto('/workouts');
+  await page.goto('/history');
   const hint = page.getByRole('region', { name: 'Install Vektor' });
 
   if (browserName !== 'webkit' || !isMobile) {

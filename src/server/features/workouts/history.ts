@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import type { WorkoutDetail, WorkoutHistoryPage } from '../../../shared/workouts.ts';
-import { workouts } from '../../db/schema.ts';
+import type { WorkoutDetail, WorkoutHistoryPage, WorkoutRow } from '../../../shared/workouts.ts';
+import { sets, workoutExercises, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { ApiProblem } from '../../problem.ts';
 import { details } from './service.ts';
@@ -106,4 +106,51 @@ export async function listCompletedSince(
     )
     .orderBy(asc(workouts.startedAt), asc(workouts.id));
   return details(db, rows);
+}
+
+/** Every completed workout's row, with its volume (shared/volume.ts), oldest first. */
+export async function listWorkoutRows(db: Db, userId: string): Promise<WorkoutRow[]> {
+  const done = db
+    .select({
+      workoutId: workoutExercises.workoutId,
+      exerciseId: workoutExercises.exerciseId,
+      position: workoutExercises.position,
+      setCount: sql<number>`count(*)`.as('set_count'),
+      volumeKg: sql<string>`sum(${sets.weightKg} * ${sets.reps})`.as('volume_kg'),
+    })
+    .from(workoutExercises)
+    .innerJoin(sets, eq(sets.workoutExerciseId, workoutExercises.id))
+    .groupBy(workoutExercises.id)
+    .as('done');
+  const rows = await db
+    .select({
+      id: workouts.id,
+      startedAt: workouts.startedAt,
+      endedAt: workouts.endedAt,
+      timezone: workouts.timezone,
+      routineId: workouts.routineId,
+      routineName: workouts.routineName,
+      setCount: sql<number>`coalesce(sum(${done.setCount}), 0)::int`,
+      exerciseIds: sql<string[] | null>`json_agg(${done.exerciseId} order by ${done.position})
+        filter (where ${done.exerciseId} is not null)`,
+      volumeKg: sql<string>`coalesce(sum(${done.volumeKg}), 0)`,
+    })
+    .from(workouts)
+    // A left join: a workout without sets is still one that was completed.
+    .leftJoin(done, eq(done.workoutId, workouts.id))
+    .where(and(eq(workouts.userId, userId), isNotNull(workouts.endedAt)))
+    .groupBy(workouts.id)
+    .orderBy(asc(workouts.startedAt), asc(workouts.id));
+  return rows.map((row) => ({
+    id: row.id,
+    startedAt: row.startedAt.toISOString(),
+    endedAt: (row.endedAt ?? row.startedAt).toISOString(),
+    timezone: row.timezone,
+    routineId: row.routineId,
+    routineName: row.routineName,
+    exerciseCount: row.exerciseIds?.length ?? 0,
+    setCount: row.setCount,
+    exerciseIds: [...new Set(row.exerciseIds)],
+    volumeKg: Number(row.volumeKg),
+  }));
 }

@@ -4,8 +4,10 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 
 **Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
-editing), Future 5 (routine builder tab), Future 6 (planned workouts) and Future 7 (the Home
-tab) are built. Next: Future 8, the Progress tab: totals.
+editing), Future 5 (routine builder tab), Future 6 (planned workouts) and Future 7 (the Home tab) are built.
+Future 8 (the Progress tab: totals) is being changed as the owner asked after their first check.
+After it: remove the Workouts tab (the owner, 2026-11-24). Next: Future 9, personal records and
+favourites.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -224,7 +226,7 @@ Done when:
 - [x] Units, effort unit, English and Dutch; axe in both themes; fits 320 px.
 - [x] The owner checks it in the installed app on the iPhone. Passed 2026-11-24.
 
-### 7. Home tab
+### 7. Home tab ✓
 - Week days at the top, with planned sessions marked and today highlighted.
 - Today's workout: completed, or a quick start for the planned one.
 - A widget with completed / planned workouts and completed / planned volume this week.
@@ -248,7 +250,59 @@ Done when:
 - [x] The owner checks it in "Vektor test" on the iPhone (2026-11-24: passed).
 
 ### 8. Progress tab: totals
-The Progress tab, starting with totals: time spent, completed workouts, completed volume.
+The Progress tab, starting with totals: time spent, completed workouts, completed volume and average
+volume per session, beside each other. Tapping them opens a totals page (not in the navigation bar)
+where the period Progress shows is chosen, or a date range, which Progress never shows (the owner,
+2026-11-24).
+
+Design: `docs/superpowers/specs/2026-11-24-future-8-totals-design.md`. Plans:
+`docs/superpowers/plans/2026-11-24-future-8-totals.md` and, for the owner's changes,
+`docs/superpowers/plans/2026-11-24-future-8-totals-page.md`.
+
+Done when:
+- [x] Progress shows the four metrics beside each other for the chosen period, and they open the
+      totals page. End-to-end on iPhone, Android and desktop viewports.
+- [x] The period (all time, year, month, last 30 days) is chosen there, saved per user, kept when the
+      app is reopened, and chosen with the server unreachable and synced later (end-to-end).
+- [x] A date range is added up there, counts both its days, and never reaches Progress (end-to-end).
+- [x] The totals are what History adds up to (unit tests), also for a workout finished or deleted with
+      the server unreachable, before and after it syncs (end-to-end).
+- [x] A total volume from 100 000 is shown in thousands on Progress, exactly on the totals page.
+- [x] Opened at Home only, the totals are on the device (end-to-end).
+- [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
+- [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-24).
+- [ ] Validated, merged and deployed, together with the next part: six Dutch tab labels are too close
+      together under 360 px on Linux, which its tests rightly refuse. The owner chose to remove the
+      Workouts tab over a fix of the labels (2026-11-24).
+
+### 8b. Home and History, without the Workouts tab
+Asked for by the owner on 2026-11-24, after the totals. Home lists only today's workouts, at most three,
+with a subtle "All history" under them; the History page (not in the navigation bar) sorts and filters
+all workouts.
+
+Design: `docs/superpowers/specs/2026-11-24-history-design.md`. Plan:
+`docs/superpowers/plans/2026-11-24-history.md`.
+
+Done when:
+- [x] Five tabs; `/workouts` is gone; a workout is started, resumed, finished and discarded from Home
+      (end-to-end on iPhone, Android and desktop viewports).
+- [x] Home lists only today's workouts, newest first, at most three, and leads to History (end-to-end).
+- [x] History sorts (newest, oldest, longest, most volume) and filters (period, date range, routine,
+      exercise) all workouts (unit tests and end-to-end), also those changed on this device with the
+      server unreachable, before and after they sync (end-to-end).
+- [x] Sort, filter, the number shown and the place are kept when a workout is opened and left
+      (end-to-end).
+- [x] The 30 newest workouts' details are on the device (end-to-end).
+- [x] Units, English and Dutch; axe in both themes; fits 320 px; five tabs' labels keep apart on Linux
+      too.
+- [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-25).
+- [x] The owner's changes after it: at most three sessions on Home, planned ones included; Start workout
+      fixed above the navigation bar; Show more's place; explanations behind an i (end-to-end).
+- [x] The owner checks those in "Vektor test" on the iPhone: passed (2026-11-25).
+- [ ] Validated, merged and deployed.
+
+Next change: remove the server's paged list (`GET /api/workouts?status=completed`), which only an app
+from before this still asks for.
 
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all

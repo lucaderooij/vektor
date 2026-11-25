@@ -55,6 +55,7 @@ describe('/api/settings', () => {
       theme: 'light',
       language: 'nl',
       timezone: null,
+      totalsPeriod: 'all',
     });
   });
 
@@ -73,6 +74,20 @@ describe('/api/settings', () => {
     });
   });
 
+  it('saves the period of the totals and keeps it through other changes', async () => {
+    const res = await call('PATCH', '/api/settings', { totalsPeriod: 'days30' });
+    expect(res.status).toBe(200);
+    expect(await settings(res)).toEqual({ ...DEFAULT_SETTINGS, totalsPeriod: 'days30' });
+
+    await call('PATCH', '/api/settings', { theme: 'light' });
+
+    expect(await settings(await call('GET', '/api/settings'))).toEqual({
+      ...DEFAULT_SETTINGS,
+      theme: 'light',
+      totalsPeriod: 'days30',
+    });
+  });
+
   it('can be repeated (sync replays it)', async () => {
     await call('PATCH', '/api/settings', { effortUnit: 'rpe' });
     const again = await call('PATCH', '/api/settings', { effortUnit: 'rpe' });
@@ -85,6 +100,7 @@ describe('/api/settings', () => {
     ['an unknown setting', { colour: 'pink' }],
     ['an unknown value', { theme: 'pink' }],
     ['a known and an unknown setting', { theme: 'light', extra: 1 }],
+    ['an unknown period', { totalsPeriod: 'week' }],
     ['an unknown timezone', { timezone: 'Mars/Olympus' }],
     ['an offset instead of a timezone', { timezone: '+01:00' }],
     ['clearing the timezone', { timezone: null }],

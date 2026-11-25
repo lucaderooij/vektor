@@ -66,8 +66,8 @@ export function Dialog({
         returnFocusRef?.current?.focus();
       }}
       // Phones: near the top, so the actions stay above the on-screen keyboard. Wider: centred.
-      // Takes clicks also when opened from something that lets them through (a notice's bar).
-      className="pointer-events-auto mx-auto mt-[max(var(--top-inset),16px)] mb-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 text-ink outline-none md:m-auto"
+      // Takes clicks, breaks lines and isn't bold also when opened from something that doesn't.
+      className="pointer-events-auto mx-auto mt-[max(var(--top-inset),16px)] mb-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 font-normal whitespace-normal text-ink outline-none md:m-auto"
     >
       <div className="flex flex-col gap-2 px-5 pt-5">
         <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em] wrap-anywhere">

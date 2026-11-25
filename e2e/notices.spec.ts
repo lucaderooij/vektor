@@ -191,7 +191,7 @@ test.describe('connection status', () => {
   test("says when Vektor can't be reached", async ({ page }) => {
     await withoutInstallHint(page);
     await page.route('**/api/health', (route) => route.abort('connectionrefused'));
-    await openSettled(page, '/workouts');
+    await openSettled(page, '/history');
 
     await expect(statusLabel(page)).toHaveText('Unreachable');
     await statusLabel(page).click();
@@ -207,7 +207,7 @@ test.describe('connection status', () => {
       checks += 1;
       await route.abort('connectionrefused');
     });
-    await openSettled(page, '/workouts');
+    await openSettled(page, '/history');
     await statusLabel(page).click();
     const dialog = page.getByRole('dialog', { name: "Can't reach Vektor." });
     await expect(dialog).toBeVisible();

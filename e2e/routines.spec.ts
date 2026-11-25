@@ -114,7 +114,7 @@ test('builds a routine and keeps it', async ({ page, request }) => {
   const name = unique('Push day');
   await createExercise(request, bench);
 
-  await page.goto('/workouts');
+  await page.goto('/');
   await page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'Routines' })

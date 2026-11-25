@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { startFreeForm } from './start.ts';
 
 const DEFAULTS = { weightUnit: 'kg', effortUnit: 'rir', theme: 'dark', language: 'en' };
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -32,7 +33,7 @@ async function serverSettings(request: APIRequestContext) {
 }
 
 test('the Settings tab shows the defaults and passes axe in both themes', async ({ page }) => {
-  await page.goto('/workouts');
+  await page.goto('/');
   await page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'Settings' })
@@ -42,7 +43,10 @@ test('the Settings tab shows the defaults and passes axe in both themes', async 
   for (const option of ['Metric (kg)', 'RIR', 'Dark', 'English']) {
     await expect(page.getByRole('radio', { name: option, exact: true })).toBeChecked();
   }
-  await expect(page.getByText(/Zourdos et al\. \(2016\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'About RIR and RPE' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Zourdos et al. (2016)');
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
   await choose(page, 'Theme', 'Light');
@@ -55,8 +59,8 @@ test('pounds and RPE: a set typed as 45 lb shows 45 again', async ({ page, reque
   await choose(page, 'Units', 'Imperial (lb)');
   await choose(page, 'Effort', 'RPE');
 
-  await page.goto('/workouts');
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.goto('/');
+  await startFreeForm(page);
   await page.getByRole('button', { name: 'Add exercise' }).click();
   const picker = page.getByRole('dialog', { name: 'Add exercise' });
   await picker.getByRole('textbox', { name: 'Search or create' }).fill(exercise);
@@ -124,7 +128,7 @@ test('Dutch applies at once and follows the user to another device', async ({
   await choose(page, 'Language', 'Nederlands');
 
   const nav = page.getByRole('navigation', { name: 'Hoofdmenu' });
-  await expect(nav.getByRole('link', { name: 'Trainingen' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Voortgang' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Instellingen' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
 
@@ -135,8 +139,8 @@ test('Dutch applies at once and follows the user to another device', async ({
   const other = await browser.newContext(baseURL === undefined ? {} : { baseURL });
   try {
     const fresh = await other.newPage();
-    await fresh.goto('/workouts');
-    await expect(fresh.getByRole('heading', { level: 1, name: 'Trainingen' })).toBeVisible();
+    await fresh.goto('/history');
+    await expect(fresh.getByRole('heading', { level: 1, name: 'Geschiedenis' })).toBeVisible();
   } finally {
     await other.close();
   }

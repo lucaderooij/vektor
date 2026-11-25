@@ -1,7 +1,7 @@
 import { Link, useLocation } from '@tanstack/react-router';
 import {
   CalendarDays,
-  ClipboardList,
+  ChartNoAxesColumn,
   Dumbbell,
   House,
   Settings,
@@ -13,19 +13,23 @@ import { ConnectionLabel, ConnectionStatusProvider } from '../pwa/ConnectionStat
 import { Notices } from '../pwa/Notices.tsx';
 
 interface Tab {
-  to: '/' | '/workouts' | '/routines' | '/exercises' | '/settings';
-  /** Other paths that belong to this tab (the workout in progress belongs to Workouts). */
-  also?: string[];
-  labelKey: 'nav.home' | 'nav.workouts' | 'nav.routines' | 'nav.exercises' | 'nav.settings';
+  to: '/' | '/routines' | '/exercises' | '/progress' | '/settings';
+  /** Other paths that belong to this tab, such as the workout in progress to Home. */
+  also?: RegExp;
+  labelKey: 'nav.home' | 'nav.routines' | 'nav.exercises' | 'nav.progress' | 'nav.settings';
   Icon: LucideIcon;
 }
 
-// Later tabs (Progress, Knowledge) slot into this list, before Settings.
 const tabs: Tab[] = [
-  { to: '/', labelKey: 'nav.home', Icon: House },
-  { to: '/workouts', labelKey: 'nav.workouts', Icon: ClipboardList, also: ['/workout'] },
+  {
+    to: '/',
+    labelKey: 'nav.home',
+    Icon: House,
+    also: /^\/(workout|history|workouts\/.+)$/,
+  },
   { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
+  { to: '/progress', labelKey: 'nav.progress', Icon: ChartNoAxesColumn, also: /^\/totals$/ },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];
 
@@ -47,9 +51,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {t('app.name').toUpperCase()}
         </p>
         <ul className="flex md:flex-col md:gap-1 md:px-3">
-          {tabs.map(({ to, labelKey, Icon, also = [] }) => {
+          {tabs.map(({ to, labelKey, Icon, also }) => {
             const active =
-              pathname === to || pathname.startsWith(`${to}/`) || also.includes(pathname);
+              pathname === to || pathname.startsWith(`${to}/`) || also?.test(pathname) === true;
             return (
               <li
                 key={to}
@@ -73,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(var(--tab-bar)+var(--notices-height))] md:pb-[calc(48px+var(--notices-height))]">
+      <main className="mx-auto max-w-2xl pt-(--top-inset) pb-[calc(var(--tab-bar)+var(--action-bar)+var(--notices-height))] md:pb-[calc(48px+var(--action-bar)+var(--notices-height))]">
         <ConnectionStatusProvider>{children}</ConnectionStatusProvider>
         <Notices />
       </main>

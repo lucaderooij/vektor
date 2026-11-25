@@ -31,7 +31,7 @@ describe('the timezone setting', () => {
   it('is null by default, also in saved settings from before it existed', () => {
     expect(DEFAULT_SETTINGS.timezone).toBeNull();
     const old = { weightUnit: 'lb', effortUnit: 'rpe', theme: 'light', language: 'nl' };
-    expect(settingsSchema.parse(old)).toEqual({ ...old, timezone: null });
+    expect(settingsSchema.parse(old)).toMatchObject({ ...old, timezone: null });
   });
 
   it('can be changed to a valid name, but not cleared or set to junk', () => {

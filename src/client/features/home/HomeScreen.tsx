@@ -5,18 +5,20 @@ import { useRoutines } from '../routines/api.ts';
 import { useToday } from '../routines/useToday.ts';
 import { useLastTimes, useRecentWorkouts } from '../workouts/api.ts';
 import { workoutDate } from '../workouts/format.ts';
+import { useEndedGuard } from '../workouts/origin.ts';
 import { useOfflineData } from '../workouts/useOfflineData.ts';
 import { useStart } from '../workouts/useStart.ts';
 import { QuickStart } from './QuickStart.tsx';
 import { Today } from './Today.tsx';
 import { homeWeek, totals } from './week.ts';
 import { WeekDays } from './WeekDays.tsx';
-import { VolumeNote, WeekTotals } from './WeekTotals.tsx';
+import { WeekTotals } from './WeekTotals.tsx';
 
 /** The start screen: this week, today, and starting a workout. */
 export function HomeScreen() {
   const { t, i18n } = useTranslation();
   useOfflineData();
+  useEndedGuard();
   const today = useToday();
   const { data: routines, ...routinesQuery } = useRoutines();
   const { data: workouts, ...workoutsQuery } = useRecentWorkouts();
@@ -48,7 +50,6 @@ export function HomeScreen() {
         failed={routinesQuery.isError || workoutsQuery.isError}
       />
       {current && <QuickStart day={current} routines={routines ?? []} start={start} />}
-      <VolumeNote />
     </>
   );
 }

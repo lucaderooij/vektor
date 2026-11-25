@@ -42,16 +42,27 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY_MS;
 const fromDayNumber = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10);
 
-/** The calendar date on the clock in a timezone. */
-export function localDateIn(at: Date, timezone: string): string {
-  const parts = new Intl.DateTimeFormat('en', {
+// Making one takes far longer than using it, and the totals date every workout.
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+function dateFormat(timezone: string): Intl.DateTimeFormat {
+  const made = dateFormats.get(timezone);
+  if (made) return made;
+  const format = new Intl.DateTimeFormat('en', {
     timeZone: timezone,
     calendar: 'gregory',
     numberingSystem: 'latn',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(at);
+  });
+  dateFormats.set(timezone, format);
+  return format;
+}
+
+/** The calendar date on the clock in a timezone. */
+export function localDateIn(at: Date, timezone: string): string {
+  const parts = dateFormat(timezone).formatToParts(at);
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 }

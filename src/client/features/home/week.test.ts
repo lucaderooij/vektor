@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Routine } from '../../../shared/routines.ts';
 import type { Schedule } from '../../../shared/schedule.ts';
 import type { LastTime, WorkoutDetail } from '../../../shared/workouts.ts';
-import { completedOn, homeWeek, nextSession, startChoices, totals, weekOf } from './week.ts';
+import {
+  completedOn,
+  homeWeek,
+  nextSession,
+  startChoices,
+  todayRows,
+  totals,
+  weekOf,
+} from './week.ts';
 
 const TUESDAY = '2026-11-24';
 const BENCH = 'exercise-bench';
@@ -221,6 +229,51 @@ describe('completedOn', () => {
       [],
       [],
     ]);
+  });
+});
+
+describe('todayRows', () => {
+  const names = ['Push', 'Pull', 'Legs', 'Arms'];
+  const planned = (count: number) => names.slice(0, count).map((name) => routine(name, on(2)));
+  const at = (hour: number, from?: Routine) =>
+    workout(`2026-11-24T${String(hour).padStart(2, '0')}:00:00.000Z`, undefined, {
+      ...(from && { routine: from }),
+    });
+  const rows = (routines: Routine[], workouts: WorkoutDetail[]) => {
+    const tuesday = week(routines, workouts)[1];
+    if (!tuesday) throw new Error('No Tuesday');
+    const { planned: open, completed } = todayRows(tuesday);
+    return { open: open.map((s) => s.routine.name), completed };
+  };
+
+  it('is the three trained last, newest first, with nothing planned', () => {
+    const [first, third, second, fourth] = [at(6), at(10), at(8), at(12)];
+
+    expect(rows([], [first, third, second, fourth, workout('2026-11-23T12:00:00.000Z')])).toEqual({
+      open: [],
+      completed: [fourth, third, second],
+    });
+  });
+
+  it('has at most three, those still to do first', () => {
+    const [first, second, third] = [at(6), at(8), at(10)];
+    const done = [first, second, third];
+
+    expect(rows(planned(1), done)).toEqual({ open: ['Push'], completed: [third, second] });
+    expect(rows(planned(2), done)).toEqual({ open: ['Push', 'Pull'], completed: [third] });
+    expect(rows(planned(3), done)).toEqual({ open: ['Push', 'Pull', 'Legs'], completed: [] });
+    expect(rows(planned(4), done)).toEqual({ open: ['Push', 'Pull', 'Legs'], completed: [] });
+  });
+
+  it('counts a planned session that is done as completed', () => {
+    const [push] = planned(1);
+    const session = at(9, push);
+    const other = at(7);
+
+    expect(rows(planned(2), [session, other])).toEqual({
+      open: ['Pull'],
+      completed: [session, other],
+    });
   });
 });
 

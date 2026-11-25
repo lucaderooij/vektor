@@ -22,7 +22,7 @@ const top = async (page: Page, selector: string) =>
 
 test('in the installed app a page is as tall as the whole screen', async ({ page }) => {
   await asInstalledApp(page);
-  await page.goto('/workouts');
+  await page.goto('/history');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   // dvh leaves out the status bar at launch; lvh is the whole screen.
@@ -35,13 +35,13 @@ test('in the installed app a page is as tall as the whole screen', async ({ page
 });
 
 test('in a browser tab a page is as tall as what the browser leaves visible', async ({ page }) => {
-  await page.goto('/workouts');
+  await page.goto('/history');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   expect(await rootVariable(page, '--app-height')).toBe('100dvh');
 });
 
-for (const path of ['/', '/workouts', '/exercises', '/settings']) {
+for (const path of ['/', '/routines', '/exercises', '/settings']) {
   test(`${path}: nothing is in the blurred zone, and the title follows it closely`, async ({
     page,
     isMobile,
@@ -55,6 +55,14 @@ for (const path of ['/', '/workouts', '/exercises', '/settings']) {
     if (isMobile) expect(await top(page, 'main h1')).toBeLessThanOrEqual(CLEAR + 4);
   });
 }
+
+test('a back link is clear of the blurred zone', async ({ page }) => {
+  await asInstalledApp(page);
+  await page.goto('/history');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  expect(await top(page, 'main a')).toBeGreaterThanOrEqual(CLEAR);
+});
 
 test('the connection status in the title row is clear of the blurred zone', async ({
   page,
@@ -129,7 +137,7 @@ test('on a phone on its side there is no zone: iOS hides the status bar', async 
   test.skip(!isMobile, 'Phones only');
   await asInstalledApp(page);
   await page.setViewportSize({ width: 874, height: 402 });
-  await page.goto('/workouts');
+  await page.goto('/history');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   expect(

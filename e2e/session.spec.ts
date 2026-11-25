@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
+import { GUARD_MS, startFreeForm } from './start.ts';
 
 // Future 4: last time, reordering, and adding to a finished workout.
 
@@ -103,8 +104,8 @@ test('the open exercise shows last time and starts from it', async ({ page, requ
     },
   ]);
 
-  await page.goto('/workouts');
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.goto('/');
+  await startFreeForm(page);
   await pickExercise(page, bench);
 
   const lastTime = page.getByRole('list', { name: /^Last time/ });
@@ -196,21 +197,22 @@ test("a workout finished while the server can't be reached is the next one's las
   const lastTimesLoaded = page.waitForResponse('**/api/workouts/last-times');
   await page.goto('/exercises');
   await expect(page.getByRole('button', { name: press })).toBeVisible();
-  await page.getByRole('link', { name: 'Workouts' }).first().click();
+  await page.getByRole('link', { name: 'Home' }).first().click();
   await lastTimesLoaded;
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeEnabled();
   serverDown = true;
 
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await startFreeForm(page);
   await pickExercise(page, press);
   await expect(page.getByRole('list', { name: /^Last time/ })).toHaveText('40 × 8');
   await page.getByRole('button', { name: 'Increase weight' }).click();
   await page.getByRole('button', { name: 'Log set 1' }).click();
   await expect(page.getByRole('button', { name: /^Set 1.*42.5 × 8/ })).toBeVisible();
   await page.getByRole('button', { name: 'Finish workout' }).click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 
-  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.waitForTimeout(GUARD_MS);
+  await startFreeForm(page);
   await pickExercise(page, press);
   await expect(page.getByRole('list', { name: /^Last time/ })).toHaveText('42.5 × 8');
   await expect(weight(page)).toHaveValue('42.5');
@@ -378,7 +380,7 @@ test('adds an exercise and sets to a finished workout, and reorders it', async (
     .toEqual([`${forgotten} 37.5x12 37.5x11`, `${squat} 100x5`]);
 
   // The history row counts them.
-  await page.getByRole('link', { name: 'Workouts' }).first().click();
+  await page.getByRole('link', { name: 'History' }).click();
   await expect(page.locator(`a[href="/workouts/${id}"]`)).toContainText('2 exercises · 3 sets');
 });
 

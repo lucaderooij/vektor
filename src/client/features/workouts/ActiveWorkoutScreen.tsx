@@ -83,10 +83,10 @@ export function ActiveWorkoutScreen() {
         <EmptyState title={t('workout.noneTitle')} body={t('workout.noneBody')} />
         <div className="px-5">
           <Link
-            to="/workouts"
+            to="/"
             className="inline-flex min-h-11 items-center text-violet underline underline-offset-4"
           >
-            {t('nav.workouts')}
+            {t('notFound.home')}
           </Link>
         </div>
       </>
@@ -102,7 +102,7 @@ export function ActiveWorkoutScreen() {
     <WorkoutBody
       workout={workout}
       elapsed={elapsed}
-      onLeave={() => void navigate({ to: '/workouts' })}
+      onLeave={() => void navigate({ to: '/', state: { endedWorkout: true } })}
     />
   );
 }

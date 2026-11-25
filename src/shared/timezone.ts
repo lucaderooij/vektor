@@ -5,11 +5,16 @@ import { z } from 'zod';
 // Offsets such as "+01:00", which newer Intl versions also take, are not names.
 const IANA_NAME = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
 
+// The names found known: checking one is slow, and the totals check every workout's.
+const known = new Set<string>();
+
 /** True for an IANA timezone name this runtime knows. */
 export function isTimeZone(name: string): boolean {
+  if (known.has(name)) return true;
   if (!IANA_NAME.test(name)) return false;
   try {
     new Intl.DateTimeFormat('en', { timeZone: name });
+    known.add(name);
     return true;
   } catch {
     return false;

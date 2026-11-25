@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
+import { GUARD_MS } from './start.ts';
 
 // Future 6: a workout from a routine.
 
@@ -226,7 +227,10 @@ test('logs a workout from a routine against its plan', async ({ page, request })
   await page.reload();
   await expectProgress(page, '6 of 6');
   await button(page, 'Finish workout').click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await page.waitForTimeout(GUARD_MS);
+  await page.getByRole('link', { name: 'All history' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
   const row = page.locator(`a[href="/workouts/${String(onServer?.id)}"]`);
   await expect(row).toContainText(` · ${routine.name}`);
   await expect(row).toContainText('3 exercises · 7 sets');
@@ -235,10 +239,7 @@ test('logs a workout from a routine against its plan', async ({ page, request })
   await expectAccessible(page);
 });
 
-test('starts from Workouts, with the routines planned for today first', async ({
-  page,
-  request,
-}) => {
+test('starts from Home, with the routines planned for today first', async ({ page, request }) => {
   const dip = await createExercise(request, 'Dip');
   const sets: SetRow[] = [[0, 10, null]];
   const content = [{ exerciseId: dip.id, sets }];
@@ -249,17 +250,18 @@ test('starts from Workouts, with the routines planned for today first', async ({
   });
   await makeRoutine(request, [], { name: unique('Empty') });
 
-  await page.goto('/workouts');
-  await button(page, 'Start from a routine').click();
-  const dialog = page.getByRole('dialog', { name: 'Start from a routine' });
+  await page.goto('/');
+  await button(page, 'Start workout').click();
+  const dialog = page.getByRole('dialog', { name: 'Start workout' });
   await expect(dialog.getByRole('listitem')).toHaveText([
-    `${today.name} 1 exercise · Next: today`,
-    `${any.name} 1 exercise`,
+    `${today.name} Planned today · 1 exercise · 1 set`,
+    /^Free-form workout/,
+    `${any.name} 1 exercise · 1 set`,
   ]);
   await expectAccessible(page);
   await dialog.getByRole('button', { name: 'Cancel' }).click();
-  await expect(button(page, 'Start from a routine')).toBeFocused();
-  await button(page, 'Start from a routine').click();
+  await expect(button(page, 'Start workout')).toBeFocused();
+  await button(page, 'Start workout').click();
   await dialog.getByRole('button', { name: today.name }).click();
   await expect(page.getByRole('heading', { level: 1, name: today.name })).toBeVisible();
 
@@ -270,8 +272,9 @@ test('starts from Workouts, with the routines planned for today first', async ({
   await expect(page.getByRole('heading', { level: 1, name: today.name })).toBeVisible();
 
   // An exercise added on the way isn't planned: no segment, and the tick from its first set.
-  await page.goto('/workouts');
-  await expect(button(page, 'Start from a routine')).toHaveCount(0);
+  await page.goto('/');
+  await expect(button(page, 'Resume workout')).toBeVisible();
+  await expect(button(page, /^Start/)).toHaveCount(0);
   await button(page, 'Resume workout').click();
   await button(page, 'Add exercise').click();
   const picker = page.getByRole('dialog', { name: 'Add exercise' });
@@ -292,9 +295,10 @@ test('a routine without exercises cannot be started', async ({ page, request }) 
 
   await expect(page.getByText('No exercises yet')).toBeVisible();
   await expect(button(page, 'Start workout')).toHaveCount(0);
-  await page.goto('/workouts');
+  await page.goto('/');
   await expect(button(page, 'Start workout')).toBeEnabled();
-  await expect(button(page, 'Start from a routine')).toHaveCount(0);
+  // Nothing to choose from: it starts a free-form workout at once.
+  await expect(button(page, 'Start workout')).not.toHaveAttribute('aria-haspopup');
 });
 
 test('a deleted set is planned again', async ({ page, request }) => {
@@ -377,7 +381,7 @@ test('tapping the last Log set twice neither logs into another exercise nor fini
   await expect(page).toHaveURL(/\/workout$/);
   await page.waitForTimeout(700);
   await button(page, 'Finish workout').click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test('keeps its plan when the routine changes or is deleted', async ({ page, request }) => {
@@ -411,13 +415,13 @@ test('works with the server unreachable, also when the routine is deleted meanwh
     },
     { exerciseId: curl.id, sets: [[20, 12, null]] },
   ]);
-  await page.goto('/workouts');
-  await expect(button(page, 'Start from a routine')).toBeVisible();
+  await page.goto('/');
+  await expect(button(page, 'Start workout')).toBeEnabled();
 
   await page.route('**/api/**', (route) => route.abort());
-  await button(page, 'Start from a routine').click();
+  await button(page, 'Start workout').click();
   await page
-    .getByRole('dialog', { name: 'Start from a routine' })
+    .getByRole('dialog', { name: 'Start workout' })
     .getByRole('button', { name: routine.name })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: routine.name })).toBeVisible();
@@ -468,10 +472,11 @@ test('a set added afterwards starts from the plan, and what nobody did is not co
   await button(page, 'Log set 1').click();
   await expectProgress(page, '1 of 3');
   await button(page, 'Finish workout').click();
-  await expect(page).toHaveURL(/\/workouts$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 
   const row = page.getByRole('link', { name: new RegExp(routine.name) });
   await expect(row).toContainText('1 exercise · 1 set');
+  await page.waitForTimeout(GUARD_MS);
   await row.click();
   await button(page, `Add set to ${bench.name}`).click();
   const dialog = page.getByRole('dialog', { name: 'Add set 2' });
@@ -508,11 +513,11 @@ test('follows the units, the effort unit, the language and the theme, and fits 3
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
 
-  await page.goto('/workouts');
-  await button(page, 'Starten met een routine').click();
+  await page.goto('/');
+  await button(page, 'Training starten').click();
   expect(await sideways()).toBe(false);
   await page
-    .getByRole('dialog', { name: 'Starten met een routine' })
+    .getByRole('dialog', { name: 'Training starten' })
     .getByRole('button', { name: routine.name })
     .click();
   await expect(cells(page, press.name)).toHaveText([

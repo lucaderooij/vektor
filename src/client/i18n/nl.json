@@ -5,9 +5,9 @@
   "nav": {
     "label": "Hoofdmenu",
     "home": "Home",
-    "workouts": "Trainingen",
     "routines": "Routines",
     "exercises": "Oefeningen",
+    "progress": "Voortgang",
     "settings": "Instellingen"
   },
   "home": {
@@ -25,6 +25,7 @@
     "plannedToday": "Vandaag gepland",
     "freeForm": "Vrije training",
     "freeFormBody": "Voeg onderweg oefeningen toe.",
+    "allHistory": "Hele geschiedenis",
     "thisWeek": "Deze week",
     "workouts": "Trainingen",
     "volume": "Volume",
@@ -36,19 +37,41 @@
     "volumeOf": "{{done}} van {{planned}} {{unit}} gepland",
     "uncounted_one": "Niet meegeteld: {{count}} geplande set zonder gewicht.",
     "uncounted_other": "Niet meegeteld: {{count}} geplande sets zonder gewicht.",
-    "volumeNote": "Volume is gewicht × herhalingen, opgeteld over alle sets; lichaamsgewicht telt als 0.",
-    "volumeSource": "McBride et al. (2009), J Strength Cond Res 23(1):106–110.",
     "loadFailed": "Deze week kon niet worden geladen."
   },
+  "progress": {
+    "title": "Voortgang",
+    "totals": "Totalen",
+    "totalsOf": "Totalen · {{period}}",
+    "period": "Periode",
+    "all": "Alles",
+    "year": "Jaar",
+    "month": "Maand",
+    "days30": "Laatste 30 dagen",
+    "range": "Datumbereik",
+    "from": "Van",
+    "to": "Tot en met",
+    "dateProblem": "Vul datums in van 2000 tot 2100.",
+    "orderProblem": "De einddatum ligt vóór de begindatum.",
+    "since": "Sinds {{date}}",
+    "time": "Tijd",
+    "workouts": "Trainingen",
+    "volume": "Volume",
+    "average": "Gem. volume",
+    "averageLong": "Gemiddeld volume per sessie",
+    "emptyTitle": "Nog geen totalen",
+    "emptyBody": "Afgeronde trainingen worden hier opgeteld: hun tijd, aantal en volume.",
+    "loadFailed": "De totalen konden niet worden geladen."
+  },
+  "volume": {
+    "title": "Volume",
+    "note": "Volume is gewicht × herhalingen, opgeteld over alle sets; lichaamsgewicht telt als 0.",
+    "source": "McBride et al. (2009), J Strength Cond Res 23(1):106–110."
+  },
   "workouts": {
-    "title": "Trainingen",
-    "emptyTitle": "Nog geen trainingen",
-    "emptyBody": "Afgeronde trainingen staan hier, de nieuwste bovenaan.",
     "start": "Training starten",
-    "startFromRoutine": "Starten met een routine",
     "resume": "Training hervatten",
-    "inProgressSince": "Bezig sinds {{time}}",
-    "historyTitle": "Afgeronde trainingen"
+    "inProgressSince": "Bezig sinds {{time}}"
   },
   "exercises": {
     "title": "Oefeningen",
@@ -138,7 +161,9 @@
   },
   "units": {
     "kg": "kg",
-    "lb": "lb"
+    "lb": "lb",
+    "h": "u",
+    "min": "min"
   },
   "common": {
     "done": "Klaar",
@@ -146,7 +171,8 @@
     "cancel": "Annuleren",
     "delete": "Verwijderen",
     "increase": "{{name}} verhogen",
-    "decrease": "{{name}} verlagen"
+    "decrease": "{{name}} verlagen",
+    "about": "Over {{name}}"
   },
   "design": {
     "title": "Componenten",
@@ -259,23 +285,39 @@
     "emptyFinishTitle": "Nog niets vastgelegd",
     "emptyFinishBody": "Een training zonder sets kan niet worden opgeslagen. Weggooien?",
     "noneTitle": "Geen training bezig",
-    "noneBody": "Start er een via Trainingen.",
+    "noneBody": "Start er een via Home.",
     "loadFailed": "De training kon niet worden geladen."
   },
   "history": {
     "title": "Geschiedenis",
+    "sort": "Sorteren",
+    "newest": "Nieuwste eerst",
+    "oldest": "Oudste eerst",
+    "longest": "Langste eerst",
+    "volume": "Meeste volume eerst",
+    "filter": "Filteren",
+    "routine": "Routine",
+    "exercise": "Oefening",
+    "any": "Alle",
+    "gone": "{{name}} (verwijderd)",
+    "unknown": "Onbekend",
+    "clear": "Wissen",
+    "count_one": "{{total}} training",
+    "count_other": "{{total}} trainingen",
+    "countOf_one": "{{found}} van {{total}} training",
+    "countOf_other": "{{found}} van {{total}} trainingen",
+    "none": "Geen trainingen gevonden.",
+    "showMore": "Meer tonen",
     "exercises_one": "{{count}} oefening",
     "exercises_other": "{{count}} oefeningen",
     "sets_one": "{{count}} set",
     "sets_other": "{{count}} sets",
     "empty": "Nog geen afgeronde trainingen. Afgeronde trainingen staan hier, de nieuwste bovenaan.",
-    "loadMore": "Oudere trainingen tonen",
     "loadFailed": "De geschiedenis kon niet worden geladen.",
     "deleteWorkout": "Training verwijderen",
     "deleteTitle": "Deze training verwijderen?",
     "deleteBody": "De oefeningen en sets worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
-    "notFound": "Deze training bestaat niet.",
-    "back": "Terug naar Trainingen"
+    "notFound": "Deze training bestaat niet."
   },
   "settings": {
     "title": "Instellingen",
@@ -283,6 +325,7 @@
     "metric": "Metrisch (kg)",
     "imperial": "Imperiaal (lb)",
     "effort": "Inspanning",
+    "effortTitle": "RIR en RPE",
     "effortNote": "RIR telt de herhalingen die je nog over had; RPE geeft inspanning een cijfer van 1 tot 10. RPE 10 betekent geen herhalingen over, dus RIR = 10 − RPE.",
     "effortSource": "Zourdos et al. (2016), J Strength Cond Res 30(1):267–275.",
     "theme": "Thema",

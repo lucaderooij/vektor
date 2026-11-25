@@ -1,13 +1,8 @@
 import type { PlannedSet, Routine } from '../../../shared/routines.ts';
-import {
-  addDays,
-  isoWeekday,
-  localDateIn,
-  nextOccurrence,
-  occursOn,
-} from '../../../shared/schedule.ts';
-import { isTimeZone } from '../../../shared/timezone.ts';
+import { addDays, isoWeekday, nextOccurrence, occursOn } from '../../../shared/schedule.ts';
+import { volumeLoad } from '../../../shared/volume.ts';
 import type { LastTime, WorkoutDetail } from '../../../shared/workouts.ts';
+import { workoutDay } from '../workouts/format.ts';
 
 /*
  * The week on the Home tab (Future 7): what is planned per day, what was completed, and both added
@@ -32,13 +27,6 @@ export interface Day {
 export function weekOf(date: string): string[] {
   const monday = addDays(date, 1 - isoWeekday(date));
   return Array.from({ length: 7 }, (_, n) => addDays(monday, n));
-}
-
-/** A workout's date in its own timezone, as History shows it. */
-function workoutDay(workout: WorkoutDetail): string {
-  // An unknown timezone must not take the start screen down.
-  const timezone = isTimeZone(workout.timezone) ? workout.timezone : 'UTC';
-  return localDateIn(new Date(workout.startedAt), timezone);
 }
 
 const byStart = (a: WorkoutDetail, b: WorkoutDetail) =>
@@ -74,9 +62,22 @@ export function completedOn(day: Day): WorkoutDetail[] {
   return [...planned, ...day.others].sort(byStart);
 }
 
-/** Volume load: repetitions × external load (McBride et al. 2009). Bodyweight alone adds 0. */
-const volume = (sets: { weightKg: number; reps: number }[]) =>
-  sets.reduce((sum, s) => sum + s.weightKg * s.reps, 0);
+/** How many sessions of a day Home lists. */
+const LISTED = 3;
+
+/**
+ * What Home lists of a day: the sessions still to do, then the workouts completed last, newest
+ * first. The others can be started all the same, and are in History.
+ */
+export function todayRows(day: Day): { planned: Session[]; completed: WorkoutDetail[] } {
+  const planned = day.sessions.filter((session) => session.workout === null).slice(0, LISTED);
+  return {
+    planned,
+    completed: completedOn(day)
+      .reverse()
+      .slice(0, LISTED - planned.length),
+  };
+}
 
 const setsOf = (workout: WorkoutDetail) => workout.exercises.flatMap((e) => e.sets);
 
@@ -113,7 +114,7 @@ export function totals(days: Day[], lastTimes: LastTime[]) {
   );
   return {
     workouts: { done: workouts.length, planned: sessions.length },
-    volumeKg: { done: volume(workouts.flatMap(setsOf)), planned: volume(known) },
+    volumeKg: { done: volumeLoad(workouts.flatMap(setsOf)), planned: volumeLoad(known) },
     /** Planned sets that aren't in the planned volume: their weight isn't known. */
     uncounted: planned.length - known.length,
   };

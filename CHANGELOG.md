@@ -2,6 +2,112 @@
 
 One entry per completed step, newest first.
 
+## Home and History, without the Workouts tab (2026-11-24)
+
+**What changed**
+- **The Workouts tab is gone** (your change). Five tabs: Home, Routines, Exercises, Progress, Settings.
+  Finishing or discarding a workout leads to Home. `/workouts` is gone too, without a redirect.
+- **Home lists at most three of today's sessions** (your change): those still to do first, then the
+  latest workouts; under them "All history".
+- **Start workout is always at the bottom of Home**, above the navigation bar (your change). Notices go
+  above it and don't move it.
+- **Explanations are behind a small i** (your change), with their source: volume on Home, Progress and
+  Totals, and RIR and RPE in Settings. It is now a rule for every explanation to come.
+- **History** is a page opened from Home. Sort by newest, oldest, longest or most volume; filter by
+  period or date range, routine and exercise, together. "Show more" adds 30 workouts in place; it is
+  as wide as the list, with more space around it (your change).
+- **Back from a workout** leads to where you opened it, with the sort, filter and place as you left them.
+- **Works offline,** over every workout, with what isn't synced yet. The details of the 30 newest
+  workouts are on the device (was 20).
+
+**How to see it**
+- Open Vektor → Home → All history.
+
+**How it was tested**
+- New unit, API and end-to-end tests; the old ones that went through Workouts now go through Home and
+  History. The count of tabs in them went from six to five; nothing else was loosened.
+- All local tests pass (Windows): 775 unit and API tests, 510 end-to-end (6 skipped: each is for other
+  devices than the one it skips), with axe in both themes and at 320 px.
+- The whole suite also passed on Linux with one database for all three devices, as CI does: the Dutch
+  tab labels keep apart. In an earlier run there three new tests failed, on what other tests had left;
+  they were fixed.
+- I broke the app on purpose in 76 places. Five breaks weren't caught at first; now all are.
+- A screenshot showed the explanation on Progress cut off and others bold, which the tests had missed.
+  Fixed, and tested now.
+
+**Calls I made (tell me if you want them different)**
+- With three planned sessions still to do, Home lists no finished ones; they are in History. A fourth
+  planned one is in Start workout's choices.
+- An explanation opens in a dialog, as the connection status does.
+- Sort and filter aren't saved: opened from Home again, History starts fresh.
+- Workouts that are equal in the sort are newest first.
+- A routine is listed by its name of now; a deleted one by the name it had, with "(deleted)".
+- For half a second after ending a workout Home lets taps go, so that a double tap on Finish doesn't
+  start the next one: Start can be right under your finger.
+- Going back to any page now returns to the place you left it, not only History.
+- A workout started yesterday and finished after midnight is yesterday's, as in History, so Home doesn't
+  list it.
+
+**What needs attention**
+- **Checked on the real iPhone in "Vektor test" (2026-11-25): passed,** the first version and the four
+  changes after it.
+- Found while reviewing, and fixed: data the phone saved for the old History would have kept every
+  synced change on the device forever.
+- After a rollback the app loads its data from the server once; changes not synced yet are kept.
+- An older workout whose details aren't on the device needs a connection to open, as before.
+- The server still has the old paged list for an app that isn't updated yet; it goes in the next change.
+
+## Future 8 — Progress tab: totals (2026-11-24)
+
+**What changed**
+- **A Progress tab**, before Settings, with four metrics beside each other: time, workouts, volume and
+  average volume per session (your change).
+- **Tapping them opens a totals page**, which isn't in the navigation bar (your change). There you
+  choose the period: all time, year, month or the last 30 days. It is saved, and Progress shows it.
+- **Date range** on that page adds up exactly the days you enter, from and to. Progress never shows it.
+- **A total volume from 100 000 is shown in thousands** on Progress (103k). The totals page is exact.
+- Works offline, counts what isn't synced yet, in kg or lb, English and Dutch.
+
+**How to see it**
+- Open Vektor → Progress, and tap the totals.
+
+**How it was tested**
+- 87 new unit and API tests, and 24 end-to-end tests on iPhone, Android and desktop viewports, with
+  axe in both themes and at 320 px.
+- I broke the app on purpose in 48 places. One break wasn't caught at first (leaving a date range by
+  choosing a period); now all are.
+- All local tests pass (Windows): 740 unit and API tests, 423 end-to-end (6 skipped: each is for other
+  devices than the one it skips). One earlier run of the new tests hung in the iPhone browser and was
+  run again: a known fault of that browser on Windows.
+- Ten years of workouts add up in a moment: making a date formatter per workout took over a second in
+  the iPhone's browser engine, so they are kept.
+
+**Calls I made (tell me if you want them different)**
+- Average = volume ÷ completed workouts, those of bodyweight only too (they count as 0).
+- The last 30 days are today and the 29 days before it.
+- The period is saved per user, like the settings, so it is the same on every device.
+- On Progress the time is in whole hours (minutes under an hour); exact on the totals page.
+- "k" is rounded to the nearest thousand, also above a million (1 248k). Only the total volume is
+  shortened, and only on Progress; Home stays exact.
+- Where the four metrics don't fit in a row (small phones, long numbers) they are two and two.
+- A date range starts as the period you were looking at, until today.
+- Completed workouts are all workouts, free-form too. One in progress doesn't count yet.
+- Time is each workout's time as History shows it. A workout you finished late counts its whole time;
+  start and end can't be corrected.
+- Until the server's totals were loaded once, the figures are "–": only the workouts finished on this
+  device would be a wrong total.
+
+**What needs attention**
+- **Checked on the real iPhone in "Vektor test" (2026-11-24): passed.**
+- **Its first validation failed:** the Dutch labels of six tabs are too close
+  together under 360 px on Linux (2.6 to 3.2 px, where the tests ask for 3.5 to 4). I had measured them
+  on Windows only. You chose to remove the Workouts tab instead of changing the labels, so this is
+  merged and deployed with that (above).
+- One small migration adds a setting with a default; it loses no data, and `--rollback` works. A period
+  chosen but not synced before a rollback is refused by the version before.
+- In that validation an older test (a notice's first half second, on iPhone) failed once and passed on
+  its retry, as it did before.
+
 ## Fix — The workout screen no longer goes blank after a reload (2026-11-24)
 
 **What changed**

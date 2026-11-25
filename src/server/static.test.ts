@@ -51,7 +51,7 @@ afterAll(async () => {
 const app = () => createApp({ db, clientDir });
 
 describe('serving the built client', () => {
-  it.each(['/', '/workouts', '/workouts/2026.11.22', '/exercises/abc/edit'])(
+  it.each(['/', '/history', '/workouts/2026.11.22', '/exercises/abc/edit'])(
     'GET %s returns the app shell',
     async (path) => {
       const res = await app().request(path);
@@ -109,7 +109,7 @@ describe('serving the built client', () => {
   );
 
   it('does not answer non-GET requests with the shell', async () => {
-    const res = await app().request('/workouts', { method: 'POST' });
+    const res = await app().request('/history', { method: 'POST' });
 
     expect(res.status).toBe(404);
     expect(await res.text()).not.toContain('shell');

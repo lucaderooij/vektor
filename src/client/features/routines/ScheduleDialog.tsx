@@ -4,6 +4,7 @@ import type { Routine } from '../../../shared/routines.ts';
 import { localDateSchema, MAX_INTERVAL_DAYS, type Schedule } from '../../../shared/schedule.ts';
 import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
+import { DateField } from '../../components/DateField.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { NumberStepper } from '../../components/NumberStepper.tsx';
 import { useUpdateRoutine } from './api.ts';
@@ -37,7 +38,6 @@ export function ScheduleDialog({ routine, today, returnFocusRef, onClose }: Prop
   const [problem, setProblem] = useState<'routines.chooseDay' | 'routines.invalidDate' | null>(
     null,
   );
-  const dateId = useId();
   const problemId = useId();
 
   const kinds = [
@@ -147,25 +147,15 @@ export function ScheduleDialog({ routine, today, returnFocusRef, onClose }: Prop
               options={intervalOptions}
               inputMode="numeric"
             />
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor={dateId} className="label">
-                {t('routines.startDate')}
-              </label>
-              <input
-                id={dateId}
-                type="date"
-                required
-                min="2000-01-01"
-                max="2100-12-31"
-                value={startDate}
-                onChange={(event) => {
-                  setStartDate(event.currentTarget.value);
-                  setProblem(null);
-                }}
-                className="h-12 w-full min-w-0 appearance-none rounded-md border border-control bg-ground px-2 text-left text-base text-ink focus:border-violet focus:ring-1 focus:ring-violet focus:outline-none aria-invalid:border-danger [&::-webkit-date-and-time-value]:text-left"
-                {...invalid}
-              />
-            </div>
+            <DateField
+              label={t('routines.startDate')}
+              value={startDate}
+              onChange={(value) => {
+                setStartDate(value);
+                setProblem(null);
+              }}
+              {...invalid}
+            />
           </div>
         )}
 

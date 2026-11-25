@@ -5,9 +5,9 @@
   "nav": {
     "label": "Main",
     "home": "Home",
-    "workouts": "Workouts",
     "routines": "Routines",
     "exercises": "Exercises",
+    "progress": "Progress",
     "settings": "Settings"
   },
   "home": {
@@ -25,6 +25,7 @@
     "plannedToday": "Planned today",
     "freeForm": "Free-form workout",
     "freeFormBody": "Add exercises as you go.",
+    "allHistory": "All history",
     "thisWeek": "This week",
     "workouts": "Workouts",
     "volume": "Volume",
@@ -36,19 +37,41 @@
     "volumeOf": "{{done}} of {{planned}} {{unit}} planned",
     "uncounted_one": "Not counted: {{count}} planned set without a weight.",
     "uncounted_other": "Not counted: {{count}} planned sets without a weight.",
-    "volumeNote": "Volume is weight × reps, added up over all sets; bodyweight counts as 0.",
-    "volumeSource": "McBride et al. (2009), J Strength Cond Res 23(1):106–110.",
     "loadFailed": "This week couldn't be loaded."
   },
+  "progress": {
+    "title": "Progress",
+    "totals": "Totals",
+    "totalsOf": "Totals · {{period}}",
+    "period": "Period",
+    "all": "All time",
+    "year": "Year",
+    "month": "Month",
+    "days30": "Last 30 days",
+    "range": "Date range",
+    "from": "From",
+    "to": "To",
+    "dateProblem": "Enter dates from 2000 to 2100.",
+    "orderProblem": "The end date is before the start date.",
+    "since": "Since {{date}}",
+    "time": "Time",
+    "workouts": "Workouts",
+    "volume": "Volume",
+    "average": "Avg. volume",
+    "averageLong": "Average volume per session",
+    "emptyTitle": "No totals yet",
+    "emptyBody": "Completed workouts add up here: their time, number and volume.",
+    "loadFailed": "The totals couldn't be loaded."
+  },
+  "volume": {
+    "title": "Volume",
+    "note": "Volume is weight × reps, added up over all sets; bodyweight counts as 0.",
+    "source": "McBride et al. (2009), J Strength Cond Res 23(1):106–110."
+  },
   "workouts": {
-    "title": "Workouts",
-    "emptyTitle": "No workouts yet",
-    "emptyBody": "Completed workouts are listed here, newest first.",
     "start": "Start workout",
-    "startFromRoutine": "Start from a routine",
     "resume": "Resume workout",
-    "inProgressSince": "In progress since {{time}}",
-    "historyTitle": "Completed workouts"
+    "inProgressSince": "In progress since {{time}}"
   },
   "exercises": {
     "title": "Exercises",
@@ -138,7 +161,9 @@
   },
   "units": {
     "kg": "kg",
-    "lb": "lb"
+    "lb": "lb",
+    "h": "h",
+    "min": "min"
   },
   "common": {
     "done": "Done",
@@ -146,7 +171,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "increase": "Increase {{name}}",
-    "decrease": "Decrease {{name}}"
+    "decrease": "Decrease {{name}}",
+    "about": "About {{name}}"
   },
   "design": {
     "title": "Components",
@@ -259,23 +285,39 @@
     "emptyFinishTitle": "Nothing logged yet",
     "emptyFinishBody": "A workout without sets can't be saved. Discard it?",
     "noneTitle": "No workout in progress",
-    "noneBody": "Start one from Workouts.",
+    "noneBody": "Start one from Home.",
     "loadFailed": "The workout couldn't be loaded."
   },
   "history": {
     "title": "History",
+    "sort": "Sort",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "longest": "Longest first",
+    "volume": "Most volume first",
+    "filter": "Filter",
+    "routine": "Routine",
+    "exercise": "Exercise",
+    "any": "Any",
+    "gone": "{{name}} (deleted)",
+    "unknown": "Unknown",
+    "clear": "Clear",
+    "count_one": "{{total}} workout",
+    "count_other": "{{total}} workouts",
+    "countOf_one": "{{found}} of {{total}} workout",
+    "countOf_other": "{{found}} of {{total}} workouts",
+    "none": "No workouts match.",
+    "showMore": "Show more",
     "exercises_one": "{{count}} exercise",
     "exercises_other": "{{count}} exercises",
     "sets_one": "{{count}} set",
     "sets_other": "{{count}} sets",
     "empty": "No completed workouts yet. Finished workouts are listed here, newest first.",
-    "loadMore": "Show older workouts",
     "loadFailed": "The history couldn't be loaded.",
     "deleteWorkout": "Delete workout",
     "deleteTitle": "Delete this workout?",
     "deleteBody": "Its exercises and sets are deleted. This can't be undone.",
-    "notFound": "This workout doesn't exist.",
-    "back": "Back to Workouts"
+    "notFound": "This workout doesn't exist."
   },
   "settings": {
     "title": "Settings",
@@ -283,6 +325,7 @@
     "metric": "Metric (kg)",
     "imperial": "Imperial (lb)",
     "effort": "Effort",
+    "effortTitle": "RIR and RPE",
     "effortNote": "RIR counts the reps you had left; RPE rates effort from 1 to 10. RPE 10 means no reps left, so RIR = 10 − RPE.",
     "effortSource": "Zourdos et al. (2016), J Strength Cond Res 30(1):267–275.",
     "theme": "Theme",

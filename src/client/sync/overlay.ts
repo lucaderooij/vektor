@@ -2,13 +2,14 @@ import type { Exercise } from '../../shared/exercises.ts';
 import { applyOrder } from '../../shared/order.ts';
 import type { Routine, RoutineExercise } from '../../shared/routines.ts';
 import { NO_SCHEDULE } from '../../shared/schedule.ts';
-import { applySettingsPatch, type Settings } from '../../shared/settings.ts';
+import { applySettingsPatch, DEFAULT_SETTINGS, type Settings } from '../../shared/settings.ts';
+import { volumeLoad } from '../../shared/volume.ts';
 import type {
   LastTime,
   WorkoutDetail,
   WorkoutExercise,
-  WorkoutHistoryPage,
   WorkoutSummary,
+  WorkoutRow,
 } from '../../shared/workouts.ts';
 import { opTime, type Op } from './ops.ts';
 
@@ -172,57 +173,17 @@ export function summarize(w: WorkoutDetail): WorkoutSummary {
   };
 }
 
-/** History pages with this device's changes: finished, edited and deleted workouts. */
-export function overlayHistory(
-  pages: WorkoutHistoryPage[],
-  ops: Op[],
-  workoutFor: (id: string) => WorkoutDetail | null | undefined,
-): WorkoutHistoryPage[] {
-  const touched = new Set<string>();
-  for (const op of live(ops)) if ('workoutId' in op) touched.add(op.workoutId);
-  if (touched.size === 0) return pages;
-
-  let result = pages;
-  for (const id of touched) {
-    const w = workoutFor(id);
-    if (w === undefined) continue;
-    const listed = result.some((p) => p.workouts.some((s) => s.id === id));
-    if (w === null || w.endedAt === null) {
-      if (listed) {
-        result = result.map((p) => ({ ...p, workouts: p.workouts.filter((s) => s.id !== id) }));
-      }
-    } else if (listed) {
-      const summary = summarize(w);
-      result = result.map((p) => ({
-        ...p,
-        workouts: p.workouts.map((s) => (s.id === id ? summary : s)),
-      }));
-    } else {
-      result = insertSummary(result, summarize(w));
-    }
-  }
-  return result;
-}
-
-/** Newest first, like the server: into the page whose range it falls in (or the first). */
-function insertSummary(pages: WorkoutHistoryPage[], summary: WorkoutSummary): WorkoutHistoryPage[] {
-  if (pages.length === 0) return [{ workouts: [summary], nextCursor: null }];
-  const index = Math.max(
-    0,
-    pages.findIndex((p, i) => {
-      const last = p.workouts.at(-1);
-      return !last || last.startedAt <= summary.startedAt || i === pages.length - 1;
-    }),
-  );
-  return pages.map((p, i) => {
-    if (i !== index) return p;
-    const workouts = [...p.workouts, summary].sort((a, b) =>
-      b.startedAt === a.startedAt
-        ? b.id.localeCompare(a.id)
-        : b.startedAt.localeCompare(a.startedAt),
-    );
-    return { ...p, workouts };
-  });
+/** A workout's row, as the server makes it. */
+export function rowOf(w: WorkoutDetail): WorkoutRow {
+  return {
+    ...summarize(w),
+    routineId: w.routine?.id ?? null,
+    routineName: w.routine?.name ?? null,
+    exerciseIds: [
+      ...new Set(w.exercises.filter((e) => e.sets.length > 0).map((e) => e.exerciseId)),
+    ],
+    volumeKg: volumeLoad(w.exercises.flatMap((e) => e.sets)),
+  };
 }
 
 /** The workouts changed on this device as they are here, as far as known; null: deleted. */
@@ -239,6 +200,9 @@ function changedWorkouts(
   return changed;
 }
 
+const oldestFirst = (a: { id: string; startedAt: string }, b: { id: string; startedAt: string }) =>
+  Date.parse(a.startedAt) - Date.parse(b.startedAt) || (a.id < b.id ? -1 : 1);
+
 /**
  * Completed workouts with this device's changes, oldest first like the server's. Without the
  * server's list only those finished here are known; undefined when there are none.
@@ -254,9 +218,27 @@ export function overlayRecent(
     (w): w is WorkoutDetail => w !== null && w.endedAt !== null,
   );
   if (base === undefined && finished.length === 0) return undefined;
-  return [...(base ?? []).filter((w) => !changed.has(w.id)), ...finished].sort(
-    (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt) || (a.id < b.id ? -1 : 1),
+  return [...(base ?? []).filter((w) => !changed.has(w.id)), ...finished].sort(oldestFirst);
+}
+
+/**
+ * The completed workouts' rows with this device's changes, oldest first. Unknown without the
+ * server's: the workouts finished here alone would add up to a wrong total.
+ */
+export function overlayRows(
+  base: WorkoutRow[] | undefined,
+  ops: Op[],
+  workoutFor: (id: string) => WorkoutDetail | null | undefined,
+): WorkoutRow[] | undefined {
+  if (base === undefined) return undefined;
+  const changed = changedWorkouts(ops, workoutFor);
+  // Nothing of a deleted workout may be left on the device to see the deletion in.
+  for (const op of live(ops)) if (op.type === 'deleteWorkout') changed.set(op.workoutId, null);
+  if (changed.size === 0) return base;
+  const finished = [...changed.values()].filter(
+    (w): w is WorkoutDetail => w !== null && w.endedAt !== null,
   );
+  return [...base.filter((w) => !changed.has(w.id)), ...finished.map(rowOf)].sort(oldestFirst);
 }
 
 /** What a completed workout holds per exercise, as last-time entries. */
@@ -414,16 +396,23 @@ export function overlayRoutines(base: Routine[] | undefined, ops: Op[]): Routine
   return [...changes.reduce(applyRoutineOp, base ?? [])].sort(compareNames);
 }
 
-/** Settings as cached on a device, possibly from before the timezone existed (Future 3). */
-export type CachedSettings = Omit<Settings, 'timezone'> & { timezone?: Settings['timezone'] };
+type Added = 'timezone' | 'totalsPeriod';
 
-const hasTimezone = (settings: CachedSettings): settings is Settings =>
-  settings.timezone !== undefined;
+/** Settings as cached on a device, possibly from before some existed (Futures 3 and 8). */
+export type CachedSettings = Omit<Settings, Added> & Partial<Pick<Settings, Added>>;
+
+const isComplete = (settings: CachedSettings): settings is Settings =>
+  settings.timezone !== undefined && settings.totalsPeriod !== undefined;
 
 /** The settings with this device's changes, applied in the order they were made. */
 export function overlaySettings(settings: CachedSettings, ops: Op[]): Settings {
-  // Without a timezone, it reads as not known.
-  let result: Settings = hasTimezone(settings) ? settings : { ...settings, timezone: null };
+  let result: Settings = isComplete(settings)
+    ? settings
+    : {
+        ...settings,
+        timezone: settings.timezone ?? DEFAULT_SETTINGS.timezone,
+        totalsPeriod: settings.totalsPeriod ?? DEFAULT_SETTINGS.totalsPeriod,
+      };
   for (const op of live(ops)) {
     if (op.type === 'updateSettings') result = applySettingsPatch(result, op.patch);
     if (op.type === 'setTimezone') result = { ...result, timezone: op.timezone };

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Routine } from '../../../shared/routines.ts';
 import { errorMessageKey } from '../../api/request.ts';
+import { ActionBar } from '../../components/ActionBar.tsx';
 import { Button } from '../../components/Button.tsx';
 import { routineSize } from '../routines/format.ts';
 import { ResumeWorkout } from '../workouts/ResumeWorkout.tsx';
@@ -44,7 +45,7 @@ export function QuickStart({ day, routines, start }: Props) {
   };
 
   return (
-    <section className="flex flex-col gap-2 px-5">
+    <ActionBar>
       {start.inProgress ? (
         <ResumeWorkout workout={start.inProgress} />
       ) : (
@@ -87,6 +88,6 @@ export function QuickStart({ day, routines, start }: Props) {
           }}
         />
       )}
-    </section>
+    </ActionBar>
   );
 }

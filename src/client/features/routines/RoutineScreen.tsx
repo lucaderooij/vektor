@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -10,6 +10,7 @@ import {
 } from '../../../shared/routines.ts';
 import { nextOccurrence } from '../../../shared/schedule.ts';
 import { errorMessageKey } from '../../api/request.ts';
+import { BackLink } from '../../components/BackLink.tsx';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CodeChip } from '../../components/ListRow.tsx';
@@ -97,14 +98,7 @@ function Builder({ routine }: { routine: Routine }) {
 
   return (
     <>
-      {/* An installed iPhone app has no browser back button. */}
-      <Link
-        to="/routines"
-        className="-mb-3 ml-2 inline-flex min-h-11 items-center gap-1 px-3 pt-3 text-sm font-medium text-violet"
-      >
-        <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-        {t('nav.routines')}
-      </Link>
+      <BackLink to="/routines" label={t('nav.routines')} />
       <ScreenHeader
         title={routine.name}
         meta={t('routines.exercises', { count: routine.exercises.length })}
