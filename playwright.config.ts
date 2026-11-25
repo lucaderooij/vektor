@@ -43,7 +43,8 @@ export default defineConfig({
   // A browser that dies at launch can hang a run (seen with WebKit on Windows). CI has its own.
   ...(isCI ? {} : { globalTimeout: 15 * 60_000 }),
   reporter: isCI ? [['list']] : [['list'], ['html', { open: 'never' }]],
-  use: { trace: 'retain-on-failure' },
+  // Recording every test costs a tenth of the time. CI, short of it, only records a retry.
+  use: { trace: isCI ? 'on-first-retry' : 'retain-on-failure' },
   projects: targets.map(({ name, device, port }) => ({
     name,
     workers: 1,

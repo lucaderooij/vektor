@@ -513,39 +513,36 @@ for (const theme of ['dark', 'light']) {
   });
 }
 
-for (const [width, language] of [
-  [320, 'nl'],
-  [339, 'nl'],
-  [340, 'nl'],
-  [359, 'nl'],
-  [360, 'nl'],
-  [399, 'nl'],
-  [400, 'nl'],
-  [402, 'en'],
-  [480, 'nl'],
-  [767, 'nl'],
+for (const [language, widths] of [
+  ['nl', [320, 339, 340, 359, 360, 399, 400, 480, 767]],
+  ['en', [402]],
 ] as const) {
-  test(`five tabs keep apart at ${String(width)} px (${language})`, async ({ page, request }) => {
+  test(`five tabs keep apart on every phone (${language})`, async ({ page, request }) => {
     await request.patch('/api/settings', { data: { language } });
-    await page.setViewportSize({ width, height: 700 });
+    await page.setViewportSize({ width: widths[0], height: 700 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     await expect(tab(page, language === 'nl' ? 'Voortgang' : 'Progress')).toBeVisible();
 
-    const links = page.getByRole('navigation').getByRole('link');
-    const tabs = await links.evaluateAll((all) =>
-      all.map((link) => {
-        const range = document.createRange();
-        range.selectNodeContents(link);
-        const { left, right } = range.getBoundingClientRect();
-        return { left, right, width: link.getBoundingClientRect().width };
-      }),
-    );
-    expect(tabs).toHaveLength(5);
-    for (const [n, one] of tabs.entries()) {
-      expect(one.left - (tabs[n - 1]?.right ?? 0)).toBeGreaterThanOrEqual(n === 0 ? 2 : 3.5);
-      expect(one.width).toBeGreaterThanOrEqual(44);
+    for (const width of widths) {
+      const at = `${String(width)} px`;
+      await page.setViewportSize({ width, height: 700 });
+      await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width);
+      const links = page.getByRole('navigation').getByRole('link');
+      const tabs = await links.evaluateAll((all) =>
+        all.map((link) => {
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const { left, right } = range.getBoundingClientRect();
+          return { left, right, width: link.getBoundingClientRect().width };
+        }),
+      );
+      expect(tabs, at).toHaveLength(5);
+      for (const [n, one] of tabs.entries()) {
+        expect(one.left - (tabs[n - 1]?.right ?? 0), at).toBeGreaterThanOrEqual(n === 0 ? 2 : 3.5);
+        expect(one.width, at).toBeGreaterThanOrEqual(44);
+      }
+      expect(tabs.at(-1)?.right, at).toBeLessThanOrEqual(width - 1.5);
     }
-    expect(tabs.at(-1)?.right).toBeLessThanOrEqual(width - 1.5);
   });
 }
