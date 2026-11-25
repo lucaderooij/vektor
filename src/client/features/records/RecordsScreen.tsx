@@ -68,21 +68,23 @@ function Row({ exercise, records, onStar }: RowProps) {
     .map(({ title, figure, date }) => `${title}: ${spoken(figure)}, ${date ?? ''}.`);
 
   return (
-    <li className={`${GRID} gap-y-1 border-t border-line py-3.5`}>
-      <span className="col-span-2 text-base font-medium wrap-anywhere text-ink">
-        {exercise.name}
-        {said.length > 0 && <span className="sr-only">: {said.join(' ')}</span>}
-      </span>
-      {/* Only done with bodyweight, that is the record. */}
-      {(heaviest !== null || reps === null) &&
-        cells.map(({ title, figure, date }) => <Cell key={title} figure={figure} note={date} />)}
-      {reps !== null && (
-        <Cell
-          figure={reps.figure}
-          note={t('records.dateBodyweight', { date: reps.date })}
-          className={`col-span-2 ${heaviest === null ? '' : 'mt-2'}`}
-        />
-      )}
+    <li className={`${GRID} items-center border-t border-line py-3.5`}>
+      <div className="col-span-2 grid grid-cols-subgrid gap-y-1">
+        <span className="col-span-2 text-base font-medium wrap-anywhere text-ink">
+          {exercise.name}
+          {said.length > 0 && <span className="sr-only">: {said.join(' ')}</span>}
+        </span>
+        {/* Only done with bodyweight, that is the record. */}
+        {(heaviest !== null || reps === null) &&
+          cells.map(({ title, figure, date }) => <Cell key={title} figure={figure} note={date} />)}
+        {reps !== null && (
+          <Cell
+            figure={reps.figure}
+            note={t('records.dateBodyweight', { date: reps.date })}
+            className={`col-span-2 ${heaviest === null ? '' : 'mt-2'}`}
+          />
+        )}
+      </div>
       <button
         type="button"
         aria-pressed={favourite}
@@ -90,7 +92,7 @@ function Row({ exercise, records, onStar }: RowProps) {
         onClick={(event) => {
           onStar(event.currentTarget);
         }}
-        className="col-start-3 row-start-1 -mx-1.5 -my-2.5 flex size-11 items-center justify-center rounded-md text-mute hover:text-ink aria-pressed:text-violet"
+        className="-mx-1.5 flex size-11 items-center justify-center rounded-md text-mute hover:text-ink aria-pressed:text-violet"
       >
         <Star
           size={20}

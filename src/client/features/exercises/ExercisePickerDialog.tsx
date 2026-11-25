@@ -18,6 +18,9 @@ interface Props {
   onClose: () => void;
 }
 
+/** min-h-12 and no more: names are cut off. */
+const ROW_HEIGHT = 48;
+
 /** Pick an exercise by searching, or create one with the typed name. */
 export function ExercisePickerDialog({
   open,
@@ -57,7 +60,7 @@ export function ExercisePickerDialog({
       returnFocusRef={returnFocusRef}
       actions={<Button onClick={onClose}>{t('common.cancel')}</Button>}
     >
-      <div className="pt-3">
+      <div className="flex min-h-0 flex-col pt-3">
         <TextField
           label={t('workout.pickerSearch')}
           value={query}
@@ -68,7 +71,11 @@ export function ExercisePickerDialog({
             setQuery(event.currentTarget.value);
           }}
         />
-        <ul className="mt-3 max-h-[40dvh] overflow-y-auto">
+        {/* As tall as with everything in it: the field must not move while typing. */}
+        <ul
+          style={{ flexBasis: list.length === 0 ? undefined : (list.length + 1) * ROW_HEIGHT }}
+          className="mt-3 max-h-[40dvh] min-h-24 overflow-y-auto"
+        >
           {trimmed !== '' && !exact && (
             <li>
               <button

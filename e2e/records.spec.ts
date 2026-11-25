@@ -162,12 +162,12 @@ test("Progress shows the favourites' records, which open all of them", async ({
   await tab(page, 'Progress').click();
 
   await expect(favourites(page)).toHaveAccessibleName(
-    `Personal records ${bench.name}: 102.5 kg × 1, 1 Mar. ${pushUp.name}: 30 reps, 28 Feb · bodyweight.`,
+    `Personal records ${bench.name}: 102.5 kg × 1, 1 Mar. ${pushUp.name}: 30 reps, 28 Feb.`,
   );
   const shown = main(page).getByRole('region', { name: 'Personal records' });
   await expect(shown.locator('li')).toHaveText([
-    `${bench.name}1 Mar102.5 kg × 1`,
-    `${pushUp.name}28 Feb · bodyweight30 reps`,
+    `102.5 kg × 1${bench.name}1 Mar`,
+    `30 reps${pushUp.name}28 Feb`,
   ]);
 
   await favourites(page).click();
@@ -248,6 +248,70 @@ test('favourites are chosen and taken off, five at most, without a row moving', 
     .poll(async () => (await favouriteIds(request)).sort(), { timeout: 20_000 })
     .toEqual(now.map(({ id }) => id).sort());
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('the records on Progress are beside each other, like the totals', async ({
+  page,
+  request,
+}) => {
+  const five = [];
+  for (const name of ['A', 'B', 'C', 'D', 'E']) five.push(await createExercise(request, name));
+  await page.setViewportSize({ width: 402, height: 800 });
+  await withRows(page, [
+    row(
+      '2027-03-01T17:00:00Z',
+      five.map((e) => [e, [102.5, 5]]),
+    ),
+  ]);
+  await page.goto('/progress');
+  const shown = main(page).getByRole('region', { name: 'Personal records' }).locator('li');
+  /** The column and the row each is in, from 0; they are all as wide. */
+  const places = async () => {
+    const boxes = await shown.evaluateAll((all) =>
+      all.map((el) => {
+        const { x, y, width } = el.getBoundingClientRect();
+        return { x: Math.round(x), y: Math.round(y), width };
+      }),
+    );
+    const widths = boxes.map(({ width }) => width);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    const order = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
+    const columns = order(boxes.map(({ x }) => x));
+    const lines = order(boxes.map(({ y }) => y));
+    return boxes.map(({ x, y }) => `${String(columns.indexOf(x))},${String(lines.indexOf(y))}`);
+  };
+  const onPhone = [
+    ['0,0'],
+    ['0,0', '1,0'],
+    ['0,0', '1,0', '2,0'],
+    ['0,0', '1,0', '0,1', '1,1'],
+    ['0,0', '1,0', '2,0', '0,1', '1,1'],
+  ];
+
+  for (const [n, exercise] of five.entries()) {
+    await favourites(page).click();
+    await star(page, exercise).click();
+    await tab(page, 'Progress').click();
+    await expect(shown).toHaveCount(n + 1);
+    await expect.poll(places).toEqual(onPhone[n]);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(places).toEqual(five.slice(0, n + 1).map((_, c) => `${String(c)},0`));
+    await page.setViewportSize({ width: 402, height: 800 });
+  }
+
+  // As the totals: the figure, and under it what it is of, from the same left edge.
+  const figure = await shown.first().getByText('102.5').boundingBox();
+  const name = await shown
+    .first()
+    .getByText(five[0]?.name ?? '')
+    .boundingBox();
+  const total = await main(page)
+    .getByRole('region', { name: /^Totals/ })
+    .getByText('Time', { exact: true })
+    .boundingBox();
+  if (!figure || !name || !total) throw new Error('No layout.');
+  expect(name.y).toBeGreaterThanOrEqual(figure.y + figure.height);
+  expect(Math.abs(name.x - total.x)).toBeLessThanOrEqual(1);
 });
 
 test('the server has five favourites at most, also when two come at once', async ({ request }) => {
@@ -430,7 +494,7 @@ test('in pounds and in Dutch', async ({ page, request }) => {
 
   const link = favourites(page, /^Persoonlijke records/);
   await expect(link).toHaveAccessibleName(
-    `Persoonlijke records ${bench.name}: 225.97 lb × 1, 1 mrt. ${pushUp.name}: 30 herh., 28 feb · lichaamsgewicht.`,
+    `Persoonlijke records ${bench.name}: 225.97 lb × 1, 1 mrt. ${pushUp.name}: 30 herh., 28 feb.`,
   );
   await link.click();
   await expect(main(page).getByRole('listitem')).toContainText([
@@ -449,8 +513,8 @@ for (const theme of ['dark', 'light']) {
     request,
   }) => {
     const long = await createExercise(request, `A ${'weightlifting'.repeat(5)}`);
-    const { bench, pullUp, rows } = await threeLifts(request);
-    await favour(request, long, bench);
+    const { bench, pullUp, pushUp, rows } = await threeLifts(request);
+    await favour(request, long, bench, pullUp, pushUp);
     await request.patch('/api/settings', { data: { theme, language: 'nl', weightUnit: 'lb' } });
     await withRows(page, [
       row('2025-09-24T17:00:00Z', [
@@ -469,6 +533,11 @@ for (const theme of ['dark', 'light']) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         320,
       );
+      // No record runs into the one beside it.
+      const wide = await main(page)
+        .locator('li')
+        .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).length);
+      expect(wide).toBe(0);
       for (const target of await page.locator('main a, main button').all()) {
         const box = await target.boundingBox();
         expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -489,6 +558,14 @@ for (const theme of ['dark', 'light']) {
       .locator('div')
       .evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth).length);
     expect(overflowing).toBe(0);
+    // Each star is in the middle of its row.
+    for (const item of await main(page).getByRole('listitem').all()) {
+      const whole = await item.boundingBox();
+      const icon = await item.getByRole('button').locator('svg').boundingBox();
+      if (!whole || !icon) throw new Error('No row.');
+      const off = icon.y + icon.height / 2 - (whole.y + whole.height / 2);
+      expect(Math.abs(off)).toBeLessThanOrEqual(1);
+    }
     // The stars are apart from the names and figures, and from each other.
     const stars = await main(page)
       .getByRole('button', { name: /als favoriet$/ })

@@ -96,6 +96,30 @@ body {
   color-scheme: light;
 }
 
+/*
+ * A dialog is in the middle of the screen (the owner, 2026-11-25). Where the on-screen keyboard
+ * would cover it, it goes up as far as it must; it never goes over what is at the top, and is no
+ * taller than fits between. What can be seen comes from useSeenArea.ts; its own height is the 100 %
+ * of a translation, so it needs nothing said about that.
+ */
+dialog {
+  --top: max(var(--top-inset), 16px);
+  --bottom: min(
+    var(--seen-height) - 16px,
+    var(--screen) - max(env(safe-area-inset-bottom, 0px), 16px)
+  );
+  max-height: calc(var(--bottom) - var(--top));
+  translate: 0
+    calc(
+      var(--seen-top) +
+        clamp(
+          var(--top) - (var(--screen) / 2 - 50%),
+          0px,
+          var(--bottom) - (var(--screen) / 2 + 50%)
+        )
+    );
+}
+
 dialog::backdrop {
   background: rgb(5 3 8 / 0.72);
 }

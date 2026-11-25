@@ -8,7 +8,17 @@ import { useRecords } from './api.ts';
 import { recordDate, setFigure, spoken } from './format.ts';
 import { RecordFigure } from './RecordFigure.tsx';
 
-/** The favourites' records on Progress, by name; opens everything's. */
+// By how many there are. On a phone three in a row, and four as two and two, as the totals are.
+const COLUMNS = [
+  '',
+  'grid-cols-1',
+  'grid-cols-2',
+  'grid-cols-2 min-[360px]:grid-cols-3',
+  'grid-cols-2 @min-[480px]:grid-cols-4',
+  'grid-cols-2 min-[360px]:grid-cols-3 @min-[480px]:grid-cols-5',
+];
+
+/** The favourites' records on Progress beside each other, by name; opens everything's. */
 export function FavouriteRecords() {
   const { t, i18n } = useTranslation();
   const { weightUnit } = useDisplay();
@@ -22,13 +32,11 @@ export function FavouriteRecords() {
     .map(({ id, name }: Exercise) => {
       const its = records?.get(id);
       const record = its?.heaviest ?? its?.bodyweight ?? null;
-      const date = record && recordDate(record, i18n.language);
       return {
         id,
         name,
         figure: record && setFigure(record, weightUnit, t),
-        date:
-          date !== null && record?.weightKg === 0 ? t('records.dateBodyweight', { date }) : date,
+        date: record && recordDate(record, i18n.language),
       };
     });
   const text =
@@ -62,19 +70,19 @@ export function FavouriteRecords() {
           </p>
         )}
         {rows !== undefined && rows.length > 0 && (
-          <ul aria-hidden="true" className="flex flex-col gap-3.5 pt-3.5">
-            {rows.map(({ id, name, figure, date }) => (
-              <li key={id} className="flex items-baseline justify-between gap-3.5">
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-base font-medium text-ink">{name}</span>
-                  {date !== null && <span className="text-[13px] text-mute">{date}</span>}
-                </span>
-                <span className="flex-none">
+          <div className="@container pt-3.5">
+            <ul aria-hidden="true" className={`grid gap-4 ${COLUMNS[rows.length] ?? ''}`}>
+              {rows.map(({ id, name, figure, date }) => (
+                <li key={id} className="min-w-0">
                   <RecordFigure figure={figure} />
-                </span>
-              </li>
-            ))}
-          </ul>
+                  <div className="mt-1.5 line-clamp-2 text-[13px] wrap-anywhere text-ink">
+                    {name}
+                  </div>
+                  {date !== null && <div className="text-[13px] text-mute">{date}</div>}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </section>
