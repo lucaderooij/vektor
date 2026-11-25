@@ -75,7 +75,7 @@ Deliberate breaks; full suite; design record, PRODUCT, PLAN, CHANGELOG; push; Ve
 
 The records on Progress beside each other; the stars in the middle of their rows; every dialog in the
 middle of the screen, pushed up by the keyboard. `useSeenArea.ts` says on the open dialog what the
-visual viewport shows (`--screen`, `--seen-top`, `--seen-height`); `dialog` in `app.css` places it from
-that and its own height. `e2e/dialogs.spec.ts`.
+visual viewport shows (`--seen-top`, `--seen-height`); `dialog` in `app.css` places it from that and its
+own height. `e2e/dialogs.spec.ts`.
 
 - [x] Failing tests → implement → pass → commit

@@ -324,7 +324,12 @@ Done when:
 - [x] As asked after that check: the records on Progress beside each other, the stars in the middle of
       their rows, and every pop-up of the app in the middle of the screen, pushed up by the on-screen
       keyboard as far as it must (end-to-end, with a reported keyboard).
-- [ ] The owner checks those changes in "Vektor test" on the iPhone.
+- [x] The owner checks those changes in "Vektor test" on the iPhone (2026-11-25: the pop-up jerks when the
+      keyboard opens or closes; the records on Progress must be one row).
+- [x] A pop-up doesn't jerk when the keyboard opens or closes (end-to-end, with what the owner's iPhone
+      reports).
+- [ ] The records on Progress are one row (a proposition first).
+- [ ] The owner checks that in "Vektor test" on the iPhone.
 - [ ] Validated, merged and deployed.
 
 ### 10. Progress: badges

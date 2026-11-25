@@ -20,6 +20,9 @@ One entry per completed step, newest first.
   - **Every pop-up in the app is in the middle of the screen.** Where the keyboard would cover it, it goes
     up as far as it must, and back when the keyboard closes. It follows the real keyboard, whatever its
     height. One that is too tall scrolls inside, and its buttons stay in view.
+  - **No jerk when the keyboard opens or closes** (your video). iOS moves the whole screen itself to bring
+    the field to the middle of what is visible. The pop-up moved against that at once, 107 px, and was then
+    carried back. Now it goes along with iOS, and moves in iOS's own time only where that isn't enough.
   - The search field for adding an exercise doesn't move while you type.
 - **Future 10** now has tiers per badge and a temporary placeholder for their logos; designing the badges
   is a new Future 14, after the knowledge base (your changes). What came after it moved up by one.
@@ -50,7 +53,8 @@ One entry per completed step, newest first.
 - Choosing a favourite doesn't move its row: the list stays by name.
 - On a phone the records on Progress are three in a row, and four are two and two. Without a weight the
   figure says "reps", so "bodyweight" isn't repeated there.
-- The keyboard moves a pop-up only as far as it must, instead of to the middle of what is left.
+- On the iPhone a pop-up with a field goes as high as iOS itself moves the screen, which can be higher than
+  it must. Holding it lower is what jerked.
 - A sixth favourite opens a message instead of replacing one.
 - An exercise without a record can't be favourited. A favourite whose workouts you delete stays, with "–".
 

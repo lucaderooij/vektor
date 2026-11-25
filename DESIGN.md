@@ -231,7 +231,7 @@ Don't:
 - Don't use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.
 - Don't hard-code a colour in a component; a value that differs between Night and Day must be a token in both palettes.
 - Don't load fonts or icons from a CDN at runtime.
-- Don't animate anything beyond the logged-set entrance and button state transitions.
+- Don't animate anything beyond the logged-set entrance, button state transitions and a dialog going along with the keyboard.
 - Don't show an explanation outright; it goes behind an i beside what it explains.
 Map: index.html
 Map: src/client/styles/tokens.test.ts

@@ -303,7 +303,7 @@ Flat. There are no shadows. Depth is tonal and linear: hairline rules separate r
 **The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices over the bottom of the screen are full-width Raised Plum bands opened by a hairline, never boxed panels.
 
 ### Motion
-One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out). Nothing else animates.
+One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out), and a dialog goes along with the on-screen keyboard (see Dialog). Nothing else animates.
 
 ## Shapes
 
@@ -364,7 +364,7 @@ Notices never change the position of anything on the page, and never take a tap 
 
 ### Dialog
 The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface, no focus outline on the dialog itself. Title, optional Mist description and an optional body (a form) over a hairline-topped action row; body and actions share the 20 px inset.
-- **Placement:** in the middle of the screen, on every device (the owner, 2026-11-25). Where the on-screen keyboard would cover it, it goes up as far as it must, 16 px above the keyboard, and back when that closes; it follows the keyboard that is there (the visual viewport) and isn't animated. Never over what is at the top: 16 px, or in the installed app 40 px below the status bar. Zooming in moves nothing.
+- **Placement:** in the middle of the screen, on every device (the owner, 2026-11-25). Where the on-screen keyboard would cover it, it goes up as far as it must, 16 px above the keyboard, and back when that closes; it follows the keyboard that is there (the visual viewport). iOS moves the whole screen for a field: where that is enough the dialog does nothing of its own, and otherwise it moves or shrinks in iOS's time, 300 ms `cubic-bezier(0.3, 0.8, 0.4, 1)` (measured; at once under reduced motion). Anything against iOS's movement shows as a jerk. Never over what is at the top: 16 px, or in the installed app 40 px below the status bar. Zooming in moves nothing.
 - **Too tall:** it is no taller than fits; its body scrolls and the actions stay. A list in it scrolls instead of the body. The exercise picker's list stays as tall as with every exercise in it, so that the search field doesn't move while typing.
 - **Focus:** a confirmation focuses the safe choice (Cancel) first; a form dialog focuses its field first. Focus returns to the opener on close, including on WebKit, in the same step that removes the dialog: later, it would take focus from a field already being typed in.
 - **Actions:** right-aligned; a destructive action in a form dialog sits on the left, apart from Cancel and the primary action. After a refusal (e.g. an exercise used in a workout) that action stays disabled for the rest of the dialog, with the refusal message shown in the body.
@@ -462,7 +462,7 @@ At /routines/:id, with the "‹ Routines" Back link above the Headline (the rout
 - **Do** send every user-facing string through i18n, and give icon-only controls a spoken label.
 - **Do** keep every letter chip on the 20 px column, including inside an inset frame (8 px inset + 1 px border + 11 px padding).
 - **Do** confirm every destructive action in a dialog that focuses Cancel first.
-- **Do** turn the logged-set entrance off under reduced motion; it is the only authored animation.
+- **Do** turn the logged-set entrance off under reduced motion; it is the only authored animation (a dialog following the keyboard is the keyboard's).
 
 ### Don't:
 - **Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception within a screen, and only one is open at a time (app notices are full-width bands, not panels).
@@ -474,4 +474,4 @@ At /routines/:id, with the "‹ Routines" Back link above the Headline (the rout
 - **Don't** use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.
 - **Don't** hard-code a colour in a component; a value that differs between Night and Day must be a token in both palettes.
 - **Don't** load fonts or icons from a CDN at runtime.
-- **Don't** animate anything beyond the logged-set entrance and button state transitions.
+- **Don't** animate anything beyond the logged-set entrance, button state transitions and a dialog going along with the keyboard.
