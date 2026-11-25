@@ -101,26 +101,53 @@ body {
  * would cover it, it goes up as far as it must; it never goes over what is at the top, and is no
  * taller than fits between. What can be seen comes from useSeenArea.ts; its own height is the 100 %
  * of a translation, so it needs nothing said about that.
+ *
+ * For a field iOS moves the whole screen, the dialog with it, and says where that ends when it
+ * starts. What is enough is left alone: anything done against it is seen as a jerk. What isn't goes
+ * along in its time (the curve is measured), as the screen's and the keyboard's edges do here.
+ *
+ * Placed from the top: the area for fixed elements loses the status bar's height in the installed
+ * app while the keyboard is there. The backdrop reaches past its end for the same reason.
  */
+@property --seen-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --seen-height {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 dialog {
+  --seen-height: var(--app-height);
   --top: max(var(--top-inset), 16px);
   --bottom: min(
     var(--seen-height) - 16px,
-    var(--screen) - max(env(safe-area-inset-bottom, 0px), 16px)
+    var(--app-height) - max(env(safe-area-inset-bottom, 0px), 16px)
   );
+  inset-block: 0 auto;
   max-height: calc(var(--bottom) - var(--top));
   translate: 0
-    calc(
-      var(--seen-top) +
-        clamp(
-          var(--top) - (var(--screen) / 2 - 50%),
-          0px,
-          var(--bottom) - (var(--screen) / 2 + 50%)
-        )
+    clamp(
+      var(--seen-top) + var(--top),
+      var(--app-height) / 2 - 50%,
+      var(--seen-top) + var(--bottom) - 100%
     );
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transition-property: --seen-top, --seen-height;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.3, 0.8, 0.4, 1);
+  }
+}
+
 dialog::backdrop {
+  bottom: -100lvh;
   background: rgb(5 3 8 / 0.72);
 }
 

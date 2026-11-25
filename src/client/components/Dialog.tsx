@@ -35,14 +35,20 @@ export function Dialog({
   const titleId = useId();
   const descriptionId = useId();
 
+  useSeenArea(ref, open);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // Text that scrolls is what Chrome focuses; the (safe) choice comes first.
+      if (document.activeElement === dialog.firstElementChild) {
+        dialog.querySelector('button')?.focus();
+      }
+    }
     if (!open && dialog.open) dialog.close();
     opener.current = returnFocusRef?.current ?? null;
   }, [open, returnFocusRef]);
-  useSeenArea(ref, open);
 
   // A screen that renders its dialog only while needed removes it open: close it and return
   // focus in that same step. Any later, it would take focus from a field already being typed in.
@@ -69,7 +75,7 @@ export function Dialog({
       }}
       // In the middle of the screen, clear of the on-screen keyboard: see app.css.
       // Takes clicks, breaks lines and isn't bold also when opened from something that doesn't.
-      className="pointer-events-auto m-auto w-[min(100vw-32px,400px)] flex-col rounded-md border border-line bg-raised p-0 font-normal whitespace-normal text-ink outline-none open:flex"
+      className="pointer-events-auto mx-auto w-[min(100vw-32px,400px)] flex-col rounded-md border border-line bg-raised p-0 font-normal whitespace-normal text-ink outline-none open:flex"
     >
       {/* Scrolls where it doesn't fit; the actions stay. */}
       <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain p-5">

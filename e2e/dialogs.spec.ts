@@ -46,7 +46,52 @@ async function report(page: Page, event: 'resize' | 'scroll', viewport: Partial<
     },
     [event, viewport] as const,
   );
+  await settled(page);
 }
+
+/** Once nothing moves any more. */
+async function settled(page: Page) {
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+  });
+}
+
+type Event = [event: 'resize' | 'scroll', viewport: Partial<Viewport>];
+
+/**
+ * The open pop-up's edges after each of these events and then all the way to where it ends, by the
+ * clock of what moves it: real frames are as many as a computer happens to draw.
+ */
+async function placesDuring(page: Page, events: Event[]) {
+  return page.evaluate((all) => {
+    const dialog = document.querySelector('dialog[open]');
+    if (!dialog) throw new Error('No dialog.');
+    const place = () => {
+      const { top, bottom } = dialog.getBoundingClientRect();
+      return { top, bottom };
+    };
+    const places: { top: number; bottom: number }[] = [];
+    for (const event of all) {
+      window.report(...event);
+      places.push(place());
+    }
+    const moving = dialog.getAnimations();
+    for (const one of moving) one.pause();
+    for (let time = 0; time < 300; time += 20) {
+      for (const one of moving) one.currentTime = time;
+      places.push(place());
+    }
+    for (const one of moving) one.finish();
+    places.push(place());
+    return places;
+  }, events);
+}
+
+/** What the owner's iPhone reports (402 × 874): the keyboard, and iOS moving the screen for it. */
+const IPHONE = { width: 402, height: 874 };
+const OPEN = { height: 479, offsetTop: 197 };
+const CLOSED = { height: 874, offsetTop: 0 };
 
 async function boxOf(locator: Locator) {
   const box = await locator.boundingBox();
@@ -146,6 +191,121 @@ test('it follows what iOS moves on the screen to show the field', async ({ page 
   await report(page, 'scroll', { offsetTop: 25 });
 
   expect(Math.abs((await boxOf(dialog)).y - (pushed.y + 25))).toBeLessThanOrEqual(1);
+});
+
+for (const [name, opening, closing] of [
+  ['at once', [['resize', OPEN]], [['resize', CLOSED]]],
+  [
+    'one after the other',
+    [
+      ['resize', { height: OPEN.height }],
+      ['scroll', { offsetTop: OPEN.offsetTop }],
+    ],
+    [
+      ['resize', { height: CLOSED.height }],
+      ['scroll', { offsetTop: CLOSED.offsetTop }],
+    ],
+  ],
+] as [string, Event[], Event[]][]) {
+  test(`where iOS moves the screen enough, it goes along and nothing jerks (${name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(IPHONE);
+    const dialog = await editExercise(page);
+    const { y } = await boxOf(dialog);
+
+    // iOS says where it will end when it starts: whatever moved against it would be seen to jump.
+    for (const events of [opening, closing]) {
+      const frames = await placesDuring(page, events);
+      for (const { top } of frames) expect(Math.abs(top - y)).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+test('where it must move or shrink, it does so smoothly', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
+  const dialog = await picker(page);
+  const before = await boxOf(dialog);
+
+  const there = await placesDuring(page, [['resize', { height: 479 }]]);
+  const after = await boxOf(dialog);
+  expect(after.bottom).toBeLessThan(before.bottom - 200);
+  const back = await placesDuring(page, [['resize', { height: 874 }]]);
+  expect(await boxOf(dialog)).toEqual(before);
+
+  for (const [places, way] of [
+    [there, after.bottom - before.bottom],
+    [back, before.bottom - after.bottom],
+  ] as const) {
+    const bottoms = places.map(({ bottom }) => bottom * Math.sign(way));
+    // Never back, and never far at once.
+    const steps = bottoms.slice(1).map((bottom, n) => bottom - (bottoms[n] ?? 0));
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(-1);
+    expect(Math.max(...steps)).toBeLessThan(Math.abs(way) * 0.3);
+    expect(Math.abs((places[0]?.bottom ?? 0) - (way < 0 ? before : after).bottom)).toBeLessThan(5);
+  }
+});
+
+test('with less motion it is there at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(IPHONE);
+  await picker(page);
+
+  const frames = await placesDuring(page, [['resize', { height: 479 }]]);
+
+  expect(frames[0]).toEqual(frames.at(-1));
+});
+
+test('it opens where it belongs, without moving there', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
+  await page.goto('/design');
+  await report(page, 'resize', { height: 300 });
+  const button = page.getByRole('button', { name: 'Delete workout' });
+  const moving = await button.evaluate(async (el: HTMLElement) => {
+    el.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    const dialog = document.querySelector('dialog[open]');
+    return dialog ? dialog.getAnimations().length : 'not open';
+  });
+  expect(moving).toBe(0);
+});
+
+test('iOS placing fixed things in a smaller area moves nothing, and all stays dimmed', async ({
+  page,
+}) => {
+  // In the installed app the keyboard takes the status bar (62 px) from that area at once.
+  await page.setViewportSize(IPHONE);
+  const dialog = await editExercise(page);
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--app-height', '874px');
+  });
+  const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(scrollHeight).toBeGreaterThanOrEqual(874);
+  const before = await boxOf(dialog);
+
+  await page.setViewportSize({ width: 402, height: 812 });
+
+  expect(await boxOf(dialog)).toEqual(before);
+  const dimmed = await dialog.evaluate((el) => {
+    const { top, height } = getComputedStyle(el, '::backdrop');
+    return parseFloat(top) + parseFloat(height);
+  });
+  expect(dimmed).toBeGreaterThanOrEqual(874);
+  // The dimmed area is no page to scroll.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(scrollHeight);
+});
+
+test('the field that is typed in stays in view when the pop-up gets small', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
+  const dialog = await editExercise(page);
+  const field = dialog.getByRole('textbox');
+  await field.focus();
+  await report(page, 'resize', { height: 190 });
+
+  const body = await boxOf(dialog.locator('> div').first());
+  const box = await boxOf(field);
+  expect(box.y).toBeGreaterThanOrEqual(body.y);
+  expect(box.bottom).toBeLessThanOrEqual(body.bottom);
 });
 
 test('it fits above the keyboard: what is in it scrolls, its actions stay', async ({ page }) => {
