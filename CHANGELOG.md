@@ -39,6 +39,8 @@ One entry per completed step, newest first.
   caught at first; now all are.
 - An older routines test could fail by chance: it looked at colours while a logged set was still fading in.
   It now waits for that (25 of 25 runs pass; before, 7 of 20).
+- Two more older tests failed once each in full runs, for the same kind of reason (measuring while Home
+  was loading; a page closed before its last change reached the server). They now wait for that too.
 - Browsers in tests have no on-screen keyboard: they report one the way phones do. Your iPhone is where
   the real one is checked.
 - Reviewing the code showed that the explanation of the estimate was set in capitals, which the tests had

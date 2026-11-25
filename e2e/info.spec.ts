@@ -83,6 +83,8 @@ for (const { path, beside, name, title, text, source } of PLACES) {
     await expect(page.getByText(text)).toHaveCount(0);
     await expect(page.getByText(source)).toHaveCount(0);
 
+    // What is still loading would move it between two measurements.
+    await page.waitForLoadState('networkidle');
     // Small, beside what it explains, and still easy to press.
     const target = await info.boundingBox();
     const icon = await info.locator('svg').boundingBox();
