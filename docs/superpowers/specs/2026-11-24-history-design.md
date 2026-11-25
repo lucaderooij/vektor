@@ -74,3 +74,17 @@ next.
 workouts match." with Clear above it. Not loaded: the sentence History had.
 
 No migration, no new dependency.
+
+## Changes after the owner's check (2026-11-25)
+
+The check passed; the owner asked for four changes.
+
+1. **At most three sessions on Home** counts the planned ones too. Those still to do come first; today's
+   latest workouts fill what is left. A fourth planned one is in Start workout's choices.
+2. **Start workout** (or Resume) is always at the bottom of Home, above the navigation bar: fixed there,
+   with notices above it, so that neither scrolling nor a notice moves it.
+3. **Show more** is as wide as the list's text, 24 px under it and 40 px above the end of the page.
+4. **Explanations** (volume on Home, Progress and Totals; RIR and RPE in Settings) are behind a small i
+   beside what they explain, and so is every later one. A dialog, as the connection status has: one way
+   to explain, with room for the source on a small phone. On Progress the totals are still one link;
+   the i lies over it, because a button can't be inside a link.

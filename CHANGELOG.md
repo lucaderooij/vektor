@@ -7,10 +7,15 @@ One entry per completed step, newest first.
 **What changed**
 - **The Workouts tab is gone** (your change). Five tabs: Home, Routines, Exercises, Progress, Settings.
   Finishing or discarding a workout leads to Home. `/workouts` is gone too, without a redirect.
-- **Home lists only today's workouts**, newest first, at most three, under the planned sessions still to
-  do; under them "All history".
+- **Home lists at most three of today's sessions** (your change): those still to do first, then the
+  latest workouts; under them "All history".
+- **Start workout is always at the bottom of Home**, above the navigation bar (your change). Notices go
+  above it and don't move it.
+- **Explanations are behind a small i** (your change), with their source: volume on Home, Progress and
+  Totals, and RIR and RPE in Settings. It is now a rule for every explanation to come.
 - **History** is a page opened from Home. Sort by newest, oldest, longest or most volume; filter by
-  period or date range, routine and exercise, together. "Show more" adds 30 workouts in place.
+  period or date range, routine and exercise, together. "Show more" adds 30 workouts in place; it is
+  as wide as the list, with more space around it (your change).
 - **Back from a workout** leads to where you opened it, with the sort, filter and place as you left them.
 - **Works offline,** over every workout, with what isn't synced yet. The details of the 30 newest
   workouts are on the device (was 20).
@@ -21,14 +26,19 @@ One entry per completed step, newest first.
 **How it was tested**
 - New unit, API and end-to-end tests; the old ones that went through Workouts now go through Home and
   History. The count of tabs in them went from six to five; nothing else was loosened.
-- All local tests pass (Windows): 773 unit and API tests, 492 end-to-end (6 skipped: each is for other
+- All local tests pass (Windows): 775 unit and API tests, 510 end-to-end (6 skipped: each is for other
   devices than the one it skips), with axe in both themes and at 320 px.
 - The whole suite also ran on Linux with one database for all three devices, as CI does: the Dutch tab
   labels keep apart. Three new tests failed there, on what other tests had left; they were fixed and
   passed there on Android and desktop.
-- I broke the app on purpose in 55 places. Five breaks weren't caught at first; now all are.
+- I broke the app on purpose in 76 places. Five breaks weren't caught at first; now all are.
+- A screenshot showed the explanation on Progress cut off and others bold, which the tests had missed.
+  Fixed, and tested now.
 
 **Calls I made (tell me if you want them different)**
+- With three planned sessions still to do, Home lists no finished ones; they are in History. A fourth
+  planned one is in Start workout's choices.
+- An explanation opens in a dialog, as the connection status does.
 - Sort and filter aren't saved: opened from Home again, History starts fresh.
 - Workouts that are equal in the sort are newest first.
 - A routine is listed by its name of now; a deleted one by the name it had, with "(deleted)".
@@ -39,7 +49,8 @@ One entry per completed step, newest first.
   list it.
 
 **What needs attention**
-- **Your check in "Vektor test" is open.**
+- **The first version passed your check on the real iPhone in "Vektor test" (2026-11-25). Your check of
+  the four changes after it is open.**
 - Found while reviewing, and fixed: data the phone saved for the old History would have kept every
   synced change on the device forever.
 - After a rollback the app loads its data from the server once; changes not synced yet are kept.
