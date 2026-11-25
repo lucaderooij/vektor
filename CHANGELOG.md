@@ -28,9 +28,9 @@ One entry per completed step, newest first.
   History. The count of tabs in them went from six to five; nothing else was loosened.
 - All local tests pass (Windows): 775 unit and API tests, 510 end-to-end (6 skipped: each is for other
   devices than the one it skips), with axe in both themes and at 320 px.
-- The whole suite also ran on Linux with one database for all three devices, as CI does: the Dutch tab
-  labels keep apart. Three new tests failed there, on what other tests had left; they were fixed and
-  passed there on Android and desktop.
+- The whole suite also passed on Linux with one database for all three devices, as CI does: the Dutch
+  tab labels keep apart. In an earlier run there three new tests failed, on what other tests had left;
+  they were fixed.
 - I broke the app on purpose in 76 places. Five breaks weren't caught at first; now all are.
 - A screenshot showed the explanation on Progress cut off and others bold, which the tests had missed.
   Fixed, and tested now.
@@ -49,8 +49,8 @@ One entry per completed step, newest first.
   list it.
 
 **What needs attention**
-- **The first version passed your check on the real iPhone in "Vektor test" (2026-11-25). Your check of
-  the four changes after it is open.**
+- **Checked on the real iPhone in "Vektor test" (2026-11-25): passed,** the first version and the four
+  changes after it.
 - Found while reviewing, and fixed: data the phone saved for the old History would have kept every
   synced change on the device forever.
 - After a rollback the app loads its data from the server once; changes not synced yet are kept.

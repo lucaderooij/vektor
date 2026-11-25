@@ -298,7 +298,7 @@ Done when:
 - [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-25).
 - [x] The owner's changes after it: at most three sessions on Home, planned ones included; Start workout
       fixed above the navigation bar; Show more's place; explanations behind an i (end-to-end).
-- [ ] The owner checks those in "Vektor test" on the iPhone.
+- [x] The owner checks those in "Vektor test" on the iPhone: passed (2026-11-25).
 - [ ] Validated, merged and deployed.
 
 Next change: remove the server's paged list (`GET /api/workouts?status=completed`), which only an app
