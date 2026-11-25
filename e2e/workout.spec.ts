@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { startFreeForm } from './start.ts';
+import { settled } from './settled.ts';
 
 const unique = (base: string) => `${base} ${randomUUID().slice(0, 8)}`;
 
@@ -75,6 +76,7 @@ test('logs a full workout and keeps it across a reload', async ({ page, request 
   await expect(page.getByRole('button', { name: /^Set 1.*0 × 8.*no RIR/ })).toBeVisible();
 
   const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+  await settled(page);
   expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
 
   // Reloading resumes the same workout.
@@ -110,7 +112,7 @@ test('logs a full workout and keeps it across a reload', async ({ page, request 
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible();
 });
 
-test('Home offers to resume a workout in progress', async ({ page }) => {
+test('Home offers to resume a workout in progress', async ({ page, request }) => {
   await startWorkout(page);
 
   await page.goto('/');
@@ -123,6 +125,10 @@ test('Home offers to resume a workout in progress', async ({ page }) => {
     .getByRole('button', { name: 'Discard' })
     .click();
   await expect(page).toHaveURL(/:\d+\/$/);
+  // On the server too, before the next test: closing the page could leave it in progress there.
+  await expect
+    .poll(async () => (await (await request.get('/api/workouts/active')).json()) as unknown)
+    .toEqual({ workout: null });
 });
 
 test('finishing a workout without sets offers to discard it', async ({ page }) => {

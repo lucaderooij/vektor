@@ -1,4 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { labelStill, pressStill, showStill } from './still-focus.ts';
+import { useSeenArea } from './useSeenArea.ts';
 
 export interface DialogProps {
   open: boolean;
@@ -34,10 +36,17 @@ export function Dialog({
   const titleId = useId();
   const descriptionId = useId();
 
+  useSeenArea(ref, open);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      showStill(dialog);
+      // Text that scrolls is what Chrome focuses; the (safe) choice comes first.
+      if (document.activeElement === dialog.firstElementChild) {
+        dialog.querySelector('button')?.focus();
+      }
+    }
     if (!open && dialog.open) dialog.close();
     opener.current = returnFocusRef?.current ?? null;
   }, [open, returnFocusRef]);
@@ -58,6 +67,8 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
+      onMouseDown={pressStill}
+      onClick={labelStill}
       onClose={(event) => {
         // From the cleanup above: the dialog is gone, or (StrictMode's remount) open again.
         const dialog = event.currentTarget;
@@ -65,11 +76,12 @@ export function Dialog({
         onClose();
         returnFocusRef?.current?.focus();
       }}
-      // Phones: near the top, so the actions stay above the on-screen keyboard. Wider: centred.
+      // In the middle of the screen, clear of the on-screen keyboard: see app.css.
       // Takes clicks, breaks lines and isn't bold also when opened from something that doesn't.
-      className="pointer-events-auto mx-auto mt-[max(var(--top-inset),16px)] mb-auto w-[min(100vw-32px,400px)] rounded-md border border-line bg-raised p-0 font-normal whitespace-normal text-ink outline-none md:m-auto"
+      className="pointer-events-auto mx-auto w-[min(100vw-32px,400px)] flex-col rounded-md border border-line bg-raised p-0 font-normal whitespace-normal text-ink outline-none open:flex"
     >
-      <div className="flex flex-col gap-2 px-5 pt-5">
+      {/* Scrolls where it doesn't fit; the actions stay. */}
+      <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain p-5">
         <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em] wrap-anywhere">
           {title}
         </h2>
@@ -80,7 +92,7 @@ export function Dialog({
         )}
         {children}
       </div>
-      <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">
+      <div className="flex flex-none flex-wrap justify-end gap-2 border-t border-line px-5 py-3">
         {actions}
       </div>
     </dialog>

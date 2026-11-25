@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
+import { FavouriteRecords } from '../records/FavouriteRecords.tsx';
 import { useToday } from '../routines/useToday.ts';
 import { useSettings } from '../settings/api.ts';
 import { useWorkoutRows } from '../workouts/api.ts';
@@ -8,7 +9,7 @@ import { periodName, spanOf } from '../workouts/period.ts';
 import { totalsIn } from './totals.ts';
 import { TotalsMetrics } from './TotalsMetrics.tsx';
 
-/** How much was trained in the period chosen on the totals page. */
+/** How much was trained in the period chosen on the totals page, and the favourites' records. */
 export function ProgressScreen() {
   const { t, i18n } = useTranslation();
   const today = useToday();
@@ -37,7 +38,13 @@ export function ProgressScreen() {
           {t('progress.loadFailed')}
         </p>
       ) : (
-        <TotalsMetrics period={periodName(totalsPeriod, today, t, i18n.language)} totals={totals} />
+        <>
+          <TotalsMetrics
+            period={periodName(totalsPeriod, today, t, i18n.language)}
+            totals={totals}
+          />
+          <FavouriteRecords />
+        </>
       )}
     </>
   );

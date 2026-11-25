@@ -63,6 +63,26 @@
     "emptyBody": "Completed workouts add up here: their time, number and volume.",
     "loadFailed": "The totals couldn't be loaded."
   },
+  "records": {
+    "title": "Personal records",
+    "heaviest": "Heaviest set",
+    "oneRepMax": "Estimated 1RM",
+    "oneRepMaxShort": "Est. 1RM",
+    "oneRepMaxNote": "The most you could probably lift once, estimated from your best set of 1 to 10 reps: weight ÷ (1.0278 − 0.0278 × reps). The formula is for sets to failure; after a set with reps left the estimate is too low. Exercises you also do with bodyweight alone have none, because their whole load isn't known.",
+    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds et al. (2006), J Strength Cond Res 20(3):584–592.",
+    "bodyweight": "Bodyweight",
+    "dateBodyweight": "{{date}} · bodyweight",
+    "reps_one": "rep",
+    "reps_other": "reps",
+    "favourite": "Favourite {{name}}",
+    "chosen": "{{chosen}} of {{max}} favourites",
+    "choose": "Choose up to {{max}} favourites to see their records here.",
+    "fullTitle": "You have {{max}} favourites",
+    "fullBody": "That is as many as Progress shows. To choose {{name}}, take another one off first.",
+    "emptyTitle": "No records yet",
+    "emptyBody": "The best sets of your completed workouts are listed here, per exercise.",
+    "loadFailed": "The records couldn't be loaded."
+  },
   "volume": {
     "title": "Volume",
     "note": "Volume is weight × reps, added up over all sets; bodyweight counts as 0.",

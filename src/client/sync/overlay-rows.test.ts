@@ -110,8 +110,54 @@ describe('rowOf', () => {
       exerciseCount: 2,
       setCount: 2,
       exerciseIds: [EXERCISE, OTHER],
+      lifts: [
+        { exerciseId: EXERCISE, sets: [[80, 8]] },
+        { exerciseId: OTHER, sets: [[100, 5]] },
+      ],
       volumeKg: 1140,
     });
+  });
+
+  it('says what was lifted: each weight × reps once, lightest first, without sets of 0 reps', () => {
+    const [bench, squat] = done.exercises;
+    if (!bench || !squat) throw new Error('No exercises.');
+    const sets = (pairs: [number, number][]) =>
+      pairs.map(([weightKg, reps], position) => ({
+        id: S3,
+        position,
+        weightKg,
+        reps,
+        rir: position,
+      }));
+
+    const exercises = [
+      {
+        ...bench,
+        sets: sets([
+          [100, 5],
+          [82.5, 12],
+          [100, 5],
+          [82.5, 6],
+          [9.5, 5],
+          [110, 0],
+        ]),
+      },
+      { ...squat, sets: [] },
+      { ...squat, sets: sets([[60, 0]]) },
+    ];
+
+    expect(rowOf({ ...done, exercises }).lifts).toEqual([
+      {
+        exerciseId: EXERCISE,
+        sets: [
+          [9.5, 5],
+          [82.5, 6],
+          [82.5, 12],
+          [100, 5],
+        ],
+      },
+      { exerciseId: OTHER, sets: [] },
+    ]);
   });
 
   it('has the routine by its name then, without an id once it is gone', () => {
@@ -159,6 +205,7 @@ describe('overlayRows', () => {
         exerciseCount: 1,
         setCount: 1,
         exerciseIds: [EXERCISE],
+        lifts: [{ exerciseId: EXERCISE, sets: [[80, 8]] }],
         volumeKg: 640,
       },
       later,

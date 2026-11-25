@@ -32,6 +32,9 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   scrolling, content may go into it. No plain band there (decided 2026-11-23).
 - Notices never move the page: the connection status (offline, unreachable, syncing) is in the
   title row, every other notice in a bar at the bottom (decided 2026-11-23).
+- Every pop-up (dialog) is in the middle of the screen. Only the on-screen keyboard moves it: up, as
+  far as it must, following the keyboard that is there and never a fixed position, and without a jerk:
+  nothing goes against what iOS moves itself (decided 2026-11-25).
 - Explaining information (what a figure or a choice means, with its source) is never shown outright:
   it is behind a small i beside what it explains, pressed to show it (`InfoButton`; decided
   2026-11-25). This holds for all future explanations.
@@ -40,8 +43,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual
   world is a doujin event circle catalogue's structure rendered that way (decided 2026-11-22;
   see PRODUCT.md and DESIGN.md).
-- Future priority order: offline saving → extra functionality → knowledge base → public access
-  → improving backups.
+- Future priority order: offline saving → extra functionality → knowledge base → badge designs
+  (decided 2026-11-25) → public access → improving backups.
 - When the owner makes a decision that should apply going forward, add it to this file.
 
 ## Conventions

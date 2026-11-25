@@ -2,6 +2,75 @@
 
 One entry per completed step, newest first.
 
+## Future 9 — Progress: personal records and favourites (2026-11-25)
+
+**What changed**
+- **Progress shows the records of your favourites**, at most three, under the totals. Tapping them opens
+  all records.
+- **Personal records** is a page for every exercise you have done: its heaviest set, its estimated 1RM,
+  and the most reps with bodyweight alone, each with its date. The star chooses a favourite and takes it
+  off.
+- **The estimated 1RM** has an i with its formula and sources: Brzycki (1993), for sets of at most 10
+  reps (Reynolds et al. 2006, for the bench and leg press). I checked both in the papers themselves.
+- Works offline and counts what isn't synced yet, in kg or lb, English and Dutch.
+- **After your first check (your changes):**
+  - The records on Progress are one row, like the totals, each centred: the record, under it the exercise
+    and the date. Three favourites at most, as you chose.
+  - The stars are in the middle of their rows.
+  - **Every pop-up in the app is in the middle of the screen.** Where the keyboard would cover it, it goes
+    up as far as it must, and back when the keyboard closes. It follows the real keyboard, whatever its
+    height. One that is too tall scrolls inside, and its buttons stay in view.
+  - **No jerk when the keyboard opens or closes** (your video). iOS moves the whole screen to bring a field
+    to the middle of what is visible, also when it is visible already, and differently on a scrolled page.
+    A field in a pop-up now gets focus without that (WebKit's `preventScroll`), so only the pop-up moves:
+    as far as it must, in the keyboard's own 0.3 s.
+  - The search field for adding an exercise doesn't move while you type.
+- **Future 10** now has tiers per badge and a temporary placeholder for their logos; designing the badges
+  is a new Future 14, after the knowledge base (your changes). What came after it moved up by one.
+
+**How to see it**
+- Progress → Personal records. For the pop-ups: any of them, with and without a field.
+
+**How it was tested**
+- All local tests pass (Windows): 820 unit and API tests, 618 end-to-end (6 skipped: each is for other
+  devices than the one it skips), on iPhone, Android and desktop viewports, with axe in both themes and
+  at 320 px.
+- I broke the app on purpose in 56 places, and in 81 more after your changes. Thirteen in all weren't
+  caught at first; now all are.
+- An older routines test could fail by chance: it looked at colours while a logged set was still fading in.
+  It now waits for that (25 of 25 runs pass; before, 7 of 20).
+- Two more older tests failed once each in full runs, for the same kind of reason (measuring while Home
+  was loading; a page closed before its last change reached the server). They now wait for that too.
+- Browsers in tests have no on-screen keyboard: they report one the way phones do. Your iPhone is where
+  the real one is checked.
+- Reviewing the code showed that the explanation of the estimate was set in capitals, which the tests had
+  missed. Fixed, and tested as for every other explanation.
+
+**Calls I made (tell me if you want them different)**
+- A record is the most weight, then the most reps at it. Progress shows that one, or the reps of an
+  exercise you only do with bodyweight.
+- A record you equal later keeps its first date. A set of 0 reps doesn't count, and neither does the
+  workout in progress until it is finished.
+- The estimate leaves out sets over 10 reps. It is of sets to failure: logged reps in reserve aren't added
+  to it, because neither paper covers that, so it can be too low.
+- An exercise you also do with bodyweight alone has no estimate: its whole load isn't known. Change or
+  delete the set when that was a mistake.
+- Choosing a favourite doesn't move its row: the list stays by name.
+- Without a weight a record on Progress says "reps", so "bodyweight" isn't repeated there.
+- The keyboard moves a pop-up only as far as it must, instead of to the middle of what is left.
+- On the iPhone the first press in a pop-up's field puts the caret where it was, not where you press; a
+  second press places it.
+- A fourth favourite opens a message instead of replacing one.
+- An exercise without a record can't be favourited. A favourite whose workouts you delete stays, with "–".
+
+**What needs attention**
+- **Checked on the real iPhone in "Vektor test" (2026-11-25): passed,** the first version and your changes
+  after it.
+- One additive migration (a table for the favourites). It loses no data, and `--rollback` works; after a
+  rollback the favourites aren't shown, and ones not synced yet wait until the new version is back.
+- What the phone loads for History and Progress about doubles, to some 170 kB for a year of training: it
+  now also has the weight and reps of every set, which the records are worked out from on the phone.
+
 ## Clean-up — the server's old History list, and room in CI (2026-11-25)
 
 **What changed**

@@ -50,6 +50,13 @@
       "when": 1795538118606,
       "tag": "0006_totals-period",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795577373488,
+      "tag": "0007_favourite-exercises",
+      "breakpoints": true
     }
   ]
 }

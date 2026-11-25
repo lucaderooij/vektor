@@ -80,10 +80,30 @@ export function workoutDate(
   language: string,
   now: Date = new Date(),
 ): string {
+  return dateIn(startedAt, timezone, language, now, { weekday: 'short' });
+}
+
+/** The same without the weekday: "22 Nov". */
+export function shortDate(
+  startedAt: string,
+  timezone: string,
+  language: string,
+  now: Date = new Date(),
+): string {
+  return dateIn(startedAt, timezone, language, now, {});
+}
+
+function dateIn(
+  startedAt: string,
+  timezone: string,
+  language: string,
+  now: Date,
+  options: Intl.DateTimeFormatOptions,
+): string {
   const date = new Date(startedAt);
   const otherYear = yearIn(date, timezone) !== yearIn(now, timezone);
   return new Intl.DateTimeFormat(displayLocale(language), {
-    weekday: 'short',
+    ...options,
     day: 'numeric',
     month: 'short',
     ...(otherYear ? { year: 'numeric' } : {}),

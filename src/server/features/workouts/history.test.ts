@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { apiErrorSchema } from '../../../shared/api-error.ts';
 import { OWNER_USER_ID } from '../../../shared/owner.ts';
 import { recentWorkoutsSchema, workoutRowsSchema } from '../../../shared/workouts.ts';
+import { rowOf } from '../../../client/sync/overlay.ts';
 import { createApp } from '../../app.ts';
 import { exercises, users, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
@@ -189,6 +190,22 @@ describe('listWorkoutRows', () => {
         exerciseCount: 2,
         setCount: 4,
         exerciseIds: [earlier.exerciseIds[0], earlier.exerciseIds[2]],
+        lifts: [
+          {
+            exerciseId: earlier.exerciseIds[0],
+            sets: [
+              [80, 8],
+              [82.5, 6],
+            ],
+          },
+          {
+            exerciseId: earlier.exerciseIds[2],
+            sets: [
+              [0, 12],
+              [10, 12],
+            ],
+          },
+        ],
         volumeKg: 1255,
       },
       {
@@ -201,6 +218,7 @@ describe('listWorkoutRows', () => {
         exerciseCount: 1,
         setCount: 1,
         exerciseIds: later.exerciseIds,
+        lifts: [{ exerciseId: later.exerciseIds[0], sets: [[20.4117, 10]] }],
         volumeKg: 204.117,
       },
     ]);
@@ -217,6 +235,55 @@ describe('listWorkoutRows', () => {
       [bodyweight.id, 0, 1, bodyweight.exerciseIds],
       [emptied.id, 0, 0, []],
     ]);
+    expect(list[1]?.lifts).toEqual([]);
+  });
+
+  it('says what was lifted: each weight × reps once, lightest first, without sets of 0 reps', async () => {
+    const { exerciseIds } = await lifted('2026-11-24T08:00:00.000Z', [
+      [
+        [100, 5],
+        [82.5, 6],
+        [100, 5],
+        [82.5, 12],
+        [9.5, 5],
+        [110, 0],
+        [82.5, 6],
+      ],
+      [[60, 0]],
+    ]);
+
+    expect((await listWorkoutRows(db, owner))[0]?.lifts).toEqual([
+      {
+        exerciseId: exerciseIds[0],
+        sets: [
+          [9.5, 5],
+          [82.5, 6],
+          [82.5, 12],
+          [100, 5],
+        ],
+      },
+      { exerciseId: exerciseIds[1], sets: [] },
+    ]);
+  });
+
+  it("is the same row that this device makes of the server's workout", async () => {
+    const { id } = await lifted('2026-11-24T08:00:00.000Z', [
+      [
+        [100, 5],
+        [20.4117, 10],
+        [100, 5],
+        [110, 0],
+      ],
+      [],
+      [
+        [0, 12],
+        [0, 8],
+      ],
+    ]);
+    const [whole] = await listCompletedSince(db, owner, new Date('2026-11-24T00:00:00.000Z'));
+    if (whole?.id !== id) throw new Error('The workout is missing.');
+
+    expect(await listWorkoutRows(db, owner)).toEqual([rowOf(whole)]);
   });
 
   it('lists workouts of one moment by their id', async () => {
@@ -245,7 +312,17 @@ describe('listWorkoutRows', () => {
     await finishWorkout(db, owner, id, '2026-11-24T09:00:00.000Z');
 
     expect(await listWorkoutRows(db, owner)).toMatchObject([
-      { exerciseCount: 3, setCount: 3, exerciseIds: [ids[1], ids[0]], volumeKg: 750 },
+      {
+        exerciseCount: 3,
+        setCount: 3,
+        exerciseIds: [ids[1], ids[0]],
+        lifts: [
+          { exerciseId: ids[1], sets: [[50, 5]] },
+          { exerciseId: ids[0], sets: [[50, 5]] },
+          { exerciseId: ids[1], sets: [[50, 5]] },
+        ],
+        volumeKg: 750,
+      },
     ]);
   });
 

@@ -3,6 +3,9 @@ import { z } from 'zod';
 /** Exercise names: trimmed, 1–80 characters (design spec, section 7). */
 export const exerciseNameSchema = z.string().trim().min(1).max(80);
 
+/** How many exercises can be favourites at once: Progress shows their records (the owner). */
+export const MAX_FAVOURITES = 3;
+
 export const createExerciseSchema = z.object({
   id: z.uuid(),
   name: exerciseNameSchema,
@@ -17,6 +20,8 @@ export const exerciseSchema = z.object({
   name: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),
+  /** Only in the list; absent in one saved before Future 9. */
+  favourite: z.boolean().optional(),
 });
 
 export const exerciseListSchema = z.object({ exercises: z.array(exerciseSchema) });

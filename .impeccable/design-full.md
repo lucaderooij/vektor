@@ -303,7 +303,7 @@ Flat. There are no shadows. Depth is tonal and linear: hairline rules separate r
 **The Hairline Rule.** Structure is drawn with 1 px Hairline rules, full-width between rows and sections. No cards, no shadows, no filled panels behind content at rest. The open exercise's violet frame is the single sanctioned exception within a screen, and there is only ever one; app notices over the bottom of the screen are full-width Raised Plum bands opened by a hairline, never boxed panels.
 
 ### Motion
-One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out). Nothing else animates.
+One authored moment: the cell of the set just logged enters with a 180 ms `cubic-bezier(0.16, 1, 0.3, 1)` fade and 4 px rise; reduced motion turns it off. Otherwise only buttons transition their background and filter (150 ms ease-out), and a dialog goes along with the on-screen keyboard (see Dialog). Nothing else animates.
 
 ## Shapes
 
@@ -345,7 +345,7 @@ Quiet, confident, 48 px tall.
 - Inputs are at least 16 px; the caret is orange.
 
 ### Navigation
-- **Tab bar (under 768 px):** full width, top hairline, equal items (under 360 px as wide as their labels need, at least 44 px, so the Dutch ones keep apart) (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Home is also active on History, on a workout and on the workout in progress; Progress on the totals page.
+- **Tab bar (under 768 px):** full width, top hairline, equal items (under 360 px as wide as their labels need, at least 44 px, so the Dutch ones keep apart) (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Home is also active on History, on a workout and on the workout in progress; Progress on the totals page and the records page.
 - **Rail (from 768 px):** 224 px, right hairline, wordmark, 44 px items with icon and 14 px label; the active item gets a 60 % Violet border and a 40 % Violet Dusk tint with 6 px corners.
 - **Back link:** on screens below a tab (an installed iPhone app has no browser back): an 18 px chevron-left and the parent's name in 14 px medium Violet, 44 px tall, sitting just above the screen header on the letter column. A workout's leads to where it was opened (Home or History), as it was left.
 - **Text link:** a 44 px tall Violet underlined link (4 px underline offset) under an empty state, e.g. to Home when no workout is in progress.
@@ -364,7 +364,8 @@ Notices never change the position of anything on the page, and never take a tap 
 
 ### Dialog
 The native modal dialog: up to 400 px wide (16 px margin on phones), 6 px corners, Hairline border, Raised Plum surface, no focus outline on the dialog itself. Title, optional Mist description and an optional body (a form) over a hairline-topped action row; body and actions share the 20 px inset.
-- **Placement:** on phones the dialog sits near the top (16 px, or in the installed app 40 px below the status bar), so its actions stay above the on-screen keyboard; from 768 px it is centred.
+- **Placement:** in the middle of the screen, on every device (the owner, 2026-11-25). Where the on-screen keyboard would cover it, it goes up as far as it must, 16 px above the keyboard, and back when that closes; it follows the keyboard that is there (the visual viewport). It moves and shrinks in the time of iOS's keyboard, 300 ms `cubic-bezier(0.3, 0.8, 0.4, 1)` (measured; at once under reduced motion). A field in a dialog gets focus without iOS moving the whole screen for it (`still-focus.ts`); where iOS does all the same, the dialog goes along: anything against that shows as a jerk. Never over what is at the top: 16 px, or in the installed app 40 px below the status bar. Zooming in moves nothing.
+- **Too tall:** it is no taller than fits; its body scrolls and the actions stay. A list in it scrolls instead of the body. The exercise picker's list stays as tall as with every exercise in it, so that the search field doesn't move while typing.
 - **Focus:** a confirmation focuses the safe choice (Cancel) first; a form dialog focuses its field first. Focus returns to the opener on close, including on WebKit, in the same step that removes the dialog: later, it would take focus from a field already being typed in.
 - **Actions:** right-aligned; a destructive action in a form dialog sits on the left, apart from Cancel and the primary action. After a refusal (e.g. an exercise used in a workout) that action stays disabled for the rest of the dialog, with the refusal message shown in the body.
 
@@ -403,6 +404,14 @@ At /progress, the tab before Settings (column chart icon). Headline "Progress".
 - **Totals:** one link between hairlines (Raised Plum on hover) to the totals page: the Label h2 "Totals · November 2026" (the chosen period by name: "All time", "2026", "Last 30 days") with a Mist chevron right, then four metrics beside each other, 16 px apart: the figure (Cell figure, Ink) with its unit (Meta) and under it the name in Meta: Time, Workouts, Volume, Avg. volume. Where the four don't fit in a row they are two and two. Time in whole hours, or minutes under an hour; a volume from 100 000 (in the unit shown) in thousands ("103k kg"), spoken exactly. Not known yet, or no average: "–".
 - Nothing completed at all: the empty state "No totals yet". Couldn't be loaded: a 15 px Mist sentence between hairlines.
 - Volume has an i, pressed on its own. Nothing is orange.
+- **Personal records:** under the totals and their hairline, one link in the same way (Label h2 "Personal records", Mist chevron), to the records page. The favourites beside each other by name, as the totals are (the owner, 2026-11-25), in one row of equal columns 16 px apart, at most three, each centred in its column (the owner, 2026-11-25): the record, its weight a Cell figure in Ink with the rest in Meta ("100 kg × 5"), or the reps ("15 reps") for an exercise only done with bodyweight; 6 px under it the name (Meta size, Ink, at most two lines) and its date (Meta: "22 Nov", "22 Nov 2025"). Without one: "–". Without favourites: "Choose up to 3 favourites to see their records here." in 15 px Mist.
+
+### Personal records page
+At /records, opened from Progress, whose tab stays active; not in the navigation. Back link "Progress", Headline "Personal records". Nothing is orange.
+- **Columns:** two equal ones and a 32 px one for the stars, 12 px apart. Over them, as Labels: "Heaviest set", "Est. 1RM" with its i, and how many favourites there are ("2/3", spoken as a sentence when it changes).
+- **Rows:** every exercise with a record, and favourites without one, by name, on hairlines (14 px above and below): the name (16 px medium Ink, wrapping), 4 px under it the records, each a Cell figure with the rest in Meta and its date in Meta under it; "–" for none. The most reps with bodyweight alone stand under them ("15 reps", "20 Nov · bodyweight"), or in their place when there is nothing else. The figures are hidden from assistive technology, which hears them as a sentence after the name.
+- **Star:** right, in the middle of its row's height, 20 px in Mist (Ink on hover), filled Violet when the exercise is a favourite; 44 px to press. Choosing one never moves a row. With three chosen another opens a dialog that says so.
+- Nothing yet: the empty state "No records yet". Couldn't be loaded: a 15 px Mist sentence between hairlines.
 
 ### Totals page
 At /totals, opened from Progress, whose tab stays active; not in the navigation. Back link "Progress", Headline "Totals".
@@ -453,7 +462,7 @@ At /routines/:id, with the "‹ Routines" Back link above the Headline (the rout
 - **Do** send every user-facing string through i18n, and give icon-only controls a spoken label.
 - **Do** keep every letter chip on the 20 px column, including inside an inset frame (8 px inset + 1 px border + 11 px padding).
 - **Do** confirm every destructive action in a dialog that focuses Cancel first.
-- **Do** turn the logged-set entrance off under reduced motion; it is the only authored animation.
+- **Do** turn the logged-set entrance off under reduced motion; it is the only authored animation (a dialog following the keyboard is the keyboard's).
 
 ### Don't:
 - **Don't** use cards, drop shadows or filled panels behind content at rest; the open exercise's violet frame is the one exception within a screen, and only one is open at a time (app notices are full-width bands, not panels).
@@ -465,4 +474,4 @@ At /routines/:id, with the "‹ Routines" Back link above the Headline (the rout
 - **Don't** use Alarm Rose for emphasis or decoration; only for destructive actions, inline validation and refusal messages, and an invalid field's border.
 - **Don't** hard-code a colour in a component; a value that differs between Night and Day must be a token in both palettes.
 - **Don't** load fonts or icons from a CDN at runtime.
-- **Don't** animate anything beyond the logged-set entrance and button state transitions.
+- **Don't** animate anything beyond the logged-set entrance, button state transitions and a dialog going along with the keyboard.

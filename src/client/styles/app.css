@@ -96,7 +96,44 @@ body {
   color-scheme: light;
 }
 
+/*
+ * A dialog is in the middle of the screen (the owner, 2026-11-25). Where the on-screen keyboard
+ * would cover it, it goes up as far as it must; it never goes over what is at the top, and is no
+ * taller than fits between. What can be seen comes from useSeenArea.ts; its own height is the 100 %
+ * of a translation, so it needs nothing said about that.
+ *
+ * It moves in the time of iOS's keyboard, along its curve (measured), as iOS says where that ends
+ * when it starts. A field in a dialog doesn't make iOS move the screen (still-focus.ts). Where it
+ * does all the same, the dialog goes along and nothing works against it: that is seen as a jerk.
+ *
+ * Placed from the top: the area for fixed elements loses the status bar's height in the installed
+ * app while the keyboard is there. The backdrop reaches past its end for the same reason.
+ */
+dialog {
+  --top: max(var(--top-inset), 16px);
+  --bottom: min(
+    var(--seen-height, var(--app-height)) - 16px,
+    var(--app-height) - max(env(safe-area-inset-bottom, 0px), 16px)
+  );
+  inset-block: 0 auto;
+  max-height: calc(var(--bottom) - var(--top));
+  translate: 0
+    clamp(
+      var(--seen-top, 0px) + var(--top),
+      var(--app-height) / 2 - 50%,
+      var(--seen-top, 0px) + var(--bottom) - 100%
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transition: 300ms cubic-bezier(0.3, 0.8, 0.4, 1);
+    transition-property: translate, max-height;
+  }
+}
+
 dialog::backdrop {
+  bottom: -100lvh;
   background: rgb(5 3 8 / 0.72);
 }
 

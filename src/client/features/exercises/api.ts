@@ -47,6 +47,14 @@ export function useCreateExercise() {
   });
 }
 
+/** Makes an exercise a favourite, or no longer one; whether there is room is for the screen. */
+export function useSetFavourite() {
+  return useQueuedAction((change: { exerciseId: string; favourite: boolean }) => ({
+    ops: [{ type: 'setFavourite', ...change }],
+    result: undefined,
+  }));
+}
+
 /** Renaming and deleting stay online-only: the server decides whether a name is free or an exercise is used. */
 function useInvalidateExercises() {
   const queryClient = useQueryClient();

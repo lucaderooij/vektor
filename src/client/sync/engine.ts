@@ -44,6 +44,11 @@ export function toRequest(op: Op): Request {
       return { method: 'DELETE', path: `/workouts/${op.workoutId}` };
     case 'createExercise':
       return { method: 'POST', path: '/exercises', body: { id: op.exerciseId, name: op.name } };
+    case 'setFavourite':
+      return {
+        method: op.favourite ? 'PUT' : 'DELETE',
+        path: `/exercises/${op.exerciseId}/favourite`,
+      };
     case 'addWorkoutExercise':
       return {
         method: 'POST',

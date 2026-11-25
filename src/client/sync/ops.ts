@@ -78,6 +78,8 @@ export const opBodySchema = z.discriminatedUnion('type', [
     routineId: id,
     routineExerciseIds: orderExercisesSchema.shape.ids,
   }),
+  /** An exercise becomes a favourite, or no longer is one (Future 9). */
+  z.object({ type: z.literal('setFavourite'), exerciseId: id, favourite: z.boolean() }),
   z.object({ type: z.literal('updateSettings'), patch: settingsPatchSchema }),
   /** The device timezone, saved automatically (Future 3). Quiet: see `isQuiet`. */
   z.object({ type: z.literal('setTimezone'), timezone: timezoneSchema }),

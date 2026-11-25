@@ -7,6 +7,7 @@ import {
   integer,
   numeric,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -48,6 +49,25 @@ export const exercises = pgTable(
     uniqueIndex('exercises_user_name_unique').on(t.userId, sql`lower(${t.name})`),
     check('exercises_name_length', sql`char_length(${t.name}) between 1 and 80`),
     check('exercises_source_valid', sql`${t.source} in ('custom', 'library')`),
+  ],
+);
+
+// The exercises whose records Progress shows (Future 9), at most MAX_FAVOURITES per user. The
+// service checks that the exercise is the user's (a library exercise later has no owner).
+export const favouriteExercises = pgTable(
+  'favourite_exercises',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    exerciseId: uuid('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
+    ...timestamps,
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.exerciseId] }),
+    index('favourite_exercises_exercise_idx').on(t.exerciseId),
   ],
 );
 

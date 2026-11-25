@@ -125,6 +125,28 @@ describe('syncOnce', () => {
     expect(outbox.snapshot()).toMatchObject({ pending: 0, rejected: 1 });
   });
 
+  it('puts and deletes favourites; without a body', async () => {
+    const { outbox, deps, sent, bodies } = setup();
+    await outbox.enqueue(
+      { type: 'setFavourite', exerciseId: EX, favourite: true },
+      { type: 'setFavourite', exerciseId: EX, favourite: false },
+    );
+    await syncOnce(deps);
+    expect(sent).toEqual([`PUT /exercises/${EX}/favourite`, `DELETE /exercises/${EX}/favourite`]);
+    expect(bodies).toEqual([undefined, undefined]);
+  });
+
+  it('reports a favourite the server refuses: three were chosen on another device', async () => {
+    const { outbox, deps } = setup(() => ({
+      kind: 'refused',
+      status: 409,
+      code: 'too_many_favourites',
+    }));
+    await outbox.enqueue({ type: 'setFavourite', exerciseId: EX, favourite: true });
+    await syncOnce(deps);
+    expect(outbox.snapshot()).toMatchObject({ pending: 0, rejected: 1 });
+  });
+
   it('rejects other 4xx and carries on with the next op', async () => {
     const { outbox, deps, sent } = setup((path) =>
       path === '/workouts' ? { kind: 'refused', status: 409, code: 'id_conflict' } : { kind: 'ok' },
