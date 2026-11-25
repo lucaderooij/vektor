@@ -291,6 +291,9 @@ test('the records on Progress are one row, each centred in its third', async ({
       expect(off).toBeLessThanOrEqual(1);
       expect(lines).toBe(3);
     }
+    // They fill the row, however many there are.
+    const whole = await shown.first().locator('..').boundingBox();
+    expect(first.width * cells.length + 16 * (cells.length - 1)).toBeCloseTo(whole?.width ?? 0, 0);
   };
 
   for (const [n, exercise] of three.entries()) {
