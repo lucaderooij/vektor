@@ -6,10 +6,12 @@ import { applySettingsPatch, DEFAULT_SETTINGS, type Settings } from '../../share
 import { volumeLoad } from '../../shared/volume.ts';
 import type {
   LastTime,
+  Lift,
   WorkoutDetail,
   WorkoutExercise,
   WorkoutSummary,
   WorkoutRow,
+  WorkoutSet,
 } from '../../shared/workouts.ts';
 import { opTime, type Op } from './ops.ts';
 
@@ -173,6 +175,18 @@ export function summarize(w: WorkoutDetail): WorkoutSummary {
   };
 }
 
+/** Each weight × reps once, lightest first, without sets of 0 reps. */
+function liftedIn(sets: WorkoutSet[]): Lift['sets'] {
+  const pairs = sets
+    .filter((s) => s.reps > 0)
+    .map((s): Lift['sets'][number] => [s.weightKg, s.reps])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return pairs.filter(([weightKg, reps], n) => {
+    const before = pairs[n - 1];
+    return before?.[0] !== weightKg || before[1] !== reps;
+  });
+}
+
 /** A workout's row, as the server makes it. */
 export function rowOf(w: WorkoutDetail): WorkoutRow {
   return {
@@ -182,6 +196,9 @@ export function rowOf(w: WorkoutDetail): WorkoutRow {
     exerciseIds: [
       ...new Set(w.exercises.filter((e) => e.sets.length > 0).map((e) => e.exerciseId)),
     ],
+    lifts: w.exercises
+      .filter((e) => e.sets.length > 0)
+      .map((e) => ({ exerciseId: e.exerciseId, sets: liftedIn(e.sets) })),
     volumeKg: volumeLoad(w.exercises.flatMap((e) => e.sets)),
   };
 }

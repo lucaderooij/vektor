@@ -1,6 +1,6 @@
 import { and, asc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import type { WorkoutDetail, WorkoutRow } from '../../../shared/workouts.ts';
+import type { Lift, WorkoutDetail, WorkoutRow } from '../../../shared/workouts.ts';
 import { sets, workoutExercises, workouts } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import { ApiProblem } from '../../problem.ts';
@@ -30,7 +30,7 @@ export async function listCompletedSince(
   return details(db, rows);
 }
 
-/** Every completed workout's row, with its volume (shared/volume.ts), oldest first. */
+/** Every completed workout's row, with what was lifted and its volume (shared/volume.ts), oldest first. */
 export async function listWorkoutRows(db: Db, userId: string): Promise<WorkoutRow[]> {
   const done = db
     .select({
@@ -39,6 +39,10 @@ export async function listWorkoutRows(db: Db, userId: string): Promise<WorkoutRo
       position: workoutExercises.position,
       setCount: sql<number>`count(*)`.as('set_count'),
       volumeKg: sql<string>`sum(${sets.weightKg} * ${sets.reps})`.as('volume_kg'),
+      // Sorted too: distinct arrays of numbers come out in order.
+      lifted: sql<Lift['sets']>`coalesce(
+        jsonb_agg(distinct jsonb_build_array(${sets.weightKg}, ${sets.reps}))
+          filter (where ${sets.reps} > 0), '[]')`.as('lifted'),
     })
     .from(workoutExercises)
     .innerJoin(sets, eq(sets.workoutExerciseId, workoutExercises.id))
@@ -53,8 +57,9 @@ export async function listWorkoutRows(db: Db, userId: string): Promise<WorkoutRo
       routineId: workouts.routineId,
       routineName: workouts.routineName,
       setCount: sql<number>`coalesce(sum(${done.setCount}), 0)::int`,
-      exerciseIds: sql<string[] | null>`json_agg(${done.exerciseId} order by ${done.position})
-        filter (where ${done.exerciseId} is not null)`,
+      lifts: sql<Lift[]>`coalesce(
+        json_agg(json_build_object('exerciseId', ${done.exerciseId}, 'sets', ${done.lifted})
+          order by ${done.position}) filter (where ${done.exerciseId} is not null), '[]')`,
       volumeKg: sql<string>`coalesce(sum(${done.volumeKg}), 0)`,
     })
     .from(workouts)
@@ -70,9 +75,10 @@ export async function listWorkoutRows(db: Db, userId: string): Promise<WorkoutRo
     timezone: row.timezone,
     routineId: row.routineId,
     routineName: row.routineName,
-    exerciseCount: row.exerciseIds?.length ?? 0,
+    exerciseCount: row.lifts.length,
     setCount: row.setCount,
-    exerciseIds: [...new Set(row.exerciseIds)],
+    exerciseIds: [...new Set(row.lifts.map((lift) => lift.exerciseId))],
+    lifts: row.lifts,
     volumeKg: Number(row.volumeKg),
   }));
 }
