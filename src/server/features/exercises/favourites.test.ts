@@ -136,6 +136,15 @@ describe('favourites', () => {
     expect(await favourites()).toEqual(['Squat']);
   });
 
+  it("aren't another user's of the same exercise", async () => {
+    const id = await exercise('Squat');
+    await db.insert(favouriteExercises).values({ userId: await otherUser(), exerciseId: id });
+
+    expect((await listExercises(db, owner)).map((e) => [e.name, e.favourite])).toEqual([
+      ['Squat', false],
+    ]);
+  });
+
   it("refuses an exercise that is unknown or another user's", async () => {
     const theirs = await exercise('Squat', await otherUser());
 

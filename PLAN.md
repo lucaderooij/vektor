@@ -2,12 +2,12 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-24):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
+**Status (2026-11-25):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
-editing), Future 5 (routine builder tab), Future 6 (planned workouts) and Future 7 (the Home tab) are built.
-Future 8 (the Progress tab: totals) is being changed as the owner asked after their first check.
-After it: remove the Workouts tab (the owner, 2026-11-24). Next: Future 9, personal records and
-favourites.
+editing), Future 5 (routine builder tab), Future 6 (planned workouts), Future 7 (the Home tab) and
+Future 8 (the Progress tab: totals; Home and History without the Workouts tab) are built. Future 9
+(personal records and favourites) waits for the owner's check in "Vektor test". Next: Future 10,
+badges.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -249,7 +249,7 @@ Done when:
 - [x] Units, English and Dutch; axe in both themes; fits 320 px, the five tabs' labels too.
 - [x] The owner checks it in "Vektor test" on the iPhone (2026-11-24: passed).
 
-### 8. Progress tab: totals
+### 8. Progress tab: totals ✓
 The Progress tab, starting with totals: time spent, completed workouts, completed volume and average
 volume per session, beside each other. Tapping them opens a totals page (not in the navigation bar)
 where the period Progress shows is chosen, or a date range, which Progress never shows (the owner,
@@ -275,7 +275,7 @@ Done when:
       together under 360 px on Linux, which its tests rightly refuse. The owner chose to remove the
       Workouts tab over a fix of the labels (2026-11-24).
 
-### 8b. Home and History, without the Workouts tab
+### 8b. Home and History, without the Workouts tab ✓
 Asked for by the owner on 2026-11-24, after the totals. Home lists only today's workouts, at most three,
 with a subtle "All history" under them; the History page (not in the navigation bar) sorts and filters
 all workouts.
@@ -306,6 +306,22 @@ Afterwards (2026-11-25): the server's paged list (`GET /api/workouts?status=comp
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all
 PRs, where exercises can be favourited and unfavourited.
+
+Design: `docs/superpowers/specs/2026-11-25-future-9-records-design.md`. Plan:
+`docs/superpowers/plans/2026-11-25-future-9-records.md`.
+
+Done when:
+- [x] Progress shows the records of the favourites, at most five, and they open every exercise's, where
+      favourites are chosen and taken off. End-to-end on iPhone, Android and desktop viewports.
+- [x] The heaviest set, the estimated 1RM (with its sources) and the most reps with bodyweight are right
+      (unit tests), also for a workout finished, changed or deleted with the server unreachable, before
+      and after it syncs (end-to-end).
+- [x] A favourite is chosen with the server unreachable, survives reopening the app and syncs; a sixth is
+      refused on the device and on the server, also when two come at once (end-to-end).
+- [x] Opened at Home only, the records are on the device (end-to-end).
+- [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
+- [ ] The owner checks it in "Vektor test" on the iPhone.
+- [ ] Validated, merged and deployed.
 
 ### 10. Progress: badges
 - The Progress tab shows the 3 most recent badges.

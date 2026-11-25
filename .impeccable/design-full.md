@@ -345,7 +345,7 @@ Quiet, confident, 48 px tall.
 - Inputs are at least 16 px; the caret is orange.
 
 ### Navigation
-- **Tab bar (under 768 px):** full width, top hairline, equal items (under 360 px as wide as their labels need, at least 44 px, so the Dutch ones keep apart) (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Home is also active on History, on a workout and on the workout in progress; Progress on the totals page.
+- **Tab bar (under 768 px):** full width, top hairline, equal items (under 360 px as wide as their labels need, at least 44 px, so the Dutch ones keep apart) (20 px icon over 12 px medium label) in Mist; the active tab turns Ink, its icon Violet, and carries a 1 px Violet hairline along its top edge. A tab is active on its own path, its sub-paths, and the screens that belong to it: Home is also active on History, on a workout and on the workout in progress; Progress on the totals page and the records page.
 - **Rail (from 768 px):** 224 px, right hairline, wordmark, 44 px items with icon and 14 px label; the active item gets a 60 % Violet border and a 40 % Violet Dusk tint with 6 px corners.
 - **Back link:** on screens below a tab (an installed iPhone app has no browser back): an 18 px chevron-left and the parent's name in 14 px medium Violet, 44 px tall, sitting just above the screen header on the letter column. A workout's leads to where it was opened (Home or History), as it was left.
 - **Text link:** a 44 px tall Violet underlined link (4 px underline offset) under an empty state, e.g. to Home when no workout is in progress.
@@ -403,6 +403,14 @@ At /progress, the tab before Settings (column chart icon). Headline "Progress".
 - **Totals:** one link between hairlines (Raised Plum on hover) to the totals page: the Label h2 "Totals · November 2026" (the chosen period by name: "All time", "2026", "Last 30 days") with a Mist chevron right, then four metrics beside each other, 16 px apart: the figure (Cell figure, Ink) with its unit (Meta) and under it the name in Meta: Time, Workouts, Volume, Avg. volume. Where the four don't fit in a row they are two and two. Time in whole hours, or minutes under an hour; a volume from 100 000 (in the unit shown) in thousands ("103k kg"), spoken exactly. Not known yet, or no average: "–".
 - Nothing completed at all: the empty state "No totals yet". Couldn't be loaded: a 15 px Mist sentence between hairlines.
 - Volume has an i, pressed on its own. Nothing is orange.
+- **Personal records:** under the totals and their hairline, one link in the same way (Label h2 "Personal records", Mist chevron), to the records page. The favourites by name, 14 px apart, without hairlines: the name (16 px medium Ink, truncated) over its date (Meta: "22 Nov", "22 Nov 2025", "20 Nov · bodyweight"), and right the record, its weight a Cell figure in Ink with the rest in Meta ("100 kg × 5"), or the reps ("15 reps") for an exercise only done with bodyweight. Without one: "–". Without favourites: "Choose up to 5 favourites to see their records here." in 15 px Mist.
+
+### Personal records page
+At /records, opened from Progress, whose tab stays active; not in the navigation. Back link "Progress", Headline "Personal records". Nothing is orange.
+- **Columns:** two equal ones and a 32 px one for the stars, 12 px apart. Over them, as Labels: "Heaviest set", "Est. 1RM" with its i, and how many favourites there are ("2/5", spoken as a sentence when it changes).
+- **Rows:** every exercise with a record, and favourites without one, by name, on hairlines (14 px above and below): the name (16 px medium Ink, wrapping), 4 px under it the records, each a Cell figure with the rest in Meta and its date in Meta under it; "–" for none. The most reps with bodyweight alone stand under them ("15 reps", "20 Nov · bodyweight"), or in their place when there is nothing else. The figures are hidden from assistive technology, which hears them as a sentence after the name.
+- **Star:** right of the name, 20 px in Mist (Ink on hover), filled Violet when the exercise is a favourite; 44 px to press. Choosing one never moves a row. With five chosen another opens a dialog that says so.
+- Nothing yet: the empty state "No records yet". Couldn't be loaded: a 15 px Mist sentence between hairlines.
 
 ### Totals page
 At /totals, opened from Progress, whose tab stays active; not in the navigation. Back link "Progress", Headline "Totals".

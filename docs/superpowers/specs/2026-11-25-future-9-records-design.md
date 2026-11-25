@@ -105,7 +105,7 @@ Pull-up                             15 reps
 < Progress
 Personal records
 -------------------------------------------
-HEAVIEST SET      ESTIMATED 1RM (i)     2/5
+HEAVIEST SET      EST. 1RM (i)          2/5
 -------------------------------------------
 Bench press                               ★
 100 kg × 5        112.5 kg

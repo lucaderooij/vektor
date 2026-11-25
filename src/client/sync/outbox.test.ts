@@ -154,6 +154,20 @@ describe('Outbox', () => {
     ]);
   });
 
+  it('keeps favourites chosen and taken off when the app is reopened', async () => {
+    const store = memoryOpStore();
+    await new Outbox(store).enqueue(
+      { type: 'setFavourite', exerciseId: EX_OLD, favourite: true },
+      { type: 'setFavourite', exerciseId: EX_NEW, favourite: false },
+    );
+    const reopened = new Outbox(store);
+    await reopened.load();
+    expect(reopened.snapshot().ops).toMatchObject([
+      { exerciseId: EX_OLD, favourite: true },
+      { exerciseId: EX_NEW, favourite: false },
+    ]);
+  });
+
   it('replaceExerciseId rewrites pending setFavourite ops too', async () => {
     const outbox = new Outbox(memoryOpStore());
     await outbox.enqueue(

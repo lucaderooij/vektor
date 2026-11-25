@@ -208,6 +208,11 @@ test('favourites are chosen and taken off, five at most, without a row moving', 
   await expect(favourites(page)).toHaveAccessibleName(
     'Personal records Choose up to 5 favourites to see their records here.',
   );
+  await expect(
+    main(page)
+      .getByRole('paragraph', { includeHidden: true })
+      .filter({ hasText: /^Choose up to/ }),
+  ).toBeVisible();
   await favourites(page).click();
 
   const names = six.map(({ name }) => name);
