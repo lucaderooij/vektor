@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { announceOnline } from './online.ts';
 import { GUARD_MS, startFreeForm } from './start.ts';
+import { settled } from './settled.ts';
 
 // Future 4: last time, reordering, and adding to a finished workout.
 
@@ -85,6 +86,7 @@ async function pickExercise(page: Page, name: string) {
 }
 
 async function expectAccessible(page: Page) {
+  await settled(page);
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 }
 

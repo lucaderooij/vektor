@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { settled } from './settled.ts';
 
 // Every pop-up is in the middle of the screen, and the on-screen keyboard pushes it up as far as it
 // must. Browsers under test have no such keyboard, so these tests report one the way phones do: the
@@ -47,14 +48,6 @@ async function report(page: Page, event: 'resize' | 'scroll', viewport: Partial<
     [event, viewport] as const,
   );
   await settled(page);
-}
-
-/** Once nothing moves any more. */
-async function settled(page: Page) {
-  await page.evaluate(async () => {
-    await new Promise(requestAnimationFrame);
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
-  });
 }
 
 type Event = [event: 'resize' | 'scroll', viewport: Partial<Viewport>];

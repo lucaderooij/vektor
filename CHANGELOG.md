@@ -31,11 +31,13 @@ One entry per completed step, newest first.
 - "Vektor test" → Progress → Personal records. For the pop-ups: any of them, with and without a field.
 
 **How it was tested**
-- All local tests pass (Windows): 820 unit and API tests, 570 end-to-end (6 skipped: each is for other
+- All local tests pass (Windows): 820 unit and API tests, 591 end-to-end (6 skipped: each is for other
   devices than the one it skips), on iPhone, Android and desktop viewports, with axe in both themes and
   at 320 px.
-- I broke the app on purpose in 56 places, and in 36 more after your changes. Twelve in all weren't
+- I broke the app on purpose in 56 places, and in 57 more after your changes. Twelve in all weren't
   caught at first; now all are.
+- An older routines test could fail by chance: it looked at colours while a logged set was still fading in.
+  It now waits for that (25 of 25 runs pass; before, 7 of 20).
 - Browsers in tests have no on-screen keyboard: they report one the way phones do. Your iPhone is where
   the real one is checked.
 - Reviewing the code showed that the explanation of the estimate was set in capitals, which the tests had
