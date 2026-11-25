@@ -71,7 +71,7 @@ function Row({ exercise, records, onStar }: RowProps) {
     <li className={`${GRID} gap-y-1 border-t border-line py-3.5`}>
       <span className="col-span-2 text-base font-medium wrap-anywhere text-ink">
         {exercise.name}
-        <span className="sr-only">: {said.join(' ')}</span>
+        {said.length > 0 && <span className="sr-only">: {said.join(' ')}</span>}
       </span>
       {/* Only done with bodyweight, that is the record. */}
       {(heaviest !== null || reps === null) &&
@@ -149,8 +149,10 @@ export function RecordsScreen() {
         <>
           <div className={`${GRID} items-end pb-3`}>
             <span className="label">{t('records.heaviest')}</span>
-            <span className="label flex items-center">
-              <span aria-hidden="true">{t('records.oneRepMaxShort')}</span>
+            <span className="flex h-4 items-center">
+              <span aria-hidden="true" className="label">
+                {t('records.oneRepMaxShort')}
+              </span>
               <span className="sr-only">{t('records.oneRepMax')}</span>
               <InfoButton
                 title={t('records.oneRepMax')}

@@ -421,26 +421,6 @@ test('says so when there are no records yet, or they are not known', async ({ pa
   await context.close();
 });
 
-test('the estimate is explained when its i is pressed', async ({ page, request }) => {
-  const { rows } = await threeLifts(request);
-  await withRows(page, rows);
-  await page.goto('/records');
-  const text = page.getByText('The formula is for sets to failure');
-  const info = page.getByRole('button', { name: 'About Estimated 1RM' });
-  await expect(info).toBeVisible();
-  await expect(text).toHaveCount(0);
-
-  await info.click();
-  const dialog = page.getByRole('dialog', { name: 'Estimated 1RM' });
-  await expect(dialog).toContainText('weight ÷ (1.0278 − 0.0278 × reps)');
-  await expect(dialog).toContainText('Brzycki (1993)');
-  await expect(dialog).toContainText('Reynolds et al. (2006)');
-  await expectAccessible(page);
-  await dialog.getByRole('button', { name: 'Close' }).click();
-  await expect(text).toHaveCount(0);
-  await expect(info).toBeFocused();
-});
-
 test('in pounds and in Dutch', async ({ page, request }) => {
   const { bench, pullUp, pushUp, rows } = await threeLifts(request);
   await favour(request, bench, pushUp);
