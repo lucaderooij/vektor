@@ -63,7 +63,7 @@ for real once the exercise knowledge base exists (a later step).
   starting a workout; and the Progress tab with totals (Future 8): time, workouts, volume and average
   volume per session, of a chosen period, and a totals page for choosing it or a date range; and a
   History page, opened from Home, that sorts and filters all workouts (the Workouts tab is gone); and
-  personal records (Future 9): of up to 5 favourite exercises on Progress, and of every exercise on
+  personal records (Future 9): of up to 3 favourite exercises on Progress, and of every exercise on
   their own page, where favourites are chosen.
 - Later (designed for, not built): badges and charts on the Progress tab, knowledge base, accounts. The navigation has five tabs (Home, Routines, Exercises, Progress, Settings);
   Knowledge needs another place than a sixth.

@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const exerciseNameSchema = z.string().trim().min(1).max(80);
 
 /** How many exercises can be favourites at once: Progress shows their records (the owner). */
-export const MAX_FAVOURITES = 5;
+export const MAX_FAVOURITES = 3;
 
 export const createExerciseSchema = z.object({
   id: z.uuid(),

@@ -304,19 +304,19 @@ Done when:
 Afterwards (2026-11-25): the server's paged list (`GET /api/workouts?status=completed`) is gone.
 
 ### 9. Progress: personal records and favourites
-PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all
+PRs for up to 3 favourited exercises on the Progress tab (5 until the owner's check on 2026-11-25). They are subtly pressable and open all
 PRs, where exercises can be favourited and unfavourited.
 
 Design: `docs/superpowers/specs/2026-11-25-future-9-records-design.md`. Plan:
 `docs/superpowers/plans/2026-11-25-future-9-records.md`.
 
 Done when:
-- [x] Progress shows the records of the favourites, at most five, and they open every exercise's, where
+- [x] Progress shows the records of the favourites, at most three, and they open every exercise's, where
       favourites are chosen and taken off. End-to-end on iPhone, Android and desktop viewports.
 - [x] The heaviest set, the estimated 1RM (with its sources) and the most reps with bodyweight are right
       (unit tests), also for a workout finished, changed or deleted with the server unreachable, before
       and after it syncs (end-to-end).
-- [x] A favourite is chosen with the server unreachable, survives reopening the app and syncs; a sixth is
+- [x] A favourite is chosen with the server unreachable, survives reopening the app and syncs; a fourth is
       refused on the device and on the server, also when two come at once (end-to-end).
 - [x] Opened at Home only, the records are on the device (end-to-end).
 - [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
@@ -326,9 +326,11 @@ Done when:
       keyboard as far as it must (end-to-end, with a reported keyboard).
 - [x] The owner checks those changes in "Vektor test" on the iPhone (2026-11-25: the pop-up jerks when the
       keyboard opens or closes; the records on Progress must be one row).
-- [x] A pop-up doesn't jerk when the keyboard opens or closes (end-to-end, with what the owner's iPhone
-      reports).
-- [ ] The records on Progress are one row (a proposition first).
+- [x] The records on Progress are one row of at most three, each centred; three favourites on the records
+      page and the server too (proposed and chosen by the owner).
+- [x] A pop-up doesn't jerk when the keyboard opens or closes, and is in the middle of the screen unless
+      the keyboard would cover it: iOS doesn't move the screen for its fields (end-to-end; the first fix
+      left Rename routine jerking and moved Edit exercise too high).
 - [ ] The owner checks that in "Vektor test" on the iPhone.
 - [ ] Validated, merged and deployed.
 

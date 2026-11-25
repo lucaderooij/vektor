@@ -5,7 +5,7 @@ One entry per completed step, newest first.
 ## Future 9 — Progress: personal records and favourites (2026-11-25)
 
 **What changed**
-- **Progress shows the records of your favourites**, at most five, under the totals. Tapping them opens
+- **Progress shows the records of your favourites**, at most three, under the totals. Tapping them opens
   all records.
 - **Personal records** is a page for every exercise you have done: its heaviest set, its estimated 1RM,
   and the most reps with bodyweight alone, each with its date. The star chooses a favourite and takes it
@@ -14,15 +14,16 @@ One entry per completed step, newest first.
   reps (Reynolds et al. 2006, for the bench and leg press). I checked both in the papers themselves.
 - Works offline and counts what isn't synced yet, in kg or lb, English and Dutch.
 - **After your first check (your changes):**
-  - The records on Progress are beside each other, like the totals: the record, under it the exercise and
-    the date.
+  - The records on Progress are one row, like the totals, each centred: the record, under it the exercise
+    and the date. Three favourites at most, as you chose.
   - The stars are in the middle of their rows.
   - **Every pop-up in the app is in the middle of the screen.** Where the keyboard would cover it, it goes
     up as far as it must, and back when the keyboard closes. It follows the real keyboard, whatever its
     height. One that is too tall scrolls inside, and its buttons stay in view.
-  - **No jerk when the keyboard opens or closes** (your video). iOS moves the whole screen itself to bring
-    the field to the middle of what is visible. The pop-up moved against that at once, 107 px, and was then
-    carried back. Now it goes along with iOS, and moves in iOS's own time only where that isn't enough.
+  - **No jerk when the keyboard opens or closes** (your video). iOS moves the whole screen to bring a field
+    to the middle of what is visible, also when it is visible already, and differently on a scrolled page.
+    A field in a pop-up now gets focus without that (WebKit's `preventScroll`), so only the pop-up moves:
+    as far as it must, in the keyboard's own 0.3 s.
   - The search field for adding an exercise doesn't move while you type.
 - **Future 10** now has tiers per badge and a temporary placeholder for their logos; designing the badges
   is a new Future 14, after the knowledge base (your changes). What came after it moved up by one.
@@ -53,11 +54,11 @@ One entry per completed step, newest first.
 - An exercise you also do with bodyweight alone has no estimate: its whole load isn't known. Change or
   delete the set when that was a mistake.
 - Choosing a favourite doesn't move its row: the list stays by name.
-- On a phone the records on Progress are three in a row, and four are two and two. Without a weight the
-  figure says "reps", so "bodyweight" isn't repeated there.
-- On the iPhone a pop-up with a field goes as high as iOS itself moves the screen, which can be higher than
-  it must. Holding it lower is what jerked.
-- A sixth favourite opens a message instead of replacing one.
+- Without a weight a record on Progress says "reps", so "bodyweight" isn't repeated there.
+- The keyboard moves a pop-up only as far as it must, instead of to the middle of what is left.
+- On the iPhone the first press in a pop-up's field puts the caret where it was, not where you press; a
+  second press places it.
+- A fourth favourite opens a message instead of replacing one.
 - An exercise without a record can't be favourited. A favourite whose workouts you delete stays, with "–".
 
 **What needs attention**

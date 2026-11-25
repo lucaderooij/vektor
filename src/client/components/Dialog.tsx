@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { labelStill, pressStill, showStill } from './still-focus.ts';
 import { useSeenArea } from './useSeenArea.ts';
 
 export interface DialogProps {
@@ -40,7 +41,7 @@ export function Dialog({
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
-      dialog.showModal();
+      showStill(dialog);
       // Text that scrolls is what Chrome focuses; the (safe) choice comes first.
       if (document.activeElement === dialog.firstElementChild) {
         dialog.querySelector('button')?.focus();
@@ -66,6 +67,8 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
+      onMouseDown={pressStill}
+      onClick={labelStill}
       onClose={(event) => {
         // From the cleanup above: the dialog is gone, or (StrictMode's remount) open again.
         const dialog = event.currentTarget;

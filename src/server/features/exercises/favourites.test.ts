@@ -65,8 +65,8 @@ async function problemOf(promise: Promise<unknown>) {
 }
 
 describe('favourites', () => {
-  it('are five at most', () => {
-    expect(MAX_FAVOURITES).toBe(5);
+  it('are three at most', () => {
+    expect(MAX_FAVOURITES).toBe(3);
   });
 
   it('are said in the list of exercises', async () => {
@@ -93,23 +93,23 @@ describe('favourites', () => {
     expect(await favourites()).toEqual([]);
   });
 
-  it('refuses a sixth, until one is removed', async () => {
+  it('refuses a fourth, until one is removed', async () => {
     const [first] = await full();
-    const sixth = await exercise('Sixth');
+    const fourth = await exercise('Fourth');
 
-    expect(await problemOf(addFavourite(db, owner, sixth))).toEqual([409, 'too_many_favourites']);
-    expect(await favourites()).not.toContain('Sixth');
+    expect(await problemOf(addFavourite(db, owner, fourth))).toEqual([409, 'too_many_favourites']);
+    expect(await favourites()).not.toContain('Fourth');
 
     await removeFavourite(db, owner, first ?? '');
-    await addFavourite(db, owner, sixth);
-    expect(await favourites()).toContain('Sixth');
+    await addFavourite(db, owner, fourth);
+    expect(await favourites()).toContain('Fourth');
   });
 
-  it('accepts one of the five again', async () => {
+  it('accepts one of the three again', async () => {
     const [first] = await full();
 
     expect(await problemOf(addFavourite(db, owner, first ?? ''))).toBeNull();
-    expect(await favourites()).toHaveLength(5);
+    expect(await favourites()).toHaveLength(MAX_FAVOURITES);
   });
 
   it('lets only one through when two come at once for the last place', async () => {
@@ -120,7 +120,7 @@ describe('favourites', () => {
     const results = await Promise.allSettled(ids.map((id) => addFavourite(db, owner, id)));
 
     expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
-    expect(await favourites()).toHaveLength(5);
+    expect(await favourites()).toHaveLength(MAX_FAVOURITES);
   });
 
   it("are the user's own, and so is their number", async () => {
@@ -131,7 +131,7 @@ describe('favourites', () => {
     await addFavourite(db, owner, id);
 
     expect(await favourites()).toEqual(['Squat']);
-    expect(await favourites(other)).toHaveLength(5);
+    expect(await favourites(other)).toHaveLength(MAX_FAVOURITES);
     await removeFavourite(db, other, id);
     expect(await favourites()).toEqual(['Squat']);
   });
@@ -205,13 +205,13 @@ describe('/api/exercises/:id/favourite', () => {
 
   it('answers 404, 409 and 400', async () => {
     await full();
-    const sixth = await exercise('Sixth');
+    const fourth = await exercise('Fourth');
 
     expect(await codeOf(await call('PUT', `/${randomUUID()}/favourite`))).toEqual([
       404,
       'not_found',
     ]);
-    expect(await codeOf(await call('PUT', `/${sixth}/favourite`))).toEqual([
+    expect(await codeOf(await call('PUT', `/${fourth}/favourite`))).toEqual([
       409,
       'too_many_favourites',
     ]);

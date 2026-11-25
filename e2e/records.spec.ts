@@ -193,23 +193,23 @@ test("Progress shows the favourites' records, which open all of them", async ({
   await expect(page).toHaveURL(/\/progress$/);
 });
 
-test('favourites are chosen and taken off, five at most, without a row moving', async ({
+test('favourites are chosen and taken off, three at most, without a row moving', async ({
   page,
   request,
 }) => {
-  const six = [];
-  for (const name of ['A', 'B', 'C', 'D', 'E', 'F']) six.push(await createExercise(request, name));
-  const [first, , , , fifth, sixth] = six;
-  if (!first || !fifth || !sixth) throw new Error('No exercises.');
+  const four = [];
+  for (const name of ['A', 'B', 'C', 'D']) four.push(await createExercise(request, name));
+  const [first, , , fourth] = four;
+  if (!first || !fourth) throw new Error('No exercises.');
   await withRows(page, [
     row(
       '2027-03-01T17:00:00Z',
-      six.map((e) => [e, [50, 5]]),
+      four.map((e) => [e, [50, 5]]),
     ),
   ]);
   await page.goto('/progress');
   await expect(favourites(page)).toHaveAccessibleName(
-    'Personal records Choose up to 5 favourites to see their records here.',
+    'Personal records Choose up to 3 favourites to see their records here.',
   );
   await expect(
     main(page)
@@ -218,32 +218,32 @@ test('favourites are chosen and taken off, five at most, without a row moving', 
   ).toBeVisible();
   await favourites(page).click();
 
-  const names = six.map(({ name }) => name);
+  const names = four.map(({ name }) => name);
   await expect(main(page).getByRole('listitem')).toContainText(names);
-  for (const exercise of [...six.slice(0, 5)].reverse()) {
+  for (const exercise of [...four.slice(0, 3)].reverse()) {
     await star(page, exercise).click();
     await expect(star(page, exercise)).toHaveAttribute('aria-pressed', 'true');
   }
   await expect(main(page).getByRole('listitem')).toContainText(names);
-  await expect(page.getByText('5 of 5 favourites')).toBeAttached();
+  await expect(page.getByText('3 of 3 favourites')).toBeAttached();
 
-  // A sixth says why it can't be, and focus returns to it.
-  await star(page, sixth).click();
-  const dialog = page.getByRole('dialog', { name: 'You have 5 favourites' });
-  await expect(dialog).toContainText(`To choose ${sixth.name}, take another one off first.`);
+  // A fourth says why it can't be, and focus returns to it.
+  await star(page, fourth).click();
+  const dialog = page.getByRole('dialog', { name: 'You have 3 favourites' });
+  await expect(dialog).toContainText(`To choose ${fourth.name}, take another one off first.`);
   await dialog.getByRole('button', { name: 'Close' }).click();
-  await expect(star(page, sixth)).toBeFocused();
-  await expect(star(page, sixth)).toHaveAttribute('aria-pressed', 'false');
+  await expect(star(page, fourth)).toBeFocused();
+  await expect(star(page, fourth)).toHaveAttribute('aria-pressed', 'false');
 
   await star(page, first).click();
   await expect(star(page, first)).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText('4 of 5 favourites')).toBeAttached();
-  await star(page, sixth).click();
-  await expect(star(page, sixth)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('2 of 3 favourites')).toBeAttached();
+  await star(page, fourth).click();
+  await expect(star(page, fourth)).toHaveAttribute('aria-pressed', 'true');
   await expect(main(page).getByRole('listitem')).toContainText(names);
 
   await tab(page, 'Progress').click();
-  const now = six.slice(1);
+  const now = four.slice(1);
   await expect(favourites(page)).toHaveAccessibleName(
     `Personal records ${now.map(({ name }) => `${name}: 50 kg × 5, 1 Mar.`).join(' ')}`,
   );
@@ -253,83 +253,101 @@ test('favourites are chosen and taken off, five at most, without a row moving', 
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('the records on Progress are beside each other, like the totals', async ({
+test('the records on Progress are one row, each centred in its third', async ({
   page,
   request,
 }) => {
-  const five = [];
-  for (const name of ['A', 'B', 'C', 'D', 'E']) five.push(await createExercise(request, name));
+  const three = [];
+  for (const name of ['A', 'B', 'C']) three.push(await createExercise(request, name));
   await page.setViewportSize({ width: 402, height: 800 });
   await withRows(page, [
     row(
       '2027-03-01T17:00:00Z',
-      five.map((e) => [e, [102.5, 5]]),
+      three.map((e) => [e, [102.5, 5]]),
     ),
   ]);
   await page.goto('/progress');
   const shown = main(page).getByRole('region', { name: 'Personal records' }).locator('li');
-  /** The column and the row each is in, from 0; they are all as wide. */
-  const places = async () => {
-    const boxes = await shown.evaluateAll((all) =>
+  /** One row of as many equal columns, and everything in the middle of its column. */
+  const expectRow = async () => {
+    const cells = await shown.evaluateAll((all) =>
       all.map((el) => {
         const { x, y, width } = el.getBoundingClientRect();
-        return { x: Math.round(x), y: Math.round(y), width };
+        const lines = [...el.children].map((child) => {
+          const range = document.createRange();
+          range.selectNodeContents(child);
+          const text = range.getBoundingClientRect();
+          return Math.abs(text.x + text.width / 2 - (x + width / 2));
+        });
+        return { x, y, width, off: Math.max(...lines), lines: lines.length };
       }),
     );
-    const widths = boxes.map(({ width }) => width);
-    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
-    const order = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
-    const columns = order(boxes.map(({ x }) => x));
-    const lines = order(boxes.map(({ y }) => y));
-    return boxes.map(({ x, y }) => `${String(columns.indexOf(x))},${String(lines.indexOf(y))}`);
+    const first = cells[0];
+    if (!first) throw new Error('No records.');
+    for (const [n, { x, y, width, off, lines }] of cells.entries()) {
+      expect(y).toBe(first.y);
+      expect(Math.abs(width - first.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(x - (first.x + n * (first.width + 16)))).toBeLessThanOrEqual(1);
+      expect(off).toBeLessThanOrEqual(1);
+      expect(lines).toBe(3);
+    }
   };
-  const onPhone = [
-    ['0,0'],
-    ['0,0', '1,0'],
-    ['0,0', '1,0', '2,0'],
-    ['0,0', '1,0', '0,1', '1,1'],
-    ['0,0', '1,0', '2,0', '0,1', '1,1'],
-  ];
 
-  for (const [n, exercise] of five.entries()) {
+  for (const [n, exercise] of three.entries()) {
     await favourites(page).click();
     await star(page, exercise).click();
     await tab(page, 'Progress').click();
     await expect(shown).toHaveCount(n + 1);
-    await expect.poll(places).toEqual(onPhone[n]);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(places).toEqual(five.slice(0, n + 1).map((_, c) => `${String(c)},0`));
-    await page.setViewportSize({ width: 402, height: 800 });
+    for (const width of [402, 1280, 320, 402]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectRow();
+    }
   }
-
-  // As the totals: the figure, and under it what it is of, from the same left edge.
-  const figure = await shown.first().getByText('102.5').boundingBox();
-  const name = await shown
-    .first()
-    .getByText(five[0]?.name ?? '')
-    .boundingBox();
-  const total = await main(page)
-    .getByRole('region', { name: /^Totals/ })
-    .getByText('Time', { exact: true })
-    .boundingBox();
-  if (!figure || !name || !total) throw new Error('No layout.');
-  expect(name.y).toBeGreaterThanOrEqual(figure.y + figure.height);
-  expect(Math.abs(name.x - total.x)).toBeLessThanOrEqual(1);
 });
 
-test('the server has five favourites at most, also when two come at once', async ({ request }) => {
-  const six = [];
-  for (const name of ['A', 'B', 'C', 'D', 'E', 'F']) six.push(await createExercise(request, name));
-  await favour(request, ...six.slice(0, 4));
+test('never more than fit: a fourth, while the choices of two devices are not settled', async ({
+  page,
+}) => {
+  const four = ['A', 'B', 'C', 'D'].map((name) => ({
+    id: randomUUID(),
+    name: named(name),
+    createdAt: '2026-11-01T08:00:00Z',
+    updatedAt: '2026-11-01T08:00:00Z',
+    favourite: true,
+  }));
+  await page
+    .context()
+    .route('**/api/exercises', (route) => route.fulfill({ json: { exercises: four } }));
+  await withRows(page, [
+    row(
+      '2027-03-01T17:00:00Z',
+      four.map((e) => [e, [50, 5]]),
+    ),
+  ]);
+  await page.goto('/progress');
+
+  const names = four.slice(0, 3).map(({ name }) => name);
+  await expect(favourites(page)).toHaveAccessibleName(
+    `Personal records ${names.map((name) => `${name}: 50 kg × 5, 1 Mar.`).join(' ')}`,
+  );
+  await expect(
+    main(page).getByRole('region', { name: 'Personal records' }).locator('li'),
+  ).toHaveCount(3);
+});
+
+test('the server has three favourites at most, also when two come at once', async ({ request }) => {
+  const four = [];
+  for (const name of ['A', 'B', 'C', 'D']) four.push(await createExercise(request, name));
+  await favour(request, ...four.slice(0, 2));
 
   const answers = await Promise.all(
-    six.slice(4).map(async ({ id }) => {
+    four.slice(2).map(async ({ id }) => {
       return (await request.put(`/api/exercises/${id}/favourite`)).status();
     }),
   );
 
   expect(answers.sort()).toEqual([204, 409]);
-  expect(await favouriteIds(request)).toHaveLength(5);
+  expect(await favouriteIds(request)).toHaveLength(3);
 });
 
 test('a favourite is chosen with the server unreachable, and syncs', async ({
@@ -516,8 +534,8 @@ for (const theme of ['dark', 'light']) {
     request,
   }) => {
     const long = await createExercise(request, `A ${'weightlifting'.repeat(5)}`);
-    const { bench, pullUp, pushUp, rows } = await threeLifts(request);
-    await favour(request, long, bench, pullUp, pushUp);
+    const { bench, pullUp, rows } = await threeLifts(request);
+    await favour(request, long, bench, pullUp);
     await request.patch('/api/settings', { data: { theme, language: 'nl', weightUnit: 'lb' } });
     await withRows(page, [
       row('2025-09-24T17:00:00Z', [
@@ -570,7 +588,7 @@ for (const theme of ['dark', 'light']) {
     // The estimates are under their label, and the stars under how many there are.
     const estimate = await recordsOf(page, bench).getByText('230.4', { exact: true }).boundingBox();
     expect(Math.abs((estimate?.x ?? 0) - label.x)).toBeLessThanOrEqual(1);
-    const chosen = await page.getByText('4/5', { exact: true }).boundingBox();
+    const chosen = await page.getByText('3/3', { exact: true }).boundingBox();
     const icon = await star(page, bench, 'nl').locator('svg').boundingBox();
     if (!chosen || !icon) throw new Error('No stars.');
     const beside = icon.x + icon.width / 2 - (chosen.x + chosen.width / 2);

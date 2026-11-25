@@ -136,7 +136,7 @@ describe('syncOnce', () => {
     expect(bodies).toEqual([undefined, undefined]);
   });
 
-  it('reports a favourite the server refuses: five were chosen on another device', async () => {
+  it('reports a favourite the server refuses: three were chosen on another device', async () => {
     const { outbox, deps } = setup(() => ({
       kind: 'refused',
       status: 409,

@@ -11,7 +11,7 @@ has it for every exercise. Badges (item 10) and charts (item 11) build on the sa
 
 ## Goals
 
-1. **Progress** shows the records of up to 5 favourited exercises (_owner_).
+1. **Progress** shows the records of up to 3 favourited exercises (_owner_; 5 until 2026-11-25).
 2. They are subtly pressable and open all records (_owner_), where exercises are favourited and
    unfavourited (_owner_).
 3. Works offline and counts changes not synced yet; English and Dutch; kg or lb.
@@ -70,10 +70,10 @@ A record equalled later keeps its first date. The date is the workout's own, as 
   once, lightest first. A row saved on the device by an earlier version has none: until the server
   answers, the records aren't known.
 - Table `favourite_exercises` (`user_id`, `exercise_id`, primary key both; deleted with either).
-- `PUT` and `DELETE /api/exercises/:id/favourite` (204, repeatable). A sixth: 409
+- `PUT` and `DELETE /api/exercises/:id/favourite` (204, repeatable). A fourth: 409
   `too_many_favourites`. `GET /api/exercises` says `favourite`.
 - On the device a change is one op, `setFavourite`, laid over the exercise list and synced like the
-  others; offline too. A favourite refused by the server (five were chosen on another device) is
+  others; offline too. A favourite refused by the server (three were chosen on another device) is
   reported as any refused change.
 - Rollback: the version before ignores the table and the new field.
 
@@ -92,11 +92,11 @@ Bench press    Pull-up        Squat
 -------------------------------------------
 ```
 
-- Beside each other, as the totals (the owner, 2026-11-25, after their first check): on a phone three
-  in a row, four as two and two; one row where that fits.
+- Beside each other, as the totals, in one row of at most three, each centred in its column (the owner,
+  2026-11-25, after their checks; proposed from rendered options of three, four and five).
 - The section is one link to the records, as the totals are. The favourites are by name.
 - The record shown is the heaviest set, or else the bodyweight one (_builder's call_).
-- No favourites: "Choose up to 5 exercises to show here." A favourite without a record (its workouts
+- No favourites: "Choose up to 3 exercises to show here." A favourite without a record (its workouts
   are gone): "–".
 - With no completed workout at all the empty state covers both.
 
@@ -106,7 +106,7 @@ Bench press    Pull-up        Squat
 < Progress
 Personal records
 -------------------------------------------
-HEAVIEST SET      EST. 1RM (i)          2/5
+HEAVIEST SET      EST. 1RM (i)          2/3
 -------------------------------------------
 Bench press
 100 kg × 5        112.5 kg                ★
@@ -123,7 +123,7 @@ Pull-up
 - Not in the navigation; the Progress tab stays the active one.
 - Every exercise with a record, by name, and favourites without one. Favouriting doesn't move a row
   (_builder's call_): nothing jumps from under the finger.
-- **Star:** in the middle of its row's height (the owner), 44 px, spoken "Favourite Bench press", pressed or not; filled violet when on. With five
+- **Star:** in the middle of its row's height (the owner), 44 px, spoken "Favourite Bench press", pressed or not; filled violet when on. With three
   chosen, another star opens a dialog that says so (_builder's call_). That dialog, like every other, is
   in the middle of the screen (the owner; see Dialog in the design record).
 - The date has a year when it isn't this one. The estimate is rounded to 0.1, except from one rep.

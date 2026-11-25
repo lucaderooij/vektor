@@ -8,15 +8,8 @@ import { useRecords } from './api.ts';
 import { recordDate, setFigure, spoken } from './format.ts';
 import { RecordFigure } from './RecordFigure.tsx';
 
-// By how many there are. On a phone three in a row, and four as two and two, as the totals are.
-const COLUMNS = [
-  '',
-  'grid-cols-1',
-  'grid-cols-2',
-  'grid-cols-2 min-[360px]:grid-cols-3',
-  'grid-cols-2 @min-[480px]:grid-cols-4',
-  'grid-cols-2 min-[360px]:grid-cols-3 @min-[480px]:grid-cols-5',
-];
+// One row, however many there are (the owner, 2026-11-25).
+const COLUMNS = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'];
 
 /** The favourites' records on Progress beside each other, by name; opens everything's. */
 export function FavouriteRecords() {
@@ -29,6 +22,8 @@ export function FavouriteRecords() {
   const choose = t('records.choose', { max: MAX_FAVOURITES });
   const rows = exercises
     ?.filter((exercise) => exercise.favourite)
+    // More only while a choice of two devices isn't settled yet.
+    .slice(0, MAX_FAVOURITES)
     .map(({ id, name }: Exercise) => {
       const its = records?.get(id);
       const record = its?.heaviest ?? its?.bodyweight ?? null;
@@ -70,19 +65,18 @@ export function FavouriteRecords() {
           </p>
         )}
         {rows !== undefined && rows.length > 0 && (
-          <div className="@container pt-3.5">
-            <ul aria-hidden="true" className={`grid gap-4 ${COLUMNS[rows.length] ?? ''}`}>
-              {rows.map(({ id, name, figure, date }) => (
-                <li key={id} className="min-w-0">
-                  <RecordFigure figure={figure} />
-                  <div className="mt-1.5 line-clamp-2 text-[13px] wrap-anywhere text-ink">
-                    {name}
-                  </div>
-                  {date !== null && <div className="text-[13px] text-mute">{date}</div>}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul
+            aria-hidden="true"
+            className={`grid gap-4 pt-3.5 text-center ${COLUMNS[rows.length] ?? ''}`}
+          >
+            {rows.map(({ id, name, figure, date }) => (
+              <li key={id} className="min-w-0">
+                <RecordFigure figure={figure} />
+                <div className="mt-1.5 line-clamp-2 text-[13px] wrap-anywhere text-ink">{name}</div>
+                {date !== null && <div className="text-[13px] text-mute">{date}</div>}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </section>

@@ -20,6 +20,8 @@ declare global {
   interface Window {
     /** What the visual viewport is from now on, and the event that says so. */
     report: (event: 'resize' | 'scroll', viewport: Partial<Viewport>) => void;
+    /** Each field that got focus, and whether the screen may move for it. */
+    focused: string[];
   }
 }
 
@@ -145,8 +147,11 @@ test('a pop-up is in the middle of the screen', async ({ page }) => {
   await expectCentred(page, page.getByRole('dialog'));
 });
 
-test('so is one with a field, and one with a whole list in it', async ({ page }) => {
+test('so is one with a field', async ({ page }) => {
   await expectCentred(page, await editExercise(page));
+});
+
+test('so is one with a whole list in it', async ({ page }) => {
   await expectCentred(page, await picker(page));
 });
 
@@ -215,29 +220,156 @@ for (const [name, opening, closing] of [
   });
 }
 
-test('where it must move or shrink, it does so smoothly', async ({ page }) => {
-  await page.setViewportSize(IPHONE);
-  const dialog = await picker(page);
-  const before = await boxOf(dialog);
+/**
+ * As on an iPhone, where a focused field moves the whole screen unless the focus says not to
+ * (preventScroll, WebKit's _zoomToRevealFocusedElement). Remembers for each field that got focus
+ * whether it did.
+ */
+async function asIphone(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false });
+    let still = false;
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const focus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (options) {
+      still = options?.preventScroll === true;
+      focus.call(this, options);
+      still = false;
+    };
+    window.focused = [];
+    document.addEventListener('focusin', ({ target }) => {
+      if (target instanceof HTMLInputElement && target.type === 'text') {
+        window.focused.push(
+          `${target.labels?.[0]?.textContent ?? ''} ${still ? 'still' : 'moves'}`,
+        );
+      }
+    });
+  });
+}
 
-  const there = await placesDuring(page, [['resize', { height: 479 }]]);
-  const after = await boxOf(dialog);
-  expect(after.bottom).toBeLessThan(before.bottom - 200);
-  const back = await placesDuring(page, [['resize', { height: 874 }]]);
-  expect(await boxOf(dialog)).toEqual(before);
+const focusedFields = (page: Page) => page.evaluate(() => window.focused);
 
-  for (const [places, way] of [
-    [there, after.bottom - before.bottom],
-    [back, before.bottom - after.bottom],
-  ] as const) {
-    const bottoms = places.map(({ bottom }) => bottom * Math.sign(way));
-    // Never back, and never far at once.
-    const steps = bottoms.slice(1).map((bottom, n) => bottom - (bottoms[n] ?? 0));
-    expect(Math.min(...steps)).toBeGreaterThanOrEqual(-1);
-    expect(Math.max(...steps)).toBeLessThan(Math.abs(way) * 0.3);
-    expect(Math.abs((places[0]?.bottom ?? 0) - (way < 0 ? before : after).bottom)).toBeLessThan(5);
-  }
+test.describe('on an iPhone a field in a pop-up never moves the screen', () => {
+  test.beforeEach(async ({ page }) => {
+    await asIphone(page);
+  });
+
+  test('when the pop-up opens with it focused', async ({ page }) => {
+    const dialog = await editExercise(page);
+
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    expect(await focusedFields(page)).toEqual(['Name still']);
+  });
+
+  test('when it is pressed', async ({ page }) => {
+    const dialog = await editExercise(page);
+    const field = dialog.getByRole('textbox');
+    const name = await field.inputValue();
+    await dialog.getByRole('button', { name: 'Cancel' }).focus();
+
+    await field.click();
+
+    await expect(field).toBeFocused();
+    expect(await focusedFields(page)).toEqual(['Name still', 'Name still']);
+    await page.keyboard.type('x');
+    expect((await field.inputValue()).length).toBeLessThanOrEqual(name.length + 1);
+    await expect(field).toHaveValue(/x/);
+  });
+
+  test('when its label is pressed', async ({ page }) => {
+    const dialog = await editExercise(page);
+    await dialog.getByRole('button', { name: 'Cancel' }).focus();
+
+    await dialog.getByText('Name', { exact: true }).click();
+
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    expect(await focusedFields(page)).toEqual(['Name still', 'Name still']);
+  });
+
+  test('when one is pressed after another, and its number is ready to be replaced', async ({
+    page,
+  }) => {
+    const id = randomUUID();
+    await page.request.post('/api/routines', {
+      data: { id, name: `Dialogs ${id.slice(0, 8)}` },
+    });
+    const exerciseId = randomUUID();
+    await page.request.post('/api/exercises', {
+      data: { id: exerciseId, name: `Dialogs ${exerciseId.slice(0, 8)}` },
+    });
+    const added = await page.request.post(`/api/routines/${id}/exercises`, {
+      data: {
+        id: randomUUID(),
+        exerciseId,
+        sets: [{ id: randomUUID(), weightKg: 50, reps: 8, rir: null }],
+      },
+    });
+    expect(added.ok()).toBe(true);
+    await page.goto(`/routines/${id}`);
+    await page.getByRole('button', { name: /^Set 1/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit set 1' });
+    const reps = dialog.getByRole('textbox', { name: 'Reps', exact: true });
+    await reps.click();
+    await expect(reps).toBeFocused();
+    await page.keyboard.type('12');
+    await expect(reps).toHaveValue('12');
+    await dialog.getByRole('textbox', { name: /^Weight/ }).click();
+
+    expect(await focusedFields(page)).toEqual(['kg still', 'Reps still', 'kg still']);
+  });
+
+  test('and a press in the field that has focus still places the caret', async ({ page }) => {
+    const dialog = await editExercise(page);
+    const left = await dialog.getByRole('textbox').evaluate((field: HTMLInputElement) => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      return field.dispatchEvent(event);
+    });
+    expect(left).toBe(true);
+  });
 });
+
+test('elsewhere a press in a field places the caret, as ever', async ({ page }) => {
+  const dialog = await editExercise(page);
+  await dialog.getByRole('button', { name: 'Cancel' }).focus();
+  const left = await dialog.getByRole('textbox').evaluate((field) => {
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    return field.dispatchEvent(event);
+  });
+  expect(left).toBe(true);
+});
+
+for (const [what, open, step] of [
+  // Over all of the keyboard's time, so slower than the keyboard.
+  ['move', editExercise, 0.3 * 90],
+  // As fast as the keyboard (395 px, a quarter of it in the first 20 ms) and no faster.
+  ['shrink', picker, 0.25 * 395],
+] as const) {
+  test(`where it must ${what}, it does so smoothly`, async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    const dialog = await open(page);
+    const before = await boxOf(dialog);
+
+    const there = await placesDuring(page, [['resize', { height: 479 }]]);
+    const after = await boxOf(dialog);
+    expect(after.bottom).toBeLessThan(before.bottom - 80);
+    const back = await placesDuring(page, [['resize', { height: 874 }]]);
+    expect(await boxOf(dialog)).toEqual(before);
+
+    for (const [places, way] of [
+      [there, after.bottom - before.bottom],
+      [back, before.bottom - after.bottom],
+    ] as const) {
+      const bottoms = places.map(({ bottom }) => bottom * Math.sign(way));
+      // Never back, and never far at once.
+      const steps = bottoms.slice(1).map((bottom, n) => bottom - (bottoms[n] ?? 0));
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(-1);
+      expect(Math.max(...steps)).toBeLessThan(step);
+      expect(Math.abs((places[0]?.bottom ?? 0) - (way < 0 ? before : after).bottom)).toBeLessThan(
+        5,
+      );
+    }
+  });
+}
 
 test('with less motion it is there at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

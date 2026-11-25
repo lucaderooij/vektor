@@ -210,7 +210,7 @@ with proper status codes. All input validated with the shared Zod schemas.
 
 - `GET /api/health`
 - `GET /api/exercises` · `POST /api/exercises` · `PATCH /api/exercises/:id` · `DELETE /api/exercises/:id`
-- Future 9: `PUT` · `DELETE /api/exercises/:id/favourite` (at most 5 per user: 409 `too_many_favourites`); the exercise list says `favourite`, and the workout rows what was lifted (`lifts`)
+- Future 9: `PUT` · `DELETE /api/exercises/:id/favourite` (at most 3 per user: 409 `too_many_favourites`); the exercise list says `favourite`, and the workout rows what was lifted (`lifts`)
 - `POST /api/workouts` (start) · `GET /api/workouts/active` · `GET /api/workouts/rows` (a short row per completed workout; until 2026-11-25 the paginated `GET /api/workouts?status=completed`) · `GET /api/workouts/:id` (with exercises and sets) · `PATCH /api/workouts/:id` (finish) · `DELETE /api/workouts/:id`
 - `POST /api/workouts/:id/exercises` · `DELETE /api/workouts/:id/exercises/:weId`
 - `GET /api/workouts/last-times` (per exercise, the sets of the newest completed workout with it) · `PUT /api/workouts/:id/exercise-order` (`{ ids }`; unknown ids ignored, exercises not named keep their place) (Future 4)
