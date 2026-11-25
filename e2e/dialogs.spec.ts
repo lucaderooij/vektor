@@ -429,8 +429,9 @@ test('the field that is typed in stays in view when the pop-up gets small', asyn
 
   const body = await boxOf(dialog.locator('> div').first());
   const box = await boxOf(field);
-  expect(box.y).toBeGreaterThanOrEqual(body.y);
-  expect(box.bottom).toBeLessThanOrEqual(body.bottom);
+  // With its 1 px focus ring.
+  expect(box.y - 1).toBeGreaterThanOrEqual(body.y);
+  expect(box.bottom + 1).toBeLessThanOrEqual(body.bottom);
 });
 
 test('it fits above the keyboard: what is in it scrolls, its actions stay', async ({ page }) => {

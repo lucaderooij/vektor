@@ -59,5 +59,7 @@ function keepInView(body: Element) {
   if (!field || field === body || !body.contains(field)) return;
   const space = body.getBoundingClientRect();
   const { top, bottom } = field.getBoundingClientRect();
-  if (bottom > space.bottom) body.scrollTop += Math.min(bottom - space.bottom, top - space.top);
+  // With its focus ring, and whole: a scroll position may be rounded down.
+  const under = Math.ceil(bottom + 2 - space.bottom);
+  if (under > 0) body.scrollTop += Math.min(under, Math.floor(top - 2 - space.top));
 }
