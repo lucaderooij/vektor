@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { compress } from 'hono/compress';
 import { apiError } from '../shared/api-error.ts';
 import { OWNER_USER_ID } from '../shared/owner.ts';
 import { mountClient } from './client.ts';
@@ -45,6 +46,11 @@ function createApi(db: Db): Hono<ApiEnv> {
 
 export function createApp(options: AppOptions): Hono {
   const app = new Hono();
+
+  // gzip for clients that accept it (every browser); Tailscale's proxy passes responses as they are.
+  // Not for files that are compressed already (fonts, images), ranges, or files under 1 kB (JSON has
+  // no length beforehand, so a small answer is gzipped too: some 20 bytes more, nothing to notice).
+  app.use('*', compress());
 
   app.route('/api', createApi(options.db));
   app.all('/api', (c) => c.json(notFound(), 404));

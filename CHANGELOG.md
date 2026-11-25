@@ -2,6 +2,36 @@
 
 One entry per completed step, newest first.
 
+## Clean-up — the server compresses what it sends (2026-11-26)
+
+**What changed**
+- The server gzips what it sends to a browser that accepts it (every browser does): the app's files and
+  every answer of the API. The app's files are about a third of what they were, 718 kB to 233 kB, on
+  every update and first install; a year of History and Progress some 170 kB to about 17 kB.
+- Fonts and images are sent as they are: they are compressed already. A client that accepts no
+  compression gets the same bytes as before.
+
+**How to see it**
+- Nothing looks different. An update of the app downloads faster, mostly on mobile data.
+
+**How it was tested**
+- New API tests: JSON, scripts and the app shell are gzipped to the same content; the cache headers stay;
+  fonts, ranges and answers without a body are left alone; without `Accept-Encoding` nothing changes.
+- All local tests pass (Windows): 828 unit and API tests, 618 end-to-end (6 skipped: each is for other
+  devices than the one it skips), all through the compressing server.
+
+**Calls I made (tell me if you want them different)**
+- gzip, not Brotli: Brotli is somewhat smaller, but Hono's own compression has only gzip, and Brotli would
+  need a new dependency or the files compressed in the build. Not worth it for one user over Tailscale.
+- Small API answers are gzipped too, some 20 bytes more for one under 1 kB: the server can't know their
+  size beforehand.
+
+**What needs attention**
+- Not visible, so there was no check in "Vektor test".
+- Checked on this PC, not through Tailscale: the tailnet address can't be reached from here (Future 17),
+  not even from Tailscale's own container. Its proxy is Go's standard one, which passes the browser's
+  `Accept-Encoding` and the answer on unchanged, so the phone should get the same.
+
 ## Future 9 — Progress: personal records and favourites (2026-11-25)
 
 **What changed**
