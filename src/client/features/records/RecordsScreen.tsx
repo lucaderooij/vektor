@@ -150,7 +150,8 @@ export function RecordsScreen() {
           <div className={`${GRID} items-end pb-3`}>
             <span className="label">{t('records.heaviest')}</span>
             <span className="label flex items-center">
-              <span>{t('records.oneRepMax')}</span>
+              <span aria-hidden="true">{t('records.oneRepMaxShort')}</span>
+              <span className="sr-only">{t('records.oneRepMax')}</span>
               <InfoButton
                 title={t('records.oneRepMax')}
                 body={t('records.oneRepMaxNote')}

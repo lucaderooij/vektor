@@ -69,7 +69,9 @@ export function FavouriteRecords() {
                   <span className="truncate text-base font-medium text-ink">{name}</span>
                   {date !== null && <span className="text-[13px] text-mute">{date}</span>}
                 </span>
-                <RecordFigure figure={figure} />
+                <span className="flex-none">
+                  <RecordFigure figure={figure} />
+                </span>
               </li>
             ))}
           </ul>
