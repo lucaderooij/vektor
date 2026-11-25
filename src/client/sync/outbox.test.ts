@@ -154,6 +154,19 @@ describe('Outbox', () => {
     ]);
   });
 
+  it('replaceExerciseId rewrites pending setFavourite ops too', async () => {
+    const outbox = new Outbox(memoryOpStore());
+    await outbox.enqueue(
+      { type: 'setFavourite', exerciseId: EX_OLD, favourite: true },
+      { type: 'setFavourite', exerciseId: W, favourite: false },
+    );
+    await outbox.replaceExerciseId(EX_OLD, EX_NEW);
+    expect(outbox.snapshot().ops).toMatchObject([
+      { type: 'setFavourite', exerciseId: EX_NEW, favourite: true },
+      { type: 'setFavourite', exerciseId: W, favourite: false },
+    ]);
+  });
+
   it('snapshot keeps its identity when nothing changed', async () => {
     const outbox = new Outbox(memoryOpStore());
     await outbox.enqueue(start);

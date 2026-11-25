@@ -116,6 +116,7 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
           : e,
       );
     case 'createExercise':
+    case 'setFavourite':
     case 'createRoutine':
     case 'updateRoutine':
     case 'deleteRoutine':
@@ -332,11 +333,13 @@ function compareNames(a: { name: string }, b: { name: string }): number {
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
 
-/** The exercise list with exercises created on this device. */
+/** The exercise list with exercises created and favourites changed on this device. */
 export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exercise[] | undefined {
   if (list === undefined) return undefined;
   const added: Exercise[] = [];
+  const favourites = new Map<string, boolean>();
   for (const op of live(ops)) {
+    if (op.type === 'setFavourite') favourites.set(op.exerciseId, op.favourite);
     if (op.type !== 'createExercise') continue;
     if (list.some((e) => e.id === op.exerciseId) || added.some((e) => e.id === op.exerciseId)) {
       continue;
@@ -344,7 +347,12 @@ export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exerc
     const at = opTime(op);
     added.push({ id: op.exerciseId, name: op.name, createdAt: at, updatedAt: at });
   }
-  return added.length === 0 ? list : [...list, ...added].sort(compareNames);
+  const all = added.length === 0 ? list : [...list, ...added].sort(compareNames);
+  if (favourites.size === 0) return all;
+  return all.map((e) => {
+    const favourite = favourites.get(e.id);
+    return favourite === undefined ? e : { ...e, favourite };
+  });
 }
 
 function applyRoutineOp(list: Routine[], op: Op): Routine[] {

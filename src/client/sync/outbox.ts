@@ -9,6 +9,12 @@ export interface OutboxSnapshot {
   rejected: number;
 }
 
+/** Ops that name an exercise they didn't make. */
+const usesExercise = (op: Op) =>
+  op.type === 'addWorkoutExercise' ||
+  op.type === 'addRoutineExercise' ||
+  op.type === 'setFavourite';
+
 /**
  * The changes made on this device, persisted one record per op. Every change is written to
  * the store before anyone is told about it, so a change the screen shows survives the app
@@ -66,20 +72,11 @@ export class Outbox {
     return this.#ops.find((op) => op.opId === opId)?.serverErrors ?? 0;
   }
 
-  /** After an exercise create turned out to exist already: point later adds at the real one. */
+  /** After an exercise create turned out to exist already: point later ops at the real one. */
   async replaceExerciseId(fromId: string, toId: string): Promise<void> {
-    const targets = this.#ops.filter(
-      (op) =>
-        op.status === 'pending' &&
-        (op.type === 'addWorkoutExercise' || op.type === 'addRoutineExercise') &&
-        op.exerciseId === fromId,
-    );
-    for (const op of targets) {
-      await this.#update(op.opId, (o) =>
-        o.type === 'addWorkoutExercise' || o.type === 'addRoutineExercise'
-          ? { ...o, exerciseId: toId }
-          : o,
-      );
+    for (const op of this.#ops) {
+      if (op.status !== 'pending' || !usesExercise(op) || op.exerciseId !== fromId) continue;
+      await this.#update(op.opId, (o) => (usesExercise(o) ? { ...o, exerciseId: toId } : o));
     }
   }
 

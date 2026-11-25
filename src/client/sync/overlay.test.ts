@@ -394,6 +394,47 @@ describe('overlayExercises', () => {
     ).toHaveLength(1);
   });
 
+  it('makes exercises favourites, also one created here, and not any more', () => {
+    const list = [
+      { ...exercise(EX1, 'Bench'), favourite: true },
+      { ...exercise(EX2, 'Squat'), favourite: false },
+    ];
+    const EX3 = '00000000-0000-4000-8000-0000000000e3';
+    const changes = ops(
+      { type: 'createExercise', exerciseId: EX3, name: 'Row' },
+      { type: 'setFavourite', exerciseId: EX3, favourite: true },
+      { type: 'setFavourite', exerciseId: EX2, favourite: true },
+      { type: 'setFavourite', exerciseId: EX1, favourite: false },
+      { type: 'setFavourite', exerciseId: EX2, favourite: false },
+      { type: 'setFavourite', exerciseId: EX2, favourite: true },
+    );
+
+    expect(overlayExercises(list, changes)?.map((e) => [e.name, e.favourite])).toEqual([
+      ['Bench', false],
+      ['Row', true],
+      ['Squat', true],
+    ]);
+    // Shared cached objects are never changed.
+    expect(list[0]?.favourite).toBe(true);
+  });
+
+  it('leaves a favourite as the server has it when the change was refused', () => {
+    const list = [{ ...exercise(EX1, 'Bench'), favourite: false }];
+    const refused = ops({ type: 'setFavourite', exerciseId: EX1, favourite: true }).map(
+      (op): Op => ({ ...op, status: 'rejected' }),
+    );
+
+    expect(overlayExercises(list, refused)).toBe(list);
+  });
+
+  it('is the list itself when a change is of an exercise it has not got', () => {
+    const list = [exercise(EX1, 'Bench')];
+
+    expect(
+      overlayExercises(list, ops({ type: 'setFavourite', exerciseId: EX2, favourite: true })),
+    ).toEqual(list);
+  });
+
   it('stays unknown when nothing is cached', () => {
     expect(
       overlayExercises(undefined, ops({ type: 'createExercise', exerciseId: EX1, name: 'Bench' })),
