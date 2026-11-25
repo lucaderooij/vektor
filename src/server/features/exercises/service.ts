@@ -4,7 +4,7 @@ import {
   type CreateExercise,
   type Exercise,
 } from '../../../shared/exercises.ts';
-import { exercises } from '../../db/schema.ts';
+import { exercises, favouriteExercises } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import {
   ApiProblem,
@@ -29,7 +29,7 @@ function toExercise(row: Row): Exercise {
 const nameTaken = () =>
   new ApiProblem(409, 'name_taken', 'An exercise with this name already exists.');
 
-async function findOwned(db: Db, userId: string, id: string): Promise<Row> {
+export async function findOwned(db: Db, userId: string, id: string): Promise<Row> {
   const [row] = await db
     .select()
     .from(exercises)
@@ -54,11 +54,18 @@ async function assertNameFree(db: Db, userId: string, name: string, exceptId?: s
 
 export async function listExercises(db: Db, userId: string): Promise<Exercise[]> {
   const rows = await db
-    .select()
+    .select({ exercise: exercises, favouriteOf: favouriteExercises.userId })
     .from(exercises)
+    .leftJoin(
+      favouriteExercises,
+      and(eq(favouriteExercises.exerciseId, exercises.id), eq(favouriteExercises.userId, userId)),
+    )
     .where(and(eq(exercises.userId, userId), isNull(exercises.archivedAt)))
     .orderBy(asc(sql`lower(${exercises.name})`), asc(exercises.name));
-  return rows.map(toExercise);
+  return rows.map(({ exercise, favouriteOf }) => ({
+    ...toExercise(exercise),
+    favourite: favouriteOf !== null,
+  }));
 }
 
 /** The exercise with this id, when it is the user's; an id in use by someone else is refused. */
