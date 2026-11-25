@@ -271,7 +271,7 @@ Done when:
 - [x] Opened at Home only, the totals are on the device (end-to-end).
 - [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
 - [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-24).
-- [ ] Validated, merged and deployed, together with the next part: six Dutch tab labels are too close
+- [x] Validated, merged and deployed (2026-11-25), together with the next part: six Dutch tab labels are too close
       together under 360 px on Linux, which its tests rightly refuse. The owner chose to remove the
       Workouts tab over a fix of the labels (2026-11-24).
 
@@ -299,10 +299,9 @@ Done when:
 - [x] The owner's changes after it: at most three sessions on Home, planned ones included; Start workout
       fixed above the navigation bar; Show more's place; explanations behind an i (end-to-end).
 - [x] The owner checks those in "Vektor test" on the iPhone: passed (2026-11-25).
-- [ ] Validated, merged and deployed.
+- [x] Validated, merged and deployed (2026-11-25).
 
-Next change: remove the server's paged list (`GET /api/workouts?status=completed`), which only an app
-from before this still asks for.
+Afterwards (2026-11-25): the server's paged list (`GET /api/workouts?status=completed`) is gone.
 
 ### 9. Progress: personal records and favourites
 PRs for up to 5 favourited exercises on the Progress tab. They are subtly pressable and open all
