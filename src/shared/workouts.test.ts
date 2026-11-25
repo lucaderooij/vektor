@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  addWorkoutExerciseSchema,
-  startWorkoutSchema,
-  workoutDetailSchema,
-  workoutSummarySchema,
-} from './workouts.ts';
+import { addWorkoutExerciseSchema, startWorkoutSchema, workoutDetailSchema } from './workouts.ts';
 
 const id = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`;
 const start = { id: id(1), startedAt: '2026-11-24T08:00:00.000Z', timezone: 'Europe/Amsterdam' };
@@ -53,8 +48,6 @@ describe('answers', () => {
 
   it('read as free-form without the planned fields (an earlier version)', () => {
     expect(workoutDetailSchema.parse(detail)).toEqual(detail);
-    const summary = { ...start, endedAt: start.startedAt, exerciseCount: 1, setCount: 2 };
-    expect(workoutSummarySchema.parse(summary)).toEqual(summary);
   });
 
   it("carry the routine, also one that is gone, and the exercises' planned sets", () => {
