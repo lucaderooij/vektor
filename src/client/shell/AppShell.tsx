@@ -29,7 +29,12 @@ const tabs: Tab[] = [
   },
   { to: '/routines', labelKey: 'nav.routines', Icon: CalendarDays },
   { to: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
-  { to: '/progress', labelKey: 'nav.progress', Icon: ChartNoAxesColumn, also: /^\/totals$/ },
+  {
+    to: '/progress',
+    labelKey: 'nav.progress',
+    Icon: ChartNoAxesColumn,
+    also: /^\/(totals|records)$/,
+  },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];
 
