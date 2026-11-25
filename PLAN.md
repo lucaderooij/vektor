@@ -5,9 +5,8 @@ Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/sp
 **Status (2026-11-25):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
 editing), Future 5 (routine builder tab), Future 6 (planned workouts), Future 7 (the Home tab) and
-Future 8 (the Progress tab: totals; Home and History without the Workouts tab) are built. Future 9
-(personal records and favourites) waits for the owner's check in "Vektor test". Next: Future 10,
-badges.
+Future 8 (the Progress tab: totals; Home and History without the Workouts tab) and Future 9 (personal
+records and favourites) are built. Next: Future 10, badges.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -303,7 +302,7 @@ Done when:
 
 Afterwards (2026-11-25): the server's paged list (`GET /api/workouts?status=completed`) is gone.
 
-### 9. Progress: personal records and favourites
+### 9. Progress: personal records and favourites ✓
 PRs for up to 3 favourited exercises on the Progress tab (5 until the owner's check on 2026-11-25). They are subtly pressable and open all
 PRs, where exercises can be favourited and unfavourited.
 
@@ -331,8 +330,8 @@ Done when:
 - [x] A pop-up doesn't jerk when the keyboard opens or closes, and is in the middle of the screen unless
       the keyboard would cover it: iOS doesn't move the screen for its fields (end-to-end; the first fix
       left Rename routine jerking and moved Edit exercise too high).
-- [ ] The owner checks that in "Vektor test" on the iPhone.
-- [ ] Validated, merged and deployed.
+- [x] The owner checks that in "Vektor test" on the iPhone: passed (2026-11-25).
+- [x] Validated, merged and deployed (2026-11-25).
 
 ### 10. Progress: badges
 - The Progress tab shows the 3 most recent badges.

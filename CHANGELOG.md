@@ -29,7 +29,7 @@ One entry per completed step, newest first.
   is a new Future 14, after the knowledge base (your changes). What came after it moved up by one.
 
 **How to see it**
-- "Vektor test" → Progress → Personal records. For the pop-ups: any of them, with and without a field.
+- Progress → Personal records. For the pop-ups: any of them, with and without a field.
 
 **How it was tested**
 - All local tests pass (Windows): 820 unit and API tests, 618 end-to-end (6 skipped: each is for other
@@ -64,7 +64,8 @@ One entry per completed step, newest first.
 - An exercise without a record can't be favourited. A favourite whose workouts you delete stays, with "–".
 
 **What needs attention**
-- **Your check of your changes in "Vektor test"** comes first; then it is validated, merged and deployed.
+- **Checked on the real iPhone in "Vektor test" (2026-11-25): passed,** the first version and your changes
+  after it.
 - One additive migration (a table for the favourites). It loses no data, and `--rollback` works; after a
   rollback the favourites aren't shown, and ones not synced yet wait until the new version is back.
 - What the phone loads for History and Progress about doubles, to some 170 kB for a year of training: it
