@@ -33,7 +33,7 @@ const tabs: Tab[] = [
     to: '/progress',
     labelKey: 'nav.progress',
     Icon: ChartNoAxesColumn,
-    also: /^\/(totals|records)$/,
+    also: /^\/(totals|records|badges)$/,
   },
   { to: '/settings', labelKey: 'nav.settings', Icon: Settings },
 ];

@@ -43,9 +43,11 @@ export const STRONGER_STEPS = [0.1, 0.25, 0.5, 1];
 /** Adds up an amount, and where each tier was reached. */
 class Counter {
   amount = 0;
+  readonly tiers: number[];
   readonly reached: (Reached | null)[];
 
-  constructor(readonly tiers: number[]) {
+  constructor(tiers: number[]) {
+    this.tiers = tiers;
     this.reached = tiers.map(() => null);
   }
 
