@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from '@tanstack/react-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   isReminderDue,
@@ -22,29 +22,48 @@ import { settingsQuery, useSettings, useUpdateSettings } from '../settings/api.t
 import { useActiveWorkout } from '../workouts/api.ts';
 import { useBodyEntries } from './api.ts';
 import { bodyEntriesQuery } from './queries.ts';
+import { remindersFor, type ReminderEvent } from './reminder-events.ts';
 import { buildAddBodyEntry } from './entries.ts';
 import { BODY_START, BODY_STEPS } from './format.ts';
 
 const KINDS: BodyKind[] = ['weight', 'bodyFat'];
 
-/** True while the user is somewhere a reminder mustn't interrupt, or another pop-up is open. */
-const isBusy = (pathname: string) =>
-  pathname === '/workout' || document.querySelector('dialog[open]') !== null;
+/** True while another pop-up is open, or (but as a started workout opens) a workout is on screen. */
+const isBusy = (pathname: string, event: ReminderEvent) =>
+  (pathname === '/workout' && event !== 'start') || document.querySelector('dialog[open]') !== null;
 
 /**
- * The weigh-in reminder (Future 11a): when the app is opened or comes back to the front and a
- * reminder that is on is due, a pop-up asks for the entries due. Never during a workout or over
- * another pop-up. Skip waits a whole interval (on every device: the day is in the settings);
- * closing it otherwise asks again the next time the app is opened.
+ * The weigh-in reminder (Futures 11a and 11a-2): when a reminder that is on is due, a pop-up asks
+ * for the entries due at the moment each kind's setting names: the app opened or come back to the
+ * front (in the morning only, if so), a started workout's screen opening, or Home after finishing
+ * one. Never otherwise during a workout, or over another pop-up. Skip waits a whole interval (on
+ * every device: the day is in the settings); closing it otherwise asks again at the next moment.
  */
 export function BodyReminder() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const today = useToday();
   const settings = useSettings();
   const settingsQueryState = useQuery(settingsQuery);
   const entriesQuery = useQuery(bodyEntriesQuery);
   const { data: entries } = useBodyEntries();
   const active = useActiveWorkout();
+
+  // Each time the app is opened or comes back to the front, it is decided once whether to ask:
+  // a reminder turned on, or a day passing, while the app is open waits for the next time. So is
+  // a workout's moment; once it is decided, an opening on its screen is like any other.
+  const [opening, setOpening] = useState(0);
+  const [decided, setDecided] = useState<ReadonlySet<string>>(() => new Set());
+  const openId = `open-${String(opening)}`;
+  const historyKey = location.state.__TSR_key ?? '';
+  const workoutMoment: [ReminderEvent, string] | null =
+    pathname === '/workout' && location.state.startedWorkout === true
+      ? ['start', `start-${historyKey}`]
+      : pathname === '/' && location.state.finishedWorkout === true
+        ? ['finish', `finish-${historyKey}`]
+        : null;
+  const [event, eventId]: [ReminderEvent, string] =
+    workoutMoment && !decided.has(workoutMoment[1]) ? workoutMoment : ['open', openId];
 
   // Known once the settings, the entries and whether a workout is in progress are; and not while
   // the settings or entries are being fetched: a device's saved copy may be from before a change.
@@ -55,14 +74,9 @@ export function BodyReminder() {
     entries !== undefined &&
     active.data !== undefined;
   const dueKey =
-    ready && active.data === null
+    ready && (active.data === null || event === 'start')
       ? KINDS.filter((kind) => isReminderDue(kind, settings, entries, today)).join()
       : '';
-
-  // Each time the app is opened or comes back to the front, it is decided once whether to ask:
-  // a reminder turned on, or a day passing, while the app is open waits for the next time.
-  const [opening, setOpening] = useState(0);
-  const decided = useRef(-1);
   const [shown, setShown] = useState<BodyKind[] | null>(null);
 
   useEffect(() => {
@@ -77,15 +91,18 @@ export function BodyReminder() {
 
   // Decided a frame later: a pop-up the screen opens as it loads is open by then.
   useEffect(() => {
-    if (!ready || decided.current === opening) return;
+    if (!ready || decided.has(eventId)) return;
     const frame = requestAnimationFrame(() => {
-      decided.current = opening;
-      if (dueKey !== '' && !isBusy(pathname)) setShown(dueKey.split(',') as BodyKind[]);
+      setDecided((ids) => new Set(ids).add(eventId).add(openId));
+      if (dueKey === '' || isBusy(pathname, event)) return;
+      const due = dueKey.split(',') as BodyKind[];
+      const asked = remindersFor(event, due, settings, new Date().getHours());
+      if (asked.length > 0) setShown(asked);
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [ready, opening, dueKey, pathname]);
+  }, [ready, decided, eventId, openId, event, dueKey, pathname, settings]);
 
   const close = useCallback(() => {
     setShown(null);

@@ -102,7 +102,12 @@ export function ActiveWorkoutScreen() {
     <WorkoutBody
       workout={workout}
       elapsed={elapsed}
-      onLeave={() => void navigate({ to: '/', state: { endedWorkout: true } })}
+      onLeave={(finished) =>
+        void navigate({
+          to: '/',
+          state: finished ? { endedWorkout: true, finishedWorkout: true } : { endedWorkout: true },
+        })
+      }
     />
   );
 }
@@ -114,7 +119,8 @@ function WorkoutBody({
 }: {
   workout: WorkoutDetail;
   elapsed: string;
-  onLeave: () => void;
+  /** Home again, the workout finished (true) or discarded. */
+  onLeave: (finished: boolean) => void;
 }) {
   const { t } = useTranslation();
   const display = useDisplay();
@@ -167,7 +173,11 @@ function WorkoutBody({
       setConfirm({ kind: 'empty' });
       return;
     }
-    finish.mutate(workout.id, { onSuccess: onLeave });
+    finish.mutate(workout.id, {
+      onSuccess: () => {
+        onLeave(true);
+      },
+    });
   }
 
   return (
@@ -395,7 +405,9 @@ function WorkoutBody({
                 disabled={discard.isPending}
                 onClick={() => {
                   discard.mutate(workout.id, {
-                    onSuccess: onLeave,
+                    onSuccess: () => {
+                      onLeave(false);
+                    },
                     onSettled: () => {
                       setConfirm(null);
                     },

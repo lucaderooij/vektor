@@ -13,7 +13,9 @@ export function useStart() {
     busy: active.isPending || starting.isPending,
     error: starting.error,
     start: (routine: Routine | null) => {
-      starting.mutate(routine, { onSuccess: () => void navigate({ to: '/workout' }) });
+      starting.mutate(routine, {
+        onSuccess: () => void navigate({ to: '/workout', state: { startedWorkout: true } }),
+      });
     },
   };
 }
