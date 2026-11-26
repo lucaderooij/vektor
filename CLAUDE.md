@@ -21,6 +21,13 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   self-hosted. Data stays on the owner's machine and tailnet.
 - All knowledge shown in the app must be based on reputable scientific sources and carry a
   citation.
+- Cited information is checked every year: is it still valid, has a newer study improved on the
+  source, or has it been disproven (decided 2026-11-26). Every source is in the citation register with
+  what it supports, where, its DOI and its last check; a test fails when a shown source is missing or
+  its check is over 13 months old. A local scheduled task starts the review on 26 November: retractions
+  and corrections via Crossref (DOIs only), newer reviews, meta-analyses and position stands, citing
+  papers that contradict or improve on it; a verdict per source (valid, improved on, disproven) in a
+  report to the owner. A change to what the app shows waits for the owner's approval.
 - Remote access is Tailscale only, also after accounts exist, until the owner says otherwise.
   Do not use Cloudflare Tunnel. Public access on an own domain is a later decision.
 - Weights are stored in metric (kg). The user can show them in metric or imperial (a setting,
@@ -38,6 +45,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - Explaining information (what a figure or a choice means, with its source) is never shown outright:
   it is behind a small i beside what it explains, pressed to show it (`InfoButton`; decided
   2026-11-25). This holds for all future explanations.
+- The body profile's sex is female, male or not stated; anything that needs a sex is hidden while it is
+  not stated (decided 2026-11-26).
 - Backups go to `D:\vektor-backup`.
 - Brand colours are purple and orange. The design is minimalistic, modern and high-end
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual

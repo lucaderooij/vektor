@@ -2,6 +2,42 @@
 
 One entry per completed step, newest first.
 
+## Citation register and yearly check (2026-11-26)
+
+**What changed**
+- **Every source the app shows is in one register** (`src/shared/citations.ts`): what it supports, where,
+  its full reference and DOI, and each check with its verdict.
+- **A test keeps it true:** it fails when a source shown in English or Dutch isn't in the register, when
+  the register has a source the app doesn't show, or when a source's last check is more than 13 months
+  old. So Validate stops when a yearly check is overdue.
+- **A yearly review on 26 November**, as a local scheduled task ("Vektor: yearly citation review", first
+  run 26 November 2027). It follows `docs/citations-review.md` and reports to you; a change to what the
+  app shows waits for your approval.
+- `node scripts/check-citations.ts` asks Crossref whether a source was retracted or corrected. Only DOIs
+  are sent.
+
+**The first check (today): all four sources are valid**
+- No retraction, correction or other notice in Crossref for any of them.
+- **Brzycki 1993** (estimated 1RM): valid. Comparison studies find rep equations accurate below 10 reps.
+  Worth knowing: Nuzzo et al. 2024 (Sports Med 54:303–321), a meta-analysis of 952 tests, is stronger
+  evidence on reps at a % of 1RM, but has tables only for bench press and leg press. Once the knowledge
+  base knows which exercise is which, it could refine the estimate per exercise.
+- **Reynolds et al. 2006** (up to 10 reps): valid; Mayhew et al. 2008 agrees.
+- **McBride et al. 2009** (volume = weight × reps): valid. Later reviews say volume doesn't capture effort
+  or muscle growth, which the app doesn't claim.
+- **Zourdos et al. 2016** (RIR = 10 − RPE): valid; it is the scale's definition. Halperin et al. 2022
+  finds people under-guess their reps left by about 1, which is about judging RIR, not the definition.
+
+**What needs attention**
+- Nothing in the app changed, so there was no check in "Vektor test" and it isn't deployed.
+- The scheduled task runs only while the desktop app is open; if it's closed on 26 November, it runs on
+  the next launch. It was saved in Auto mode (this session's); you can change that in the app.
+- `bash ci/validate.sh` no longer fits on this PC: run one device after another, the 642 end-to-end tests
+  take longer than Playwright's 15-minute local limit. That limit now applies only to the side-by-side
+  local run; the one-after-another run (CI, and validate.sh here) has validate.sh's 30-minute limit.
+- The Dutch strings cite "Reynolds e.a." but "McBride et al." and "Zourdos et al.". The register follows
+  each as it is.
+
 ## Fix — a notice test that a busy machine could fail (2026-11-26)
 
 **What changed**

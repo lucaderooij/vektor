@@ -9,5 +9,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["*.config.ts", "e2e", "src/**/*.test.ts"]
+  "include": ["*.config.ts", "e2e", "scripts/*.ts", "src/**/*.test.ts"]
 }
