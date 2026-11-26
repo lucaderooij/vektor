@@ -1,0 +1,239 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  addEntry,
+  daysAgo,
+  dialog,
+  entries,
+  expectAccessible,
+  resetBody,
+  serverSettings,
+} from './body.ts';
+import { announceOnline } from './online.ts';
+
+test.beforeEach(async ({ request }) => {
+  await resetBody(request);
+});
+
+test.afterEach(async ({ request }) => {
+  await resetBody(request);
+});
+
+const history = (page: Page, name = 'History') => page.getByRole('region', { name });
+const today = () => daysAgo(0);
+
+test('a weigh-in starts today at 75 kg, the next at the latest, and shows', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/settings');
+  await page
+    .getByRole('region', { name: 'Body profile' })
+    .getByRole('link', { name: /^Weight/ })
+    .click();
+  await expect(page).toHaveURL(/\/settings\/weight$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByText('No weigh-ins yet.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Add weigh-in' }).click();
+  const add = dialog(page, 'Add weigh-in');
+  await expect(add.getByLabel('Date')).toHaveValue(today());
+  await expect(add.getByRole('textbox', { name: 'Weight (kg)' })).toHaveValue('75');
+  await add.getByRole('textbox', { name: 'Weight (kg)' }).fill('80.4');
+  await add.getByRole('button', { name: 'Save' }).click();
+  await expect(history(page).getByRole('button')).toHaveCount(1);
+  await expect(history(page)).toContainText('80.4 kg');
+  await expect
+    .poll(async () => (await entries(request)).map((e) => [e.measuredOn, e.value]))
+    .toEqual([[today(), 80.4]]);
+
+  await page.getByRole('button', { name: 'Add weigh-in' }).click();
+  await expect(
+    dialog(page, 'Add weigh-in').getByRole('textbox', { name: 'Weight (kg)' }),
+  ).toHaveValue('80.4');
+  await dialog(page, 'Add weigh-in').getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('link', { name: 'Settings' }).first().click();
+  await expect(
+    page.getByRole('region', { name: 'Body profile' }).getByRole('link', { name: /^Weight/ }),
+  ).toContainText('80.4 kg');
+});
+
+test('a weigh-in is changed, and deleted after confirming', async ({ page, request }) => {
+  await addEntry(request, { kind: 'weight', measuredOn: daysAgo(3), value: 81 });
+  await page.goto('/settings/weight');
+  await history(page).getByRole('button').first().click();
+  const edit = dialog(page, 'Edit weigh-in');
+  await edit.getByRole('textbox', { name: 'Weight (kg)' }).fill('80.2');
+  await edit.getByRole('button', { name: 'Save' }).click();
+  await expect(history(page)).toContainText('80.2 kg');
+  await expect.poll(async () => (await entries(request))[0]?.value).toBe(80.2);
+
+  await history(page).getByRole('button').first().click();
+  await dialog(page, 'Edit weigh-in').getByRole('button', { name: 'Delete' }).click();
+  const confirm = dialog(page, 'Delete this entry?');
+  await expect(confirm).toContainText('80.2 kg on');
+  await confirm.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('No weigh-ins yet.')).toBeVisible();
+  await expect.poll(async () => (await entries(request)).length).toBe(0);
+});
+
+test('adding on a day with an entry replaces it; moving one onto it is refused', async ({
+  page,
+  request,
+}) => {
+  await addEntry(request, { kind: 'weight', measuredOn: today(), value: 81 });
+  await addEntry(request, { kind: 'weight', measuredOn: daysAgo(7), value: 82 });
+  await page.goto('/settings/weight');
+
+  await page.getByRole('button', { name: 'Add weigh-in' }).click();
+  const add = dialog(page, 'Add weigh-in');
+  await expect(add).toContainText('This replaces 81 kg on');
+  await add.getByRole('textbox', { name: 'Weight (kg)' }).fill('80.6');
+  await add.getByRole('button', { name: 'Save' }).click();
+  await expect(history(page)).toContainText('80.6 kg');
+  await expect(history(page).getByRole('button')).toHaveCount(2);
+  await expect
+    .poll(async () => (await entries(request)).map((e) => e.value).sort())
+    .toEqual([80.6, 82]);
+
+  await history(page).getByRole('button').last().click();
+  const edit = dialog(page, 'Edit weigh-in');
+  await edit.getByLabel('Date').fill(today());
+  await expect(edit.getByRole('alert')).toContainText("There's already an entry on");
+  await expect(edit.getByRole('button', { name: 'Save' })).toBeDisabled();
+});
+
+test('a weight typed in pounds shows the same again; body fat is in %', async ({
+  page,
+  request,
+}) => {
+  await request.patch('/api/settings', { data: { weightUnit: 'lb' } });
+  await page.goto('/settings/weight');
+  await page.getByRole('button', { name: 'Add weigh-in' }).click();
+  await dialog(page, 'Add weigh-in').getByRole('textbox', { name: 'Weight (lb)' }).fill('176.4');
+  await dialog(page, 'Add weigh-in').getByRole('button', { name: 'Save' }).click();
+  await expect(history(page)).toContainText('176.4 lb');
+  await page.reload();
+  await expect(history(page)).toContainText('176.4 lb');
+
+  await page.goto('/settings/body-fat');
+  await page.getByRole('button', { name: 'Add body fat' }).click();
+  const add = dialog(page, 'Add body fat');
+  await expect(add.getByRole('textbox', { name: 'Body fat (%)' })).toHaveValue('20');
+  await add.getByRole('textbox', { name: 'Body fat (%)' }).fill('18.5');
+  await add.getByRole('button', { name: 'Save' }).click();
+  await expect(history(page)).toContainText('18.5%');
+  await expect
+    .poll(async () => (await entries(request)).find((e) => e.kind === 'bodyFat')?.value)
+    .toBe(18.5);
+});
+
+test('a reminder is turned on, every 1 to 90 days, and saved', async ({ page, request }) => {
+  await page.goto('/settings/body-fat');
+  const reminder = page.getByRole('group', { name: 'Reminder' });
+  await reminder.getByText('On', { exact: true }).click();
+  const every = page.getByRole('textbox', { name: 'Remind every (days)' });
+  await expect(every).toHaveValue('30');
+  await every.fill('14');
+  await every.press('Enter');
+  await expect
+    .poll(async () => (await serverSettings(request)).bodyFatReminder)
+    .toEqual({ on: true, days: 14 });
+  await every.fill('120');
+  await every.press('Enter');
+  await expect(every).toHaveValue('90');
+  await reminder.getByText('Off', { exact: true }).click();
+  await expect(every).toBeHidden();
+  await expect
+    .poll(async () => (await serverSettings(request)).bodyFatReminder)
+    .toEqual({ on: false, days: 90 });
+});
+
+test('a weigh-in added with the server unreachable survives reopening and syncs', async ({
+  page,
+  context,
+  request,
+}) => {
+  test.setTimeout(60_000);
+  // One route from the start, switched below (see offline.spec.ts).
+  let serverDown = false;
+  await context.route('**/api/**', (route) =>
+    serverDown ? route.abort('connectionrefused') : route.continue(),
+  );
+  await page.goto('/settings/weight');
+  await expect(page.getByText('No weigh-ins yet.')).toBeVisible();
+
+  serverDown = true;
+  await page.getByRole('button', { name: 'Add weigh-in' }).click();
+  await dialog(page, 'Add weigh-in').getByRole('textbox', { name: 'Weight (kg)' }).fill('79.9');
+  await dialog(page, 'Add weigh-in').getByRole('button', { name: 'Save' }).click();
+  await expect(history(page)).toContainText('79.9 kg');
+  expect(await entries(request)).toEqual([]);
+
+  const url = page.url();
+  await page.close();
+  const app = await context.newPage();
+  await app.goto(url);
+  await expect(history(app)).toContainText('79.9 kg');
+
+  serverDown = false;
+  await announceOnline(app);
+  await expect.poll(async () => (await entries(request)).map((e) => e.value)).toEqual([79.9]);
+  await expect(app.getByText(/waiting to sync/)).toBeHidden();
+});
+
+test('a change to an entry deleted on another device is reported, not re-created', async ({
+  page,
+  request,
+}) => {
+  await addEntry(request, { kind: 'weight', measuredOn: daysAgo(2), value: 81 });
+  await page.goto('/settings/weight');
+  await expect(history(page)).toContainText('81 kg');
+  // A first load saves the timezone and then refreshes: not one that is answered after the deletion.
+  await page.waitForLoadState('networkidle');
+
+  await page.route('**/api/**', (route) => route.abort());
+  const [gone] = await entries(request);
+  await request.delete(`/api/body-entries/${gone?.id ?? ''}`);
+  await history(page).getByRole('button').first().click();
+  await dialog(page, 'Edit weigh-in').getByRole('textbox', { name: 'Weight (kg)' }).fill('80');
+  await dialog(page, 'Edit weigh-in').getByRole('button', { name: 'Save' }).click();
+  await expect(history(page)).toContainText('80 kg');
+
+  await page.unroute('**/api/**');
+  await announceOnline(page);
+  await expect(page.getByText("1 change couldn't be saved.")).toBeVisible();
+  expect(await entries(request)).toEqual([]);
+});
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`the pages are accessible in the ${theme} theme, and fit 320 px in Dutch`, async ({
+    page,
+    request,
+  }) => {
+    await request.patch('/api/settings', {
+      data: { theme, language: 'nl', weightReminder: { on: true, days: 7 } },
+    });
+    await addEntry(request, { kind: 'weight', measuredOn: daysAgo(400), value: 80.4 });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/settings/weight');
+    await expect(page.getByRole('heading', { level: 1, name: 'Gewicht' })).toBeVisible();
+    await expectAccessible(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    for (const target of await page.locator('main a, main button').all()) {
+      const box = await target.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+    await history(page, 'Geschiedenis').getByRole('button').first().click();
+    await expect(dialog(page, 'Weging bewerken')).toBeVisible();
+    await expectAccessible(page);
+    await dialog(page, 'Weging bewerken').getByRole('button', { name: 'Verwijderen' }).click();
+    await expect(dialog(page, 'Deze meting verwijderen?')).toBeVisible();
+    await expectAccessible(page);
+  });
+}

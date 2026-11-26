@@ -21,6 +21,8 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TotalsRouteImport } from './routes/totals'
 import { Route as WorkoutRouteImport } from './routes/workout'
 import { Route as RoutinesRoutineIdRouteImport } from './routes/routines_.$routineId'
+import { Route as SettingsBodyFatRouteImport } from './routes/settings_.body-fat'
+import { Route as SettingsWeightRouteImport } from './routes/settings_.weight'
 import { Route as WorkoutsWorkoutIdRouteImport } from './routes/workouts_.$workoutId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +85,16 @@ const RoutinesRoutineIdRoute = RoutinesRoutineIdRouteImport.update({
   path: '/routines/$routineId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsBodyFatRoute = SettingsBodyFatRouteImport.update({
+  id: '/settings_/body-fat',
+  path: '/settings/body-fat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsWeightRoute = SettingsWeightRouteImport.update({
+  id: '/settings_/weight',
+  path: '/settings/weight',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkoutsWorkoutIdRoute = WorkoutsWorkoutIdRouteImport.update({
   id: '/workouts_/$workoutId',
   path: '/workouts/$workoutId',
@@ -102,6 +114,8 @@ export interface FileRoutesByFullPath {
   '/totals': typeof TotalsRoute
   '/workout': typeof WorkoutRoute
   '/routines/$routineId': typeof RoutinesRoutineIdRoute
+  '/settings/body-fat': typeof SettingsBodyFatRoute
+  '/settings/weight': typeof SettingsWeightRoute
   '/workouts/$workoutId': typeof WorkoutsWorkoutIdRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +131,8 @@ export interface FileRoutesByTo {
   '/totals': typeof TotalsRoute
   '/workout': typeof WorkoutRoute
   '/routines/$routineId': typeof RoutinesRoutineIdRoute
+  '/settings/body-fat': typeof SettingsBodyFatRoute
+  '/settings/weight': typeof SettingsWeightRoute
   '/workouts/$workoutId': typeof WorkoutsWorkoutIdRoute
 }
 export interface FileRoutesById {
@@ -133,6 +149,8 @@ export interface FileRoutesById {
   '/totals': typeof TotalsRoute
   '/workout': typeof WorkoutRoute
   '/routines_/$routineId': typeof RoutinesRoutineIdRoute
+  '/settings_/body-fat': typeof SettingsBodyFatRoute
+  '/settings_/weight': typeof SettingsWeightRoute
   '/workouts_/$workoutId': typeof WorkoutsWorkoutIdRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +168,8 @@ export interface FileRouteTypes {
     | '/totals'
     | '/workout'
     | '/routines/$routineId'
+    | '/settings/body-fat'
+    | '/settings/weight'
     | '/workouts/$workoutId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,6 +185,8 @@ export interface FileRouteTypes {
     | '/totals'
     | '/workout'
     | '/routines/$routineId'
+    | '/settings/body-fat'
+    | '/settings/weight'
     | '/workouts/$workoutId'
   id:
     | '__root__'
@@ -180,6 +202,8 @@ export interface FileRouteTypes {
     | '/totals'
     | '/workout'
     | '/routines_/$routineId'
+    | '/settings_/body-fat'
+    | '/settings_/weight'
     | '/workouts_/$workoutId'
   fileRoutesById: FileRoutesById
 }
@@ -196,6 +220,8 @@ export interface RootRouteChildren {
   TotalsRoute: typeof TotalsRoute
   WorkoutRoute: typeof WorkoutRoute
   RoutinesRoutineIdRoute: typeof RoutinesRoutineIdRoute
+  SettingsBodyFatRoute: typeof SettingsBodyFatRoute
+  SettingsWeightRoute: typeof SettingsWeightRoute
   WorkoutsWorkoutIdRoute: typeof WorkoutsWorkoutIdRoute
 }
 
@@ -285,6 +311,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoutinesRoutineIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings_/body-fat': {
+      id: '/settings_/body-fat'
+      path: '/settings/body-fat'
+      fullPath: '/settings/body-fat'
+      preLoaderRoute: typeof SettingsBodyFatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings_/weight': {
+      id: '/settings_/weight'
+      path: '/settings/weight'
+      fullPath: '/settings/weight'
+      preLoaderRoute: typeof SettingsWeightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/workouts_/$workoutId': {
       id: '/workouts_/$workoutId'
       path: '/workouts/$workoutId'
@@ -308,6 +348,8 @@ const rootRouteChildren: RootRouteChildren = {
   TotalsRoute: TotalsRoute,
   WorkoutRoute: WorkoutRoute,
   RoutinesRoutineIdRoute: RoutinesRoutineIdRoute,
+  SettingsBodyFatRoute: SettingsBodyFatRoute,
+  SettingsWeightRoute: SettingsWeightRoute,
   WorkoutsWorkoutIdRoute: WorkoutsWorkoutIdRoute,
 }
 export const routeTree = rootRouteImport

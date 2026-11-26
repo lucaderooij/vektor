@@ -3,6 +3,7 @@ import type { Settings } from '../../../shared/settings.ts';
 import { InfoButton } from '../../components/InfoButton.tsx';
 import { Segmented } from '../../components/Segmented.tsx';
 import { ScreenHeader } from '../../shell/AppShell.tsx';
+import { BodyProfileSection } from '../body/BodyProfileSection.tsx';
 import { useSettings, useUpdateSettings } from './api.ts';
 import { offsetLabel, timezoneName } from './timezone.ts';
 
@@ -20,6 +21,8 @@ export function SettingsScreen() {
   return (
     <>
       <ScreenHeader title={t('settings.title')} />
+
+      <BodyProfileSection />
 
       <Segmented
         legend={t('settings.units')}
