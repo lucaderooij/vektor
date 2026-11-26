@@ -392,22 +392,46 @@ A section in Settings (the owner, 2026-11-26) with:
 Every field may be left empty. It stays on the owner's server. Used for a bodyweight chart and strength
 relative to bodyweight as a chart measure (11b).
 
+Entries don't expire (the owner, 2026-11-26, option B): every weigh-in and body fat entry stays in the
+history and the charts. Where a workout's figure is calculated from bodyweight, it uses the weigh-in
+closest to the workout's day, at most 30 days before or after it (11b); body fat has no such limit while
+nothing is calculated from it.
+
+Plan: `docs/superpowers/plans/2026-11-26-future-11a-body-profile.md`.
+
+Done when:
+- [x] Settings has the Body profile section: sex, height (cm or ft/in), birth date with the age, and
+      the Weight and Body fat pages, where entries are added, changed and deleted. End-to-end on
+      iPhone, Android and desktop viewports.
+- [x] Entries are saved with the server unreachable and sync later; a change to an entry deleted on
+      another device is reported, not re-created.
+- [x] Reminders: on or off and every 1–90 days per kind; the pop-up in the middle when the app is
+      opened, never during a workout, with "Add entry" and "Skip".
+- [x] Units, English and Dutch; axe in both themes; the screens fit 320 px.
+- [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-26).
+
 #### 11b. Charts
 Approved by the owner on 2026-11-26:
 - A chart plots up to 3 data sets (the owner); each is an exercise and a measure.
 - **Measures:** estimated 1RM (the default; Brzycki, sets of up to 10 reps, as the records), heaviest
   weight, most reps (bodyweight exercises), volume of that exercise, effort (the average of its sets
   that have one, as RIR or RPE by the setting), bodyweight and body fat % (points are the entries), and
-  strength relative to bodyweight: estimated 1RM ÷ bodyweight, shown as "1.25 × bodyweight", with the
-  most recent weigh-in on or before each workout (the first one for workouts before it; behind an i,
-  citing Suchomel, Nimphius & Stone 2016). Not offered before the first weigh-in.
+  strength relative to bodyweight: estimated 1RM ÷ bodyweight, shown as "1.25 × bodyweight" (behind an
+  i, citing Suchomel, Nimphius & Stone 2016). Not offered before the first weigh-in.
+- **Which weigh-in a workout uses** (the owner, 2026-11-26, option B): the one closest to the workout's
+  day, at most 30 days before or after it. Without one, that workout has no relative-strength point and
+  its bodyweight sets no 1RM: a gap in the chart, explained behind the i; a weigh-in added on a past
+  date fills it. The tapped point says which weigh-in it used. The 30 days rest on the recommended
+  rates of change, 0.5–1 % of bodyweight a week when losing (Helms et al. 2014) and 0.25–0.5 % when
+  gaining (Iraki et al. 2019), so at most about 2–4 % off; both are checked and registered before
+  they are shown.
 - **Bodyweight exercises** (approved 2026-11-26): an exercise can be marked as one. For pull-ups,
   chin-ups and dips the load is bodyweight + added weight, used by the estimated 1RM, heaviest weight and
   relative strength. Volume and badges stay as they are (a separate decision). The knowledge base sets
   the mark later.
 - **Partial bodyweight** (approved 2026-11-26): an exercise's load is Weights (the default) or Bodyweight
-  with a share of 1–100 %; load = share × bodyweight (the weigh-in on or before the workout's day) +
-  added weight. The share is a cited starting value (push-ups: Ebben et al. 2011, regular 64 %, feet
+  with a share of 1–100 %; load = share × bodyweight (the workout's weigh-in, as above) + added
+  weight. The share is a cited starting value (push-ups: Ebben et al. 2011, regular 64 %, feet
   raised 30 cm 70 %, 60 cm 74 %, hands raised 30 cm 55 %, knees 49 %; pull-ups and chin-ups 100 %,
   Sánchez-Moreno et al. 2017), measured with a bathroom scale under the hands (reading ÷ latest
   weigh-in, explained behind an i), or typed. Every figure is checked against the full paper first;
