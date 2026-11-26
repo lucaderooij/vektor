@@ -349,10 +349,17 @@ test.describe('the bar at the bottom', () => {
     request,
   }) => {
     await startWorkout(request);
-    // Every frame: does a tap in the middle of the notice reach the notice?
+    // When the notice appears, and every frame: does a tap in the middle of it reach it? Measured
+    // from its appearance, not from the first frame after it, which a busy machine delays.
     await page.addInitScript(() => {
       const frames: { at: number; taken: boolean }[] = [];
-      Object.assign(window, { frames });
+      const appeared: number[] = [];
+      Object.assign(window, { frames, appeared });
+      new MutationObserver(() => {
+        if (appeared.length === 0 && document.querySelector('.notice')) {
+          appeared.push(performance.now());
+        }
+      }).observe(document, { childList: true, subtree: true });
       const look = () => {
         const notice = document.querySelector('.notice');
         if (notice) {
@@ -370,10 +377,13 @@ test.describe('the bar at the bottom', () => {
 
     const through = () =>
       page.evaluate(() => {
-        const { frames } = window as unknown as { frames: { at: number; taken: boolean }[] };
-        const first = frames[0];
+        const { frames, appeared } = window as unknown as {
+          frames: { at: number; taken: boolean }[];
+          appeared: number[];
+        };
+        const [first] = appeared;
         const taken = frames.find((f) => f.taken);
-        return first && taken ? taken.at - first.at : -1;
+        return first !== undefined && taken ? taken.at - first : -1;
       });
     await expect.poll(through).toBeGreaterThanOrEqual(400);
   });

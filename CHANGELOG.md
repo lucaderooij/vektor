@@ -2,6 +2,19 @@
 
 One entry per completed step, newest first.
 
+## Fix — a notice test that a busy machine could fail (2026-11-26)
+
+**What changed**
+- The test that a new notice lets taps through for half a second measured from the first frame after the
+  notice appeared. On a busy machine that frame came late, so Validate on `main` after Future 10 measured
+  385–398 ms of the 500 and failed (the same files had passed on the branch). It now measures from the
+  moment the notice appears, so it is exact; it still fails at once when the wait is gone (22 ms).
+- Before that, the first run on `main` failed because the CI runner couldn't reach the npm registry.
+  Future 10 was rolled back from production until `main` passed again.
+
+**What needs attention**
+- Nothing. Only a test changed, so there was no check in "Vektor test".
+
 ## Future 10 — Progress: badges (2026-11-26)
 
 **What changed**
