@@ -32,6 +32,9 @@ One entry per completed step, newest first.
 - Nothing in the app changed, so there was no check in "Vektor test" and it isn't deployed.
 - The scheduled task runs only while the desktop app is open; if it's closed on 26 November, it runs on
   the next launch. It was saved in Auto mode (this session's); you can change that in the app.
+- `bash ci/validate.sh` no longer fits on this PC: run one device after another, the 642 end-to-end tests
+  take longer than Playwright's 15-minute local limit. That limit now applies only to the side-by-side
+  local run; the one-after-another run (CI, and validate.sh here) has validate.sh's 30-minute limit.
 - The Dutch strings cite "Reynolds e.a." but "McBride et al." and "Zourdos et al.". The register follows
   each as it is.
 

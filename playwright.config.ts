@@ -40,8 +40,9 @@ export default defineConfig({
   workers: shared ? 1 : targets.length,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  // A browser that dies at launch can hang a run (seen with WebKit on Windows). CI has its own.
-  ...(isCI ? {} : { globalTimeout: 15 * 60_000 }),
+  // A browser that dies at launch can hang a run (seen with WebKit on Windows). One after another
+  // (CI, and ci/validate.sh locally) the run takes longer, under validate.sh's own time limit.
+  ...(shared ? {} : { globalTimeout: 15 * 60_000 }),
   reporter: isCI ? [['list']] : [['list'], ['html', { open: 'never' }]],
   // Recording every test costs a tenth of the time. CI, short of it, only records a retry.
   use: { trace: isCI ? 'on-first-retry' : 'retain-on-failure' },
