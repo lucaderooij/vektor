@@ -1,3 +1,4 @@
+import type { BodyEntry } from '../../shared/body.ts';
 import type { Exercise } from '../../shared/exercises.ts';
 import { applyOrder } from '../../shared/order.ts';
 import type { Routine, RoutineExercise } from '../../shared/routines.ts';
@@ -126,6 +127,9 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
     case 'orderRoutineExercises':
     case 'updateSettings':
     case 'setTimezone':
+    case 'addBodyEntry':
+    case 'updateBodyEntry':
+    case 'deleteBodyEntry':
       return w;
   }
 }
@@ -421,23 +425,76 @@ export function overlayRoutines(base: Routine[] | undefined, ops: Op[]): Routine
   return [...changes.reduce(applyRoutineOp, base ?? [])].sort(compareNames);
 }
 
-type Added = 'timezone' | 'totalsPeriod';
+/** The body entries' order: oldest first, by day (and kind within a day, as the server). */
+const byDay = (a: BodyEntry, b: BodyEntry) =>
+  a.measuredOn === b.measuredOn
+    ? a.kind.localeCompare(b.kind)
+    : a.measuredOn.localeCompare(b.measuredOn);
 
-/** Settings as cached on a device, possibly from before some existed (Futures 3 and 8). */
+/**
+ * The body entries (Future 11a) with this device's changes. Without the server's list only those
+ * added here are known; undefined when there are none.
+ */
+export function overlayBodyEntries(
+  base: BodyEntry[] | undefined,
+  ops: Op[],
+): BodyEntry[] | undefined {
+  const changes = live(ops).filter((op) => 'entryId' in op);
+  if (changes.length === 0) return base;
+  if (base === undefined && !changes.some((op) => op.type === 'addBodyEntry')) return undefined;
+  let list = base ?? [];
+  for (const op of changes) {
+    if (op.type === 'addBodyEntry') {
+      if (list.some((e) => e.id === op.entryId)) continue;
+      const { entryId, kind, measuredOn, value } = op;
+      list = [...list, { id: entryId, kind, measuredOn, value, updatedAt: opTime(op) }];
+    } else if (op.type === 'updateBodyEntry') {
+      list = list.map((e) =>
+        e.id === op.entryId
+          ? {
+              ...e,
+              measuredOn: op.patch.measuredOn ?? e.measuredOn,
+              value: op.patch.value ?? e.value,
+            }
+          : e,
+      );
+    } else {
+      list = list.filter((e) => e.id !== op.entryId);
+    }
+  }
+  return [...list].sort(byDay);
+}
+
+/** Settings added after Future 2: a device may have them cached from before they existed. */
+type Added =
+  | 'timezone'
+  | 'totalsPeriod'
+  | 'sex'
+  | 'heightCm'
+  | 'birthDate'
+  | 'weightReminder'
+  | 'bodyFatReminder'
+  | 'weightReminderSkippedOn'
+  | 'bodyFatReminderSkippedOn';
+
+/** Settings as cached on a device, possibly from before some existed (Futures 3, 8 and 11a). */
 export type CachedSettings = Omit<Settings, Added> & Partial<Pick<Settings, Added>>;
 
+const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[];
+
 const isComplete = (settings: CachedSettings): settings is Settings =>
-  settings.timezone !== undefined && settings.totalsPeriod !== undefined;
+  SETTING_KEYS.every((key) => settings[key] !== undefined);
+
+function withDefaults(settings: CachedSettings): Settings {
+  const filled: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+  for (const key of SETTING_KEYS) if (settings[key] !== undefined) filled[key] = settings[key];
+  return filled as Settings;
+}
 
 /** The settings with this device's changes, applied in the order they were made. */
 export function overlaySettings(settings: CachedSettings, ops: Op[]): Settings {
-  let result: Settings = isComplete(settings)
-    ? settings
-    : {
-        ...settings,
-        timezone: settings.timezone ?? DEFAULT_SETTINGS.timezone,
-        totalsPeriod: settings.totalsPeriod ?? DEFAULT_SETTINGS.totalsPeriod,
-      };
+  // Missing ones read as their defaults; the same object when nothing is missing.
+  let result: Settings = isComplete(settings) ? settings : withDefaults(settings);
   for (const op of live(ops)) {
     if (op.type === 'updateSettings') result = applySettingsPatch(result, op.patch);
     if (op.type === 'setTimezone') result = { ...result, timezone: op.timezone };

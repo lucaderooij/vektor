@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bodyKindSchema, updateBodyEntrySchema } from '../../shared/body.ts';
 import { plannedSetsSchema, updateRoutineSchema } from '../../shared/routines.ts';
 import { rirSchema } from '../../shared/set-values.ts';
 import { settingsPatchSchema } from '../../shared/settings.ts';
@@ -83,6 +84,16 @@ export const opBodySchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('updateSettings'), patch: settingsPatchSchema }),
   /** The device timezone, saved automatically (Future 3). Quiet: see `isQuiet`. */
   z.object({ type: z.literal('setTimezone'), timezone: timezoneSchema }),
+  /** A weigh-in or body fat entry (Future 11a). */
+  z.object({
+    type: z.literal('addBodyEntry'),
+    entryId: id,
+    kind: bodyKindSchema,
+    measuredOn: z.iso.date(),
+    value: z.number(),
+  }),
+  z.object({ type: z.literal('updateBodyEntry'), entryId: id, patch: updateBodyEntrySchema }),
+  z.object({ type: z.literal('deleteBodyEntry'), entryId: id }),
 ]);
 
 const opMetaSchema = z.object({

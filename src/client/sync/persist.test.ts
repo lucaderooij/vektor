@@ -112,6 +112,7 @@ describe('query cache persistence', () => {
       const refetch = createRefetch(client, {
         workouts: { queryKey: ['workouts', 'active'], queryFn: answer },
         routines: { queryKey: ['routines'], queryFn: answer },
+        bodyEntries: { queryKey: ['body-entries'], queryFn: answer },
       });
 
       expect(await refetch([])).toBe(true);

@@ -16,16 +16,17 @@ interface BaseQuery {
 export interface BaseQueries {
   workouts: BaseQuery;
   routines: BaseQuery;
+  bodyEntries: BaseQuery;
 }
 
-const SYNCED_KEYS = new Set(['workouts', 'exercises', 'routines', 'settings']);
+const SYNCED_KEYS = new Set(['workouts', 'exercises', 'routines', 'settings', 'body-entries']);
 
 const isSynced = (q: { queryKey: readonly unknown[] }) => SYNCED_KEYS.has(String(q.queryKey[0]));
 const isEmpty = (q: Query) => q.state.data === undefined;
 const isMissing = (error: unknown) => error instanceof ApiRequestError && error.status === 404;
 
 /**
- * Refetches every workout, exercise, routine and settings query. True when the device has no more
+ * Refetches every workout, exercise, routine, settings and body entries query. True when the device has no more
  * need of the synced changes: the server's copy of what they are in has been loaded since, all
  * other data here is fresh, and nothing on the screen still waits for its first answer. Until
  * then the changes are what the screens show.
@@ -37,6 +38,7 @@ export function createRefetch(client: QueryClient, base: BaseQueries) {
     return [
       ...(synced.some((op) => 'workoutId' in op) ? [base.workouts] : []),
       ...(synced.some((op) => 'routineId' in op) ? [base.routines] : []),
+      ...(synced.some((op) => 'entryId' in op) ? [base.bodyEntries] : []),
     ];
   }
 

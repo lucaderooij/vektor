@@ -1,6 +1,7 @@
 import { exerciseListSchema } from '../../shared/exercises.ts';
 import { activeWorkoutSchema } from '../../shared/workouts.ts';
 import { apiRequest } from '../api/request.ts';
+import { bodyEntriesQuery } from '../features/body/queries.ts';
 import { routinesQuery } from '../features/routines/queries.ts';
 import { activeWorkoutQuery } from '../features/workouts/queries.ts';
 import { queryClient } from '../queryClient.ts';
@@ -39,7 +40,11 @@ const runner = createSyncRunner(
     send: httpSend,
     findExerciseIdByName,
     findActiveWorkoutId,
-    refetch: createRefetch(queryClient, { workouts: activeWorkoutQuery, routines: routinesQuery }),
+    refetch: createRefetch(queryClient, {
+      workouts: activeWorkoutQuery,
+      routines: routinesQuery,
+      bodyEntries: bodyEntriesQuery,
+    }),
     now: () => Date.now(),
   },
   (result) => {
