@@ -25,3 +25,16 @@ export function toKg(value: number, unit: WeightUnit): number {
 export function fromKg(kg: number, unit: WeightUnit): number {
   return unit === 'lb' ? kg / KG_PER_LB : kg;
 }
+
+const CM_PER_INCH = 2.54; // Exact by definition (international yard and pound agreement, 1959).
+
+/** A height in whole feet and inches; 12 inches carry to a foot. */
+export function cmToFeetInches(cm: number): { feet: number; inches: number } {
+  const total = Math.round(cm / CM_PER_INCH);
+  return { feet: Math.floor(total / 12), inches: total % 12 };
+}
+
+/** Feet and inches as cm, 2 decimals (5 ft 11 in is 180.34 cm). */
+export function feetInchesToCm(feet: number, inches: number): number {
+  return round((feet * 12 + inches) * CM_PER_INCH, 2);
+}
