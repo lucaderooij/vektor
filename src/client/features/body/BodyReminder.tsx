@@ -73,10 +73,11 @@ export function BodyReminder() {
     !entriesQuery.isFetching &&
     entries !== undefined &&
     active.data !== undefined;
-  const dueKey =
-    ready && (active.data === null || event === 'start')
-      ? KINDS.filter((kind) => isReminderDue(kind, settings, entries, today)).join()
-      : '';
+  const dueKey = ready
+    ? KINDS.filter((kind) => isReminderDue(kind, settings, entries, today)).join()
+    : '';
+  // A workout in progress: only its start may ask.
+  const inWorkout = ready && active.data !== null;
   const [shown, setShown] = useState<BodyKind[] | null>(null);
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export function BodyReminder() {
     if (!ready || decided.has(eventId)) return;
     const frame = requestAnimationFrame(() => {
       setDecided((ids) => new Set(ids).add(eventId).add(openId));
-      if (dueKey === '' || isBusy(pathname, event)) return;
+      if (dueKey === '' || isBusy(pathname, event) || (inWorkout && event !== 'start')) return;
       const due = dueKey.split(',') as BodyKind[];
       const asked = remindersFor(event, due, settings, new Date().getHours());
       if (asked.length > 0) setShown(asked);
@@ -102,7 +103,7 @@ export function BodyReminder() {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [ready, decided, eventId, openId, event, dueKey, pathname, settings]);
+  }, [ready, decided, eventId, openId, event, dueKey, inWorkout, pathname, settings]);
 
   const close = useCallback(() => {
     setShown(null);

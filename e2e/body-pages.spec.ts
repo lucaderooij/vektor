@@ -152,6 +152,49 @@ test('a reminder is turned on, every 1 to 90 days, and saved', async ({ page, re
     .toEqual({ on: false, days: 90 });
 });
 
+test('a reminder asks at a chosen moment, every N days or weekly on a day', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/settings/weight');
+  await page.getByRole('group', { name: 'Reminder' }).getByText('On', { exact: true }).click();
+  const ask = page.getByRole('combobox', { name: 'Ask when' });
+  await expect(ask).toHaveValue('open');
+  await expect(page.getByRole('button', { name: /^About/ })).toHaveCount(0);
+  await ask.selectOption({ label: 'Finishing a workout' });
+  await expect
+    .poll(async () => (await serverSettings(request)).weightReminderMoment)
+    .toBe('workoutEnd');
+
+  // Right after training a weigh-in reads lower: explained behind the i, with its source.
+  await page.getByRole('button', { name: 'About Weighing after a workout' }).click();
+  await expect(dialog(page, 'Weighing after a workout')).toContainText('Sawka et al. (2007)');
+  await page.keyboard.press('Escape');
+
+  const repeat = page.getByRole('combobox', { name: 'Repeat' });
+  await expect(repeat).toHaveValue('days');
+  await repeat.selectOption({ label: 'Every week' });
+  await expect(page.getByRole('textbox', { name: 'Remind every (days)' })).toBeHidden();
+  const day = page.getByRole('combobox', { name: 'Day' });
+  await day.selectOption({ label: 'Monday' });
+  await expect
+    .poll(async () => {
+      const s = await serverSettings(request);
+      return [s.weightReminderWeekday, s.weightReminder];
+    })
+    .toEqual([1, { on: true, days: 7 }]);
+
+  await repeat.selectOption({ label: 'Every number of days' });
+  await expect(page.getByRole('textbox', { name: 'Remind every (days)' })).toBeVisible();
+  await expect.poll(async () => (await serverSettings(request)).weightReminderWeekday).toBeNull();
+
+  // Body fat has no i: the sweat lost changes a weigh-in.
+  await page.goto('/settings/body-fat');
+  await page.getByRole('group', { name: 'Reminder' }).getByText('On', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Ask when' }).selectOption('workoutEnd');
+  await expect(page.getByRole('button', { name: /^About/ })).toHaveCount(0);
+});
+
 test('a weigh-in added with the server unreachable survives reopening and syncs', async ({
   page,
   context,
@@ -219,6 +262,7 @@ for (const theme of ['dark', 'light'] as const) {
         theme,
         language: 'nl',
         weightReminder: { on: true, days: 7 },
+        weightReminderMoment: 'workoutEnd',
         // Skipped today: these are the page's checks, not the pop-up's.
         weightReminderSkippedOn: daysAgo(0),
       },
