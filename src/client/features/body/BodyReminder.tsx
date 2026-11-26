@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from '@tanstack/react-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   isReminderDue,
@@ -21,6 +21,7 @@ import { useToday } from '../routines/useToday.ts';
 import { settingsQuery, useSettings, useUpdateSettings } from '../settings/api.ts';
 import { useActiveWorkout } from '../workouts/api.ts';
 import { useBodyEntries } from './api.ts';
+import { bodyEntriesQuery } from './queries.ts';
 import { buildAddBodyEntry } from './entries.ts';
 import { BODY_START, BODY_STEPS } from './format.ts';
 
@@ -40,23 +41,33 @@ export function BodyReminder() {
   const { pathname } = useLocation();
   const today = useToday();
   const settings = useSettings();
-  const settingsLoaded = useQuery(settingsQuery).data !== undefined;
+  const settingsQueryState = useQuery(settingsQuery);
+  const entriesQuery = useQuery(bodyEntriesQuery);
   const { data: entries } = useBodyEntries();
   const active = useActiveWorkout();
 
-  const due =
-    settingsLoaded && entries !== undefined && active.data === null
-      ? KINDS.filter((kind) => isReminderDue(kind, settings, entries, today))
-      : [];
-  const dueKey = due.join();
+  // Known once the settings, the entries and whether a workout is in progress are; and not while
+  // the settings or entries are being fetched: a device's saved copy may be from before a change.
+  const ready =
+    settingsQueryState.data !== undefined &&
+    !settingsQueryState.isFetching &&
+    !entriesQuery.isFetching &&
+    entries !== undefined &&
+    active.data !== undefined;
+  const dueKey =
+    ready && active.data === null
+      ? KINDS.filter((kind) => isReminderDue(kind, settings, entries, today)).join()
+      : '';
 
-  // Shown since the app was opened or came to the front; "not now" until it does again.
+  // Each time the app is opened or comes back to the front, it is decided once whether to ask:
+  // a reminder turned on, or a day passing, while the app is open waits for the next time.
+  const [opening, setOpening] = useState(0);
+  const decided = useRef(-1);
   const [shown, setShown] = useState<BodyKind[] | null>(null);
-  const [notNow, setNotNow] = useState(false);
 
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === 'visible') setNotNow(false);
+      if (document.visibilityState === 'visible') setOpening((n) => n + 1);
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
@@ -66,24 +77,32 @@ export function BodyReminder() {
 
   // Decided a frame later: a pop-up the screen opens as it loads is open by then.
   useEffect(() => {
+    if (!ready || decided.current === opening) return;
     const frame = requestAnimationFrame(() => {
-      if (dueKey === '') setShown(null);
-      else if (!notNow && shown === null && !isBusy(pathname)) {
-        setShown(dueKey.split(',') as BodyKind[]);
-      }
+      decided.current = opening;
+      if (dueKey !== '' && !isBusy(pathname)) setShown(dueKey.split(',') as BodyKind[]);
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [dueKey, notNow, shown, pathname]);
+  }, [ready, opening, dueKey, pathname]);
 
   const close = useCallback(() => {
     setShown(null);
-    setNotNow(true);
   }, []);
 
-  if (shown === null || entries === undefined) return null;
-  return <ReminderDialog kinds={shown} entries={entries} today={today} onClose={close} />;
+  // A kind that is no longer due (an entry came in from another device, say) isn't asked for.
+  const asked = ready ? (shown ?? []).filter((kind) => dueKey.split(',').includes(kind)) : shown;
+  if (asked === null || asked.length === 0 || entries === undefined) return null;
+  return (
+    <ReminderDialog
+      key={asked.join()}
+      kinds={asked}
+      entries={entries}
+      today={today}
+      onClose={close}
+    />
+  );
 }
 
 interface DialogProps {

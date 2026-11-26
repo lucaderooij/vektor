@@ -104,6 +104,24 @@ test('closed otherwise, it comes back the next time the app is opened', async ({
   await expect(reminder(page)).toBeVisible();
 });
 
+test('a reminder turned on while the app is open asks the next time it is opened', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/settings/weight');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('group', { name: 'Reminder' }).getByText('On', { exact: true }).click();
+  await expect.poll(async () => (await serverSettings(request)).weightReminder.on).toBe(true);
+  await page.getByRole('button', { name: 'Add weigh-in' }).click();
+  await expect(dialog(page, 'Add weigh-in')).toBeVisible();
+  await expect(reminder(page)).toBeHidden();
+  await dialog(page, 'Add weigh-in').getByRole('button', { name: 'Cancel' }).click();
+  await expect(reminder(page)).toBeHidden();
+
+  await openHome(page);
+  await expect(reminder(page)).toBeVisible();
+});
+
 test('both due: one pop-up with both, adding an entry of each', async ({ page, request }) => {
   await request.patch('/api/settings', {
     data: { ...WEIGHT_ON, bodyFatReminder: { on: true, days: 30 } },

@@ -215,7 +215,13 @@ for (const theme of ['dark', 'light'] as const) {
     request,
   }) => {
     await request.patch('/api/settings', {
-      data: { theme, language: 'nl', weightReminder: { on: true, days: 7 } },
+      data: {
+        theme,
+        language: 'nl',
+        weightReminder: { on: true, days: 7 },
+        // Skipped today: these are the page's checks, not the pop-up's.
+        weightReminderSkippedOn: daysAgo(0),
+      },
     });
     await addEntry(request, { kind: 'weight', measuredOn: daysAgo(400), value: 80.4 });
     await page.setViewportSize({ width: 320, height: 700 });
