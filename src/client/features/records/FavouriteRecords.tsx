@@ -72,7 +72,10 @@ export function FavouriteRecords() {
             {rows.map(({ id, name, figure, date }) => (
               <li key={id} className="min-w-0">
                 <RecordFigure figure={figure} />
-                <div className="mt-1.5 line-clamp-2 text-[13px] wrap-anywhere text-ink">{name}</div>
+                {/* Room for the ellipsis: Chrome draws it past the end of a centred line. */}
+                <div className="mt-1.5 line-clamp-2 px-1 text-[13px] wrap-anywhere text-ink">
+                  {name}
+                </div>
                 {date !== null && <div className="text-[13px] text-mute">{date}</div>}
               </li>
             ))}

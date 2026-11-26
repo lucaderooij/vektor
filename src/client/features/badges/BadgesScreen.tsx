@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '../../components/BackLink.tsx';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
@@ -56,10 +57,11 @@ interface SectionProps {
 
 function Section({ title, badges, names }: SectionProps) {
   const { t } = useTranslation();
+  const id = useId();
   if (badges.length === 0) return null;
   return (
-    <section className="pb-8">
-      <h2 className="label px-5 pb-3">
+    <section aria-labelledby={id} className="pb-8">
+      <h2 id={id} className="label px-5 pb-3">
         {title} · {badges.length}
       </h2>
       <ul className="border-b border-line">

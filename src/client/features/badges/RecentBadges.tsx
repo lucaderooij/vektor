@@ -60,9 +60,12 @@ export function RecentBadges() {
             className={`grid gap-4 pt-3.5 text-center ${COLUMNS[cells.length] ?? ''}`}
           >
             {cells.map(({ key, name, tier, date }) => (
-              <li key={key} className="flex min-w-0 flex-col items-center">
-                <BadgeLogo earned size={48} />
-                <div className="mt-2 line-clamp-2 text-[13px] wrap-anywhere text-ink">{name}</div>
+              <li key={key} className="min-w-0">
+                <BadgeLogo earned size={48} className="mx-auto" />
+                {/* Room for the ellipsis: Chrome draws it past the end of a centred line. */}
+                <div className="mt-2 line-clamp-2 px-1 text-[13px] wrap-anywhere text-ink">
+                  {name}
+                </div>
                 <div className="text-[13px] text-mute">{tier}</div>
                 <div className="text-[13px] text-mute">{date}</div>
               </li>
