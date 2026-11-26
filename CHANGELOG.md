@@ -2,6 +2,46 @@
 
 One entry per completed step, newest first.
 
+## Future 10 — Progress: badges (2026-11-26)
+
+**What changed**
+- **Progress shows your 3 most recent badges**, under the records: each with its logo, name, the tier
+  reached and its date. Tapping them opens the badges page.
+- **Badges** is a page with every badge: those earned (newest first) and those still to earn, each with
+  its tiers reached (e.g. 3/8), the highest tier and its date, and a bar with how far it is to the next.
+- **The badges** (your choice A): Workouts (1, 10, 25, 50, 100, 250, 500, 1000), Volume (10 000 kg to
+  2 500 000 kg), Time (10 to 500 h), Records beaten (1 to 250), and for every exercise you have done
+  "Stronger": +10 %, +25 %, +50 % and +100 % on the heaviest weight of your first workout with it (with
+  bodyweight alone: on its most reps).
+- Every badge and tier has the same placeholder logo until the designs (Future 14).
+- Worked out on the phone from your workouts, like the totals and records: a workout logged offline
+  counts at once, and deleting a workout takes back what it earned. No server change.
+- A long exercise name cut off on Progress now shows its whole "…" (also in the records).
+
+**How to see it**
+- In "Vektor test": Progress → Badges, at the bottom. Tap it for the badges page.
+- Log or finish a workout heavier than your first one with an exercise: its Stronger badge moves up.
+
+**How it was tested**
+- Unit tests for every badge, tier and text, in kg, lb and Dutch.
+- End-to-end on iPhone, Android and desktop: Progress and the page, pounds and Dutch, a workout finished
+  and deleted with the server unreachable, axe in both themes, 320 px.
+- All local tests pass (Windows): 865 unit and API tests, 636 end-to-end (6 skipped: each is for other
+  devices than the one it skips).
+
+**Calls I made (tell me if you want them different)**
+- The amounts of the tiers above.
+- Records beaten counts an exercise once per workout; the first workout with an exercise beats nothing.
+- Stronger compares weights, not estimated 1RMs; with bodyweight alone it compares reps.
+- On Progress, one badge per kind at its highest tier; when one workout earned several, in the order of
+  the list above.
+- Volume tiers are in kg; in pounds they show converted (22 046 lb), so a badge is the same on every
+  setting.
+- The bar runs from 0 (Stronger: from the first time) to the next tier, as its text says.
+
+**What needs attention**
+- Your check in "Vektor test" on the iPhone.
+
 ## Clean-up — the server compresses what it sends (2026-11-26)
 
 **What changed**

@@ -344,6 +344,23 @@ Done when:
 
 Badges build on totals (item 8) and PRs (item 9).
 
+The owner chose badges that don't need to know which exercise is which (2026-11-26): workouts, volume,
+time, records beaten, and per exercise "stronger than the first time". Badges of named lifts wait for
+the knowledge base (item 13).
+
+Design: `docs/superpowers/specs/2026-11-26-future-10-badges-design.md`. Plan:
+`docs/superpowers/plans/2026-11-26-future-10-badges.md`.
+
+Done when:
+- [x] Progress shows the 3 most recent badges, and they open the badges page with the earned and the
+      still-available ones, each with its logo, name, tiers and progress. End-to-end on iPhone, Android
+      and desktop viewports.
+- [x] Every tier is reached in the right workout, with its date (unit tests), also for a workout
+      finished or deleted with the server unreachable, before and after it syncs (end-to-end).
+- [x] Every badge and tier shows the same placeholder logo.
+- [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
+- [ ] The owner checks it in "Vektor test" on the iPhone.
+
 ### 11. Progress: charts
 Easy, intuitive, customisable progress charts that can be saved and update with new data.
 

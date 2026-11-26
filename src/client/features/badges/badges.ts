@@ -167,6 +167,8 @@ export function badgesOf(rows: WorkoutRow[] | undefined): Badge[] | undefined {
     time.add(workoutMinutes(row.startedAt, row.endedAt), at);
     let beatenHere = 0;
     for (const { exerciseId, sets } of row.lifts ?? []) {
+      // Nothing was lifted: no start for Stronger.
+      if (sets.length === 0) continue;
       const best = bestOf(sets);
       const earlier = records.get(exerciseId);
       if (earlier === undefined) {

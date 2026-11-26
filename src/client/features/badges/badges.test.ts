@@ -137,6 +137,11 @@ describe('badgesOf', () => {
   describe('stronger', () => {
     const key = `stronger:${BENCH}`;
 
+    it('has no start in a workout where nothing of the exercise was lifted', () => {
+      const rows = [workout(1, [[BENCH]]), workout(2, [[BENCH, [80, 5]]])];
+      expect(badge(rows, `stronger:${BENCH}`).base).toEqual({ value: 80, unit: 'kg' });
+    });
+
     it('is there for each exercise done, in the order they were first done', () => {
       const rows = [workout(1, [[PULL_UP, [0, 10]]]), workout(2, [[BENCH, [80, 5]]])];
       expect(
