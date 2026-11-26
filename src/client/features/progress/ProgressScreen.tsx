@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
+import { RecentBadges } from '../badges/RecentBadges.tsx';
 import { FavouriteRecords } from '../records/FavouriteRecords.tsx';
 import { useToday } from '../routines/useToday.ts';
 import { useSettings } from '../settings/api.ts';
@@ -9,7 +10,10 @@ import { periodName, spanOf } from '../workouts/period.ts';
 import { totalsIn } from './totals.ts';
 import { TotalsMetrics } from './TotalsMetrics.tsx';
 
-/** How much was trained in the period chosen on the totals page, and the favourites' records. */
+/**
+ * How much was trained in the period chosen on the totals page, the favourites' records and the most
+ * recent badges.
+ */
 export function ProgressScreen() {
   const { t, i18n } = useTranslation();
   const today = useToday();
@@ -44,6 +48,7 @@ export function ProgressScreen() {
             totals={totals}
           />
           <FavouriteRecords />
+          <RecentBadges />
         </>
       )}
     </>
