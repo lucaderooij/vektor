@@ -30,7 +30,7 @@ function toSettings(row: SettingsRow): Settings {
 }
 
 /** The columns a change sets; those it leaves out stay. */
-function toValues(patch: Partial<Settings>): SettingsValues {
+function toValues(patch: SettingsPatch | Settings): SettingsValues {
   const { heightCm, weightReminder, bodyFatReminder, ...plain } = patch;
   return {
     ...plain,
