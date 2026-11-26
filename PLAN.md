@@ -362,7 +362,74 @@ Done when:
 - [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-26).
 
 ### 11. Progress: charts
-Easy, intuitive, customisable progress charts that can be saved and update with new data.
+Easy, intuitive, customisable progress charts that can be saved and update with new data. Their purpose
+(the owner, 2026-11-26): to tell whether the lifts are still going up. Built in two steps, each with its
+own check in "Vektor test": 11a, then 11b (the owner, 2026-11-26).
+
+Before 11a, a small step of its own: the **citation register** and the yearly check (the owner's rule,
+2026-11-26), so every source 11a and 11b add is registered and checked from the start. Design:
+`docs/superpowers/specs/2026-11-26-citation-register-design.md`.
+
+#### 11a. Body profile
+Design: `docs/superpowers/specs/2026-11-26-future-11a-body-profile-design.md`.
+
+A section in Settings (the owner, 2026-11-26) with:
+- **Sex:** female, male or not stated. Anything that needs a sex is hidden while it is not stated.
+- **Height:** cm, or ft/in with imperial.
+- **Birth date**, so the age stays right.
+- **Weight:** a dated history of weigh-ins, the latest shown; kg or lb by the setting.
+- **Body fat %:** optional and approximate, dated like weight.
+- **Reminders** (the owner, 2026-11-26): recurring reminders to add an entry, turned on or off, at an
+  interval the user chooses. The reminder pop-up can be skipped. An entry can always be added by hand.
+  Approved 2026-11-26: weight and body fat each have their own on/off and interval (every 1–90 days;
+  weekly and monthly to start). The reminder is a pop-up in the middle of the screen when the app is
+  opened and an entry is due, never during a workout, with "Add entry" and "Skip" (until the next
+  interval). Only when the app is opened: push notifications would go through Apple's and Google's
+  servers.
+- Weigh-ins and body fat entries are added, changed and deleted in Settings; a new one starts at today.
+Every field may be left empty. It stays on the owner's server. Used for a bodyweight chart and strength
+relative to bodyweight as a chart measure (11b).
+
+#### 11b. Charts
+Approved by the owner on 2026-11-26:
+- A chart plots up to 3 data sets (the owner); each is an exercise and a measure.
+- **Measures:** estimated 1RM (the default; Brzycki, sets of up to 10 reps, as the records), heaviest
+  weight, most reps (bodyweight exercises), volume of that exercise, effort (the average of its sets
+  that have one, as RIR or RPE by the setting), bodyweight and body fat % (points are the entries), and
+  strength relative to bodyweight: estimated 1RM ÷ bodyweight, shown as "1.25 × bodyweight", with the
+  most recent weigh-in on or before each workout (the first one for workouts before it; behind an i,
+  citing Suchomel, Nimphius & Stone 2016). Not offered before the first weigh-in.
+- **Bodyweight exercises** (approved 2026-11-26): an exercise can be marked as one. For pull-ups,
+  chin-ups and dips the load is bodyweight + added weight, used by the estimated 1RM, heaviest weight and
+  relative strength. Volume and badges stay as they are (a separate decision). The knowledge base sets
+  the mark later.
+- **Partial bodyweight** (approved 2026-11-26): an exercise's load is Weights (the default) or Bodyweight
+  with a share of 1–100 %; load = share × bodyweight (the weigh-in on or before the workout's day) +
+  added weight. The share is a cited starting value (push-ups: Ebben et al. 2011, regular 64 %, feet
+  raised 30 cm 70 %, 60 cm 74 %, hands raised 30 cm 55 %, knees 49 %; pull-ups and chin-ups 100 %,
+  Sánchez-Moreno et al. 2017), measured with a bathroom scale under the hands (reading ÷ latest
+  weigh-in, explained behind an i), or typed. Every figure is checked against the full paper first;
+  one that can't be confirmed (dips) gets no starting value. The estimated 1RM, heaviest weight,
+  relative strength and the records' 1RM use this load; the records' heaviest set, volume and badges
+  don't. Sets over 10 reps give no 1RM (Reynolds et al. 2006). Without a weigh-in there's no 1RM for
+  these exercises. A variant (knees) is its own exercise. A change of share is not dated: one share per
+  exercise applies to all its workouts, and the dialog says so and that a variant is its own exercise
+  (approved 2026-11-26).
+- **Push-up variants calculated** (approved 2026-11-26): a variant's share can be estimated from the
+  user's measured regular push-up, scaled by the study's values (regular share × variant ÷ regular, from
+  Ebben et al. 2011); an estimate of ours on a cited table, and said so behind the i. The share dialog
+  offers the study's value, the calculated one when a regular push-up is measured, and measuring it
+  directly (the most accurate, and said so).
+- One point per workout; tapping a point shows its date and value. Above the chart, the change over the
+  period in plain numbers.
+- **Periods:** 1 month, 3 months, 6 months, 1 year, all time, and a custom start and end date (the
+  owner).
+- **Saved charts** (option B): a list of the owner's own charts, named, renamed, reordered and deleted,
+  as many as wanted; the first three on Progress. Kept on the server per user and made offline too.
+- Data sets of different units (the owner): at most two units in a chart, one axis left and one right,
+  each labelled; lines told apart by colour, line style and a legend; a third unit is refused.
+- Drawn as SVG with Visx (the owner), so the charts take the design tokens and pass the accessibility
+  checks. The tapped point's date and value are in a fixed line above the chart, not a floating box.
 
 ### 12. Accounts
 Multiple users, email + password login, persistent login. Still reachable only over Tailscale
@@ -379,6 +446,11 @@ that exercise; a drawing of each exercise, shown on the workout session screen (
 fact must come from reputable, scientific sources and carry a citation. It
 replaces the hand-added version 1 exercises, which may then be deleted. The owner starts using
 the app once this exists.
+
+### 13b. Strength standards
+Compare the user's lifts with strength standards, using the body profile (item 11a) and the exercises'
+identity from the knowledge base (item 13), with cited sources. Asked for by the owner on 2026-11-26, for
+when the knowledge base supports it. Hidden while the sex is not stated.
 
 ### 14. Badge designs
 Design the badges of item 10: a logo for every badge and each of its tiers, in place of the temporary
