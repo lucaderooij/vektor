@@ -40,7 +40,7 @@ One entry per completed step, newest first.
 - The bar runs from 0 (Stronger: from the first time) to the next tier, as its text says.
 
 **What needs attention**
-- Your check in "Vektor test" on the iPhone.
+- Nothing: your check in "Vektor test" on the iPhone passed (2026-11-26).
 
 ## Clean-up — the server compresses what it sends (2026-11-26)
 

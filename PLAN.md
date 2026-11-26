@@ -2,11 +2,11 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-25):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
+**Status (2026-11-26):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
 editing), Future 5 (routine builder tab), Future 6 (planned workouts), Future 7 (the Home tab) and
-Future 8 (the Progress tab: totals; Home and History without the Workouts tab) and Future 9 (personal
-records and favourites) are built. Next: Future 10, badges.
+Future 8 (the Progress tab: totals; Home and History without the Workouts tab), Future 9 (personal
+records and favourites) and Future 10 (badges) are built. Next: Future 11, charts.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -333,7 +333,7 @@ Done when:
 - [x] The owner checks that in "Vektor test" on the iPhone: passed (2026-11-25).
 - [x] Validated, merged and deployed (2026-11-25).
 
-### 10. Progress: badges
+### 10. Progress: badges ✓
 - The Progress tab shows the 3 most recent badges.
 - A badges screen shows earned and still-available badges, each with its own logo, name and
   progress.
@@ -359,7 +359,7 @@ Done when:
       finished or deleted with the server unreachable, before and after it syncs (end-to-end).
 - [x] Every badge and tier shows the same placeholder logo.
 - [x] Units, English and Dutch; axe in both themes; both screens fit 320 px.
-- [ ] The owner checks it in "Vektor test" on the iPhone.
+- [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-26).
 
 ### 11. Progress: charts
 Easy, intuitive, customisable progress charts that can be saved and update with new data.
