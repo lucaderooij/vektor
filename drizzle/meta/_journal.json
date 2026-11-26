@@ -57,6 +57,13 @@
       "when": 1795577373488,
       "tag": "0007_favourite-exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795717019244,
+      "tag": "0008_body-profile",
+      "breakpoints": true
     }
   ]
 }

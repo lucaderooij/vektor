@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -319,6 +320,18 @@ export const userSettings = pgTable(
     totalsPeriod: text('totals_period', { enum: ['all', 'year', 'month', 'days30'] })
       .notNull()
       .default('all'),
+    // The body profile (Future 11a); every field may be empty.
+    sex: text('sex', { enum: ['female', 'male', 'unstated'] })
+      .notNull()
+      .default('unstated'),
+    heightCm: numeric('height_cm', { precision: 5, scale: 2 }),
+    birthDate: date('birth_date', { mode: 'string' }),
+    weightReminderOn: boolean('weight_reminder_on').notNull().default(false),
+    weightReminderDays: integer('weight_reminder_days').notNull().default(7),
+    weightReminderSkippedOn: date('weight_reminder_skipped_on', { mode: 'string' }),
+    bodyFatReminderOn: boolean('body_fat_reminder_on').notNull().default(false),
+    bodyFatReminderDays: integer('body_fat_reminder_days').notNull().default(30),
+    bodyFatReminderSkippedOn: date('body_fat_reminder_skipped_on', { mode: 'string' }),
     ...timestamps,
   },
   (t) => [
@@ -334,5 +347,46 @@ export const userSettings = pgTable(
       'user_settings_timezone_length',
       sql`${t.timezone} is null or char_length(${t.timezone}) between 1 and 64`,
     ),
+    check('user_settings_sex_valid', sql`${t.sex} in ('female', 'male', 'unstated')`),
+    check(
+      'user_settings_height_valid',
+      sql`${t.heightCm} is null or ${t.heightCm} between 100 and 250`,
+    ),
+    check(
+      'user_settings_birth_date_valid',
+      sql`${t.birthDate} is null or ${t.birthDate} >= '1900-01-01'`,
+    ),
+    check(
+      'user_settings_reminder_days_valid',
+      sql`${t.weightReminderDays} between 1 and 90 and ${t.bodyFatReminderDays} between 1 and 90`,
+    ),
+  ],
+);
+
+// A weigh-in or body fat entry (Future 11a): one per user, kind and day. Weight in kg with 4
+// decimals as set weights; body fat in % with 1.
+export const bodyEntries = pgTable(
+  'body_entries',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['weight', 'body_fat'] }).notNull(),
+    measuredOn: date('measured_on', { mode: 'string' }).notNull(),
+    value: numeric('value', { precision: 8, scale: 4 }).notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique('body_entries_user_kind_day_unique').on(t.userId, t.kind, t.measuredOn),
+    check('body_entries_kind_valid', sql`${t.kind} in ('weight', 'body_fat')`),
+    check(
+      'body_entries_value_valid',
+      sql`case ${t.kind}
+        when 'weight' then ${t.value} between 20 and 400
+        when 'body_fat' then ${t.value} between 2 and 70 and ${t.value} * 10 = trunc(${t.value} * 10)
+        else false end`,
+    ),
+    check('body_entries_measured_on_valid', sql`${t.measuredOn} >= '1900-01-01'`),
   ],
 );
