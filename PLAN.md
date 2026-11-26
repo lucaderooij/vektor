@@ -366,9 +366,11 @@ Easy, intuitive, customisable progress charts that can be saved and update with 
 (the owner, 2026-11-26): to tell whether the lifts are still going up. Built in two steps, each with its
 own check in "Vektor test": 11a, then 11b (the owner, 2026-11-26).
 
-Before 11a, a small step of its own: the **citation register** and the yearly check (the owner's rule,
+Before 11a, a small step of its own: the **citation register** and the yearly check ✓ (the owner's rule,
 2026-11-26), so every source 11a and 11b add is registered and checked from the start. Design:
-`docs/superpowers/specs/2026-11-26-citation-register-design.md`.
+`docs/superpowers/specs/2026-11-26-citation-register-design.md`. Plan:
+`docs/superpowers/plans/2026-11-26-citation-register.md`. Built 2026-11-26: the four sources checked
+(all valid), the test, the Crossref script and the scheduled task.
 
 #### 11a. Body profile
 Design: `docs/superpowers/specs/2026-11-26-future-11a-body-profile-design.md`.
