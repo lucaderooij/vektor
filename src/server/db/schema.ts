@@ -9,12 +9,14 @@ import {
   numeric,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { REMINDER_MOMENTS } from '../../shared/settings.ts';
 
 // Design spec, section 7. IDs are client-generated UUIDs (idempotent creates, later offline
 // sync); every table has created_at and updated_at. Child rows carry user_id too, and composite
@@ -332,6 +334,15 @@ export const userSettings = pgTable(
     bodyFatReminderOn: boolean('body_fat_reminder_on').notNull().default(false),
     bodyFatReminderDays: integer('body_fat_reminder_days').notNull().default(30),
     bodyFatReminderSkippedOn: date('body_fat_reminder_skipped_on', { mode: 'string' }),
+    // When each reminder asks, and weekly on an ISO weekday (null: every N days) (Future 11a-2).
+    weightReminderMoment: text('weight_reminder_moment', { enum: REMINDER_MOMENTS })
+      .notNull()
+      .default('open'),
+    weightReminderWeekday: smallint('weight_reminder_weekday'),
+    bodyFatReminderMoment: text('body_fat_reminder_moment', { enum: REMINDER_MOMENTS })
+      .notNull()
+      .default('open'),
+    bodyFatReminderWeekday: smallint('body_fat_reminder_weekday'),
     ...timestamps,
   },
   (t) => [
@@ -359,6 +370,14 @@ export const userSettings = pgTable(
     check(
       'user_settings_reminder_days_valid',
       sql`${t.weightReminderDays} between 1 and 90 and ${t.bodyFatReminderDays} between 1 and 90`,
+    ),
+    check(
+      'user_settings_reminder_moment_valid',
+      sql`${t.weightReminderMoment} in ('open', 'morning', 'workoutStart', 'workoutEnd') and ${t.bodyFatReminderMoment} in ('open', 'morning', 'workoutStart', 'workoutEnd')`,
+    ),
+    check(
+      'user_settings_reminder_weekday_valid',
+      sql`(${t.weightReminderWeekday} is null or ${t.weightReminderWeekday} between 1 and 7) and (${t.bodyFatReminderWeekday} is null or ${t.bodyFatReminderWeekday} between 1 and 7)`,
     ),
   ],
 );

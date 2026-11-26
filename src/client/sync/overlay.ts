@@ -475,9 +475,13 @@ type Added =
   | 'weightReminder'
   | 'bodyFatReminder'
   | 'weightReminderSkippedOn'
-  | 'bodyFatReminderSkippedOn';
+  | 'bodyFatReminderSkippedOn'
+  | 'weightReminderMoment'
+  | 'bodyFatReminderMoment'
+  | 'weightReminderWeekday'
+  | 'bodyFatReminderWeekday';
 
-/** Settings as cached on a device, possibly from before some existed (Futures 3, 8 and 11a). */
+/** Settings as cached on a device, possibly from before some existed (Futures 3, 8, 11a and 11a-2). */
 export type CachedSettings = Omit<Settings, Added> & Partial<Pick<Settings, Added>>;
 
 const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[];

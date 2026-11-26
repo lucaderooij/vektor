@@ -17,6 +17,10 @@ export const DEFAULTS = {
   bodyFatReminder: { on: false, days: 30 },
   weightReminderSkippedOn: null,
   bodyFatReminderSkippedOn: null,
+  weightReminderMoment: 'open',
+  bodyFatReminderMoment: 'open',
+  weightReminderWeekday: null,
+  bodyFatReminderWeekday: null,
 };
 
 export interface Entry {

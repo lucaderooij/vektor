@@ -37,7 +37,18 @@ export const reminderSchema = z.object({
   days: z.number().int().min(REMINDER_DAYS.min).max(REMINDER_DAYS.max),
 });
 
+/**
+ * When a reminder asks (Future 11a-2): on opening the app, on opening it before 12:00, as a started
+ * workout opens, or on Home after finishing one.
+ */
+export const REMINDER_MOMENTS = ['open', 'morning', 'workoutStart', 'workoutEnd'] as const;
+export const reminderMomentSchema = z.enum(REMINDER_MOMENTS);
+
+/** Weekly on a weekday, ISO: 1 = Monday … 7 = Sunday. Null: every N days. */
+const weekdaySchema = z.number().int().min(1).max(7);
+
 export type Sex = z.infer<typeof sexSchema>;
+export type ReminderMoment = z.infer<typeof reminderMomentSchema>;
 export type Reminder = z.infer<typeof reminderSchema>;
 
 // Fields added after Future 2, without defaults: what a change may hold.
@@ -53,6 +64,10 @@ const addedFields = {
   /** The day a reminder was last skipped: it waits its interval from then. */
   weightReminderSkippedOn: pastDateSchema.nullable(),
   bodyFatReminderSkippedOn: pastDateSchema.nullable(),
+  weightReminderMoment: reminderMomentSchema,
+  bodyFatReminderMoment: reminderMomentSchema,
+  weightReminderWeekday: weekdaySchema.nullable(),
+  bodyFatReminderWeekday: weekdaySchema.nullable(),
 };
 
 /**
@@ -76,6 +91,10 @@ export const settingsSchema = z.object({
   bodyFatReminder: reminderSchema.default({ on: false, days: 30 }),
   weightReminderSkippedOn: addedFields.weightReminderSkippedOn.default(null),
   bodyFatReminderSkippedOn: addedFields.bodyFatReminderSkippedOn.default(null),
+  weightReminderMoment: reminderMomentSchema.default('open'),
+  bodyFatReminderMoment: reminderMomentSchema.default('open'),
+  weightReminderWeekday: addedFields.weightReminderWeekday.default(null),
+  bodyFatReminderWeekday: addedFields.bodyFatReminderWeekday.default(null),
 });
 
 /**
@@ -94,6 +113,10 @@ export const settingsPatchSchema = settingsSchema
     bodyFatReminder: true,
     weightReminderSkippedOn: true,
     bodyFatReminderSkippedOn: true,
+    weightReminderMoment: true,
+    bodyFatReminderMoment: true,
+    weightReminderWeekday: true,
+    bodyFatReminderWeekday: true,
   })
   .extend(addedFields)
   .partial()
@@ -120,6 +143,10 @@ export const DEFAULT_SETTINGS: Settings = {
   bodyFatReminder: { on: false, days: 30 },
   weightReminderSkippedOn: null,
   bodyFatReminderSkippedOn: null,
+  weightReminderMoment: 'open',
+  bodyFatReminderMoment: 'open',
+  weightReminderWeekday: null,
+  bodyFatReminderWeekday: null,
 };
 
 /**

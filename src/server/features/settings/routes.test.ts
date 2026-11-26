@@ -128,12 +128,29 @@ describe('/api/settings: the body profile', () => {
       bodyFatReminder: { on: true, days: 30 },
       weightReminderSkippedOn: '2026-11-24',
       bodyFatReminderSkippedOn: '2026-11-20',
+      weightReminderMoment: 'workoutEnd',
+      bodyFatReminderMoment: 'morning',
+      weightReminderWeekday: 1,
+      bodyFatReminderWeekday: 7,
     } as const;
     expect((await call('PATCH', '/api/settings', patch)).status).toBe(200);
     expect(await settings(await call('GET', '/api/settings'))).toEqual({
       ...DEFAULT_SETTINGS,
       ...patch,
     });
+  });
+
+  it('refuses a moment or weekday the database would not hold', async () => {
+    await expect(
+      db.execute(
+        `insert into user_settings (user_id, weight_reminder_moment) values ('${OWNER_USER_ID}', 'noon')`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.execute(
+        `insert into user_settings (user_id, body_fat_reminder_weekday) values ('${OWNER_USER_ID}', 0)`,
+      ),
+    ).rejects.toThrow();
   });
 
   it('clears height and birth date with null, and keeps them in other changes', async () => {

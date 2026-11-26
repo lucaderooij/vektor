@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { addDays } from './schedule.ts';
+import { addDays, isoWeekday } from './schedule.ts';
 import { pastDateSchema, type Settings } from './settings.ts';
 
 /*
@@ -71,16 +71,31 @@ export function latestEntry(entries: BodyEntry[], kind: BodyKind): BodyEntry | n
 }
 
 const REMINDERS = {
-  weight: { reminder: 'weightReminder', skippedOn: 'weightReminderSkippedOn' },
-  bodyFat: { reminder: 'bodyFatReminder', skippedOn: 'bodyFatReminderSkippedOn' },
+  weight: {
+    reminder: 'weightReminder',
+    skippedOn: 'weightReminderSkippedOn',
+    moment: 'weightReminderMoment',
+    weekday: 'weightReminderWeekday',
+  },
+  bodyFat: {
+    reminder: 'bodyFatReminder',
+    skippedOn: 'bodyFatReminderSkippedOn',
+    moment: 'bodyFatReminderMoment',
+    weekday: 'bodyFatReminderWeekday',
+  },
 } as const;
 
 /** The settings' fields of a kind's reminder. */
 export const reminderFields = (kind: BodyKind) => REMINDERS[kind];
 
+/** The latest day on or before  that is the ISO weekday (1 = Monday). */
+export function lastWeekday(today: string, weekday: number): string {
+  return addDays(today, -((isoWeekday(today) - weekday + 7) % 7));
+}
+
 /**
- * True when a kind's reminder is on and an entry is due today: none yet, or the interval has passed
- * since the later of the newest entry and the last skip.
+ * True when a kind's reminder is on and an entry is due today: none yet, or since the later of the
+ * newest entry and the last skip the interval has passed, or (weekly) its weekday has come.
  */
 export function isReminderDue(
   kind: BodyKind,
@@ -88,7 +103,7 @@ export function isReminderDue(
   entries: BodyEntry[],
   today: string,
 ): boolean {
-  const { reminder, skippedOn } = REMINDERS[kind];
+  const { reminder, skippedOn, weekday } = REMINDERS[kind];
   const { on, days } = settings[reminder];
   if (!on) return false;
   const newest = latestEntry(entries, kind)?.measuredOn ?? null;
@@ -97,7 +112,9 @@ export function isReminderDue(
     .filter((d) => d !== null)
     .sort()
     .at(-1);
-  return since === undefined || today >= addDays(since, days);
+  if (since === undefined) return true;
+  const day = settings[weekday];
+  return day === null ? today >= addDays(since, days) : since < lastWeekday(today, day);
 }
 
 /** Whole years from the birth date to `today`; a 29 February birthday is on 1 March otherwise. */
