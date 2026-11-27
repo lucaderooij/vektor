@@ -2,11 +2,12 @@
 
 Design: [docs/superpowers/specs/2026-11-22-vektor-design.md](docs/superpowers/specs/2026-11-22-vektor-design.md)
 
-**Status (2026-11-26):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
+**Status (2026-11-27):** version 1 is complete (steps 1–8), and Future 1 (offline saving),
 Future 2 (settings), Future 3 (automatic timezone), Future 4 (workout session: last time, and
 editing), Future 5 (routine builder tab), Future 6 (planned workouts), Future 7 (the Home tab) and
 Future 8 (the Progress tab: totals; Home and History without the Workouts tab), Future 9 (personal
-records and favourites) and Future 10 (badges) are built. Next: Future 11, charts.
+records and favourites), Future 10 (badges), Future 11a (body profile) and 11b-1 (bodyweight share) are
+built. Next: Future 11b-2, the charts.
 
 Each step gets a detailed TDD plan in `docs/superpowers/plans/` just before it is built. The owner
 checks every visible change in "Vektor test" on the iPhone before it is validated, merged and
@@ -442,6 +443,18 @@ user's, saved per user and exercise apart from the exercise (the knowledge base 
 read-only knowledge for every user); it is edited in a list in the body profile and in the exercise
 itself, both the same value. In 11b-2 the effort measure is RIR first (the owner), RPE only when chosen
 in Settings.
+
+11b-1 done when:
+- [x] An exercise's load is Weights or Bodyweight with the user's share (1–100 %): the study's row,
+      calculated from a measured regular push-up, measured on a scale, or typed; set on the Bodyweight
+      exercises page of the body profile and in the exercise's edit dialog, the same value.
+- [x] The records' estimated 1RM of a Bodyweight exercise counts share × the weigh-in closest to the
+      workout (within 30 days) + added weight; saved offline and synced.
+- [x] Sources checked against the full papers and registered (Wurm et al. 2010 for push-ups, the same
+      data as Ebben et al. 2011; Sánchez-Moreno et al. 2017; Helms et al. 2014; Iraki et al. 2019).
+      Chin-ups get no study value (the pull-up paper used an overhand grip).
+- [x] Units, English and Dutch; axe in both themes; 320 px; end-to-end on iPhone, Android and desktop.
+- [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-27), the sources above with it.
 
 Approved by the owner on 2026-11-26:
 - A chart plots up to 3 data sets (the owner); each is an exercise and a measure.
