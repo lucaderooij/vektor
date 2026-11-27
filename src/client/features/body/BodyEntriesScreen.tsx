@@ -22,8 +22,9 @@ const TEXT = {
 const FIRST = 5;
 
 /**
- * A kind's entries, newest first (the first five, the rest behind a button), its reminder, and
- * adding one from the bar at the bottom, like starting a workout on Home (the owner, 2026-11-27).
+ * A kind's reminder on top, then its entries, newest first (the first five, the rest behind a
+ * button), and adding one from the bar at the bottom, like starting a workout on Home (the owner,
+ * 2026-11-27).
  */
 export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
   const { t, i18n } = useTranslation();
@@ -47,8 +48,10 @@ export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
       <BackLink to="/settings" label={t('body.back')} />
       <ScreenHeader title={t(text.title)} />
 
+      <ReminderControls kind={kind} />
+
       <section aria-labelledby={`${kind}-history`}>
-        <h2 id={`${kind}-history`} className="label px-5 pt-2 pb-3">
+        <h2 id={`${kind}-history`} className="label border-t border-line px-5 pt-4 pb-3">
           {t('body.history')}
         </h2>
         {isError ? (
@@ -102,8 +105,6 @@ export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
           </div>
         )}
       </section>
-
-      <ReminderControls kind={kind} />
 
       <ActionBar>
         <Button

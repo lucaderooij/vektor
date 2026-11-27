@@ -420,8 +420,9 @@ every 1–90 days or every week on a weekday. Skip waits a whole interval; a mom
 leaves the reminder due. Weighing right after a workout reads lower (behind an i, Sawka et al. 2007).
 
 The Weight and Body fat pages (the owner, 2026-11-27): the add button at the bottom, like "Start
-workout" on Home; the history at the top, its newest entries first and the rest behind a button; the
-reminder a collapsed row with a summary, opened only to change it.
+workout" on Home; the reminder at the top, a collapsed row with a summary, opened only to change it;
+the history below it, its newest entries first and the rest behind a button (the order swapped after
+the owner's check, 2026-11-27).
 
 Done when:
 - [x] The four moments and weekly, end-to-end on iPhone, Android and desktop viewports; the settings

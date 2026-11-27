@@ -62,7 +62,7 @@ test('a weigh-in starts today at 75 kg, the next at the latest, and shows', asyn
   ).toContainText('80.4 kg');
 });
 
-test('the history is on top, its newest five first; add is in the bar at the bottom', async ({
+test('the reminder is on top, then the history, its newest five first; add is in the bar at the bottom', async ({
   page,
   request,
 }) => {
@@ -84,10 +84,10 @@ test('the history is on top, its newest five first; add is in the bar at the bot
   await fewer.click();
   await expect(rows).toHaveCount(5);
 
-  // The history comes before the reminder; the button stays in reach at the bottom.
+  // The reminder comes before the history (the owner, 2026-11-27); the button stays in reach at the bottom.
   const historyBox = await history(page).boundingBox();
   const reminderBox = await page.getByRole('button', { name: /^Reminder/ }).boundingBox();
-  expect(historyBox && reminderBox && historyBox.y < reminderBox.y).toBe(true);
+  expect(historyBox && reminderBox && reminderBox.y < historyBox.y).toBe(true);
   const add = page.getByRole('button', { name: 'Add weigh-in' });
   const addBox = await add.boundingBox();
   const viewport = page.viewportSize();
