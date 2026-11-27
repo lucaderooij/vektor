@@ -22,6 +22,8 @@ One entry per completed step, newest first.
   Sánchez-Moreno et al. 2017 (pull-up load = bodyweight + added), Helms et al. 2014 and Iraki et al.
   2019 (rates of weight change, for the 30 days).
 - Plan: the knowledge base now comes before accounts; 11c (volume and badges with bodyweight) is planned.
+- CI: lint runs in two passes (`src/client`, then the rest), the same files as before: one pass of the
+  whole repository ran out of memory on the runner (about 1 GB of heap in its 2 GB container).
 
 **How to see it**
 - Settings → Body profile → Bodyweight exercises; or Exercises → an exercise → Load.

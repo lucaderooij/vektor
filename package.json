@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint src/client --max-warnings 0 && eslint . --ignore-pattern \"src/client/**\" --max-warnings 0",
     "typecheck": "tsc -b --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

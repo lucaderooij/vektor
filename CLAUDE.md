@@ -131,7 +131,9 @@ containers it starts. Every long step runs under a time limit and each run first
 a new long step gets a limit too. The image's build step also ends itself (15 min, in the
 `Dockerfile`), and a run stops at once when an earlier run's build is still running in the CI
 daemon; then the owner restarts the daemon (`alpacode-ci-docker-1`), and the runner if it stopped
-with it. Never modify the central infrastructure. The org is on GitHub Free, so
+with it. Never modify the central infrastructure. `npm run lint` lints in two passes (`src/client`, then the
+rest): the runner's container has 2 GB, Node's heap about 1 GB, and a single typed-lint pass of the whole
+repository outgrew it on 2026-11-27. Together the two passes lint exactly what `eslint .` does; keep it so. The org is on GitHub Free, so
 branch protection isn't available for private repos: keeping `main` validated is our rule.
 
 ## Local environment
