@@ -22,6 +22,7 @@ import { Route as TotalsRouteImport } from './routes/totals'
 import { Route as WorkoutRouteImport } from './routes/workout'
 import { Route as RoutinesRoutineIdRouteImport } from './routes/routines_.$routineId'
 import { Route as SettingsBodyFatRouteImport } from './routes/settings_.body-fat'
+import { Route as SettingsBodyweightExercisesRouteImport } from './routes/settings_.bodyweight-exercises'
 import { Route as SettingsWeightRouteImport } from './routes/settings_.weight'
 import { Route as WorkoutsWorkoutIdRouteImport } from './routes/workouts_.$workoutId'
 
@@ -90,6 +91,12 @@ const SettingsBodyFatRoute = SettingsBodyFatRouteImport.update({
   path: '/settings/body-fat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsBodyweightExercisesRoute =
+  SettingsBodyweightExercisesRouteImport.update({
+    id: '/settings_/bodyweight-exercises',
+    path: '/settings/bodyweight-exercises',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SettingsWeightRoute = SettingsWeightRouteImport.update({
   id: '/settings_/weight',
   path: '/settings/weight',
@@ -115,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/workout': typeof WorkoutRoute
   '/routines/$routineId': typeof RoutinesRoutineIdRoute
   '/settings/body-fat': typeof SettingsBodyFatRoute
+  '/settings/bodyweight-exercises': typeof SettingsBodyweightExercisesRoute
   '/settings/weight': typeof SettingsWeightRoute
   '/workouts/$workoutId': typeof WorkoutsWorkoutIdRoute
 }
@@ -132,6 +140,7 @@ export interface FileRoutesByTo {
   '/workout': typeof WorkoutRoute
   '/routines/$routineId': typeof RoutinesRoutineIdRoute
   '/settings/body-fat': typeof SettingsBodyFatRoute
+  '/settings/bodyweight-exercises': typeof SettingsBodyweightExercisesRoute
   '/settings/weight': typeof SettingsWeightRoute
   '/workouts/$workoutId': typeof WorkoutsWorkoutIdRoute
 }
@@ -150,6 +159,7 @@ export interface FileRoutesById {
   '/workout': typeof WorkoutRoute
   '/routines_/$routineId': typeof RoutinesRoutineIdRoute
   '/settings_/body-fat': typeof SettingsBodyFatRoute
+  '/settings_/bodyweight-exercises': typeof SettingsBodyweightExercisesRoute
   '/settings_/weight': typeof SettingsWeightRoute
   '/workouts_/$workoutId': typeof WorkoutsWorkoutIdRoute
 }
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/workout'
     | '/routines/$routineId'
     | '/settings/body-fat'
+    | '/settings/bodyweight-exercises'
     | '/settings/weight'
     | '/workouts/$workoutId'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/workout'
     | '/routines/$routineId'
     | '/settings/body-fat'
+    | '/settings/bodyweight-exercises'
     | '/settings/weight'
     | '/workouts/$workoutId'
   id:
@@ -203,6 +215,7 @@ export interface FileRouteTypes {
     | '/workout'
     | '/routines_/$routineId'
     | '/settings_/body-fat'
+    | '/settings_/bodyweight-exercises'
     | '/settings_/weight'
     | '/workouts_/$workoutId'
   fileRoutesById: FileRoutesById
@@ -221,6 +234,7 @@ export interface RootRouteChildren {
   WorkoutRoute: typeof WorkoutRoute
   RoutinesRoutineIdRoute: typeof RoutinesRoutineIdRoute
   SettingsBodyFatRoute: typeof SettingsBodyFatRoute
+  SettingsBodyweightExercisesRoute: typeof SettingsBodyweightExercisesRoute
   SettingsWeightRoute: typeof SettingsWeightRoute
   WorkoutsWorkoutIdRoute: typeof WorkoutsWorkoutIdRoute
 }
@@ -318,6 +332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsBodyFatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings_/bodyweight-exercises': {
+      id: '/settings_/bodyweight-exercises'
+      path: '/settings/bodyweight-exercises'
+      fullPath: '/settings/bodyweight-exercises'
+      preLoaderRoute: typeof SettingsBodyweightExercisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings_/weight': {
       id: '/settings_/weight'
       path: '/settings/weight'
@@ -349,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   WorkoutRoute: WorkoutRoute,
   RoutinesRoutineIdRoute: RoutinesRoutineIdRoute,
   SettingsBodyFatRoute: SettingsBodyFatRoute,
+  SettingsBodyweightExercisesRoute: SettingsBodyweightExercisesRoute,
   SettingsWeightRoute: SettingsWeightRoute,
   WorkoutsWorkoutIdRoute: WorkoutsWorkoutIdRoute,
 }

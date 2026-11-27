@@ -444,7 +444,53 @@
     "everyWeekday": "elke {{day}}"
   },
   "load": {
+    "title": "Belasting",
+    "weights": "Gewichten",
+    "bodyweight": "Lichaamsgewicht",
+    "summary": "Lichaamsgewicht · {{pct}} % · {{origin}}",
+    "origin": {
+      "study": "onderzoek",
+      "calculated": "berekend",
+      "measured": "gemeten",
+      "typed": "ingetypt"
+    },
+    "row": {
+      "pushUp": "Opdrukken",
+      "pushUpFeet30": "Opdrukken, voeten 30 cm hoger",
+      "pushUpFeet60": "Opdrukken, voeten 60 cm hoger",
+      "pushUpHands30": "Opdrukken, handen 30 cm hoger",
+      "pushUpHands60": "Opdrukken, handen 60 cm hoger",
+      "pushUpKnees": "Opdrukken op de knieën",
+      "pullUp": "Optrekken"
+    },
+    "rowOption": "{{name}} · {{pct}} %",
+    "studyRow": "Zoals in het onderzoek",
+    "noRow": "Geen hiervan",
+    "from": "Aandeel uit",
+    "fromOption": {
+      "study": "Het onderzoek",
+      "calculated": "Berekend uit je opdrukken",
+      "measured": "Meten",
+      "typed": "Intypen"
+    },
+    "reading": "Weegschaal ({{unit}})",
+    "readingOf": "Handen op de weegschaal in de beginhouding. Je laatste weging: {{value}}",
+    "needsWeighIn": "Voeg eerst een weging toe: de waarde wordt gedeeld door je laatste.",
+    "overWeighIn": "De waarde kan niet meer zijn dan je laatste weging.",
+    "share": "Aandeel (%)",
+    "result": "{{pct}} % van je lichaamsgewicht",
+    "infoTitle": "Aandeel lichaamsgewicht",
+    "infoBody": "Het deel van je lichaamsgewicht dat de oefening beweegt: belasting = aandeel × lichaamsgewicht + extra gewicht. De waarden uit het onderzoek zijn gemiddelden van de piekkracht op de handen tijdens het opdrukken (en het hele lichaam bij optrekken). Meten is het nauwkeurigst: zet je handen in de beginhouding op een weegschaal; de waarde ÷ je laatste weging is je aandeel. Berekend schaalt je gemeten gewone opdrukken met de waarden uit het onderzoek voor de variant: onze schatting. Eén aandeel telt voor alle trainingen van de oefening; een variant, zoals opdrukken op de knieën, is een eigen oefening. Elke training gebruikt de weging die het dichtst bij de dag ligt, hooguit 30 dagen ervoor of erna: gewicht verandert hooguit ongeveer 0,5–1 % per week bij afvallen en 0,25–0,5 % bij aankomen, dus het scheelt hooguit ongeveer 2–4 %.",
     "studySource": "Wurm e.a. (2010), ISBS Proceedings Archive 28; Sánchez-Moreno e.a. (2017), Int J Sports Physiol Perform 12(10):1378–1384.",
-    "weighInSource": "Helms e.a. (2014), J Int Soc Sports Nutr 11:20; Iraki e.a. (2019), Sports 7(7):154."
+    "weighInSource": "Helms e.a. (2014), J Int Soc Sports Nutr 11:20; Iraki e.a. (2019), Sports 7(7):154.",
+    "section": "Lichaamsgewichtoefeningen",
+    "count_one": "{{count}} oefening",
+    "count_other": "{{count}} oefeningen",
+    "none": "Geen",
+    "emptyTitle": "Nog geen lichaamsgewichtoefeningen",
+    "emptyBody": "Voeg een oefening toe die je met je lichaamsgewicht doet, zoals opdrukken of optrekken, en het deel van je lichaamsgewicht dat ze beweegt. Haar geschatte 1RM telt het dan mee.",
+    "add": "Oefening toevoegen",
+    "choose": "Kies een oefening",
+    "chooseNone": "Elke oefening is al een lichaamsgewichtoefening."
   }
 }

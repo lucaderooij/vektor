@@ -3,8 +3,10 @@ import { ChevronRight } from 'lucide-react';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ageOn, latestEntry, type BodyKind } from '../../../shared/body.ts';
+import { loadOf } from '../../../shared/load.ts';
 import type { Sex } from '../../../shared/settings.ts';
 import { Segmented } from '../../components/Segmented.tsx';
+import { useExercises } from '../exercises/api.ts';
 import { useToday } from '../routines/useToday.ts';
 import { useSettings, useUpdateSettings } from '../settings/api.ts';
 import { useBodyEntries } from './api.ts';
@@ -69,8 +71,26 @@ function EntriesRow({ kind, title }: { kind: BodyKind; title: string }) {
   );
 }
 
+/** The exercises set to Bodyweight, and how many (Future 11b-1). */
+function BodyweightRow() {
+  const { t } = useTranslation();
+  const { data } = useExercises();
+  const count = (data ?? []).filter((e) => loadOf(e).kind === 'bodyweight').length;
+  return (
+    <li className="border-t border-line">
+      <Link to="/settings/bodyweight-exercises" className={ROW}>
+        <RowBody
+          title={t('load.section')}
+          value={count === 0 ? t('load.none') : t('load.count', { count })}
+        />
+      </Link>
+    </li>
+  );
+}
+
 /**
- * Sex, height, birth date, and the latest weigh-in and body fat (Future 11a). Every field may be
+ * Sex, height, birth date, the latest weigh-in and body fat (Future 11a), and the bodyweight
+ * exercises with the user's share (Future 11b-1). Every field may be
  * left empty. Anything that needs a sex is hidden while it is not stated (the owner, 2026-11-26);
  * nothing does yet, so the choice has no explanation behind an i.
  */
@@ -116,6 +136,7 @@ export function BodyProfileSection(): ReactNode {
         />
         <EntriesRow kind="weight" title={t('body.weight')} />
         <EntriesRow kind="bodyFat" title={t('body.bodyFat')} />
+        <BodyweightRow />
       </ul>
       <Segmented<Sex>
         legend={t('body.sex')}

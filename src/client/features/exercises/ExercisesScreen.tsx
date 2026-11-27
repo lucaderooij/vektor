@@ -9,6 +9,8 @@ import { useConnection } from '../../pwa/useConnection.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
 import { EmptyState, ScreenHeader } from '../../shell/AppShell.tsx';
 import { useCreateExercise, useExercises } from './api.ts';
+import { loadOf } from '../../../shared/load.ts';
+import { loadSummary } from '../loads/format.ts';
 import { EditExerciseDialog } from './EditExerciseDialog.tsx';
 
 export function ExercisesScreen() {
@@ -109,6 +111,9 @@ export function ExercisesScreen() {
             <ListRow
               key={exercise.id}
               title={exercise.name}
+              {...(loadOf(exercise).kind === 'bodyweight'
+                ? { subtitle: loadSummary(loadOf(exercise), t) }
+                : {})}
               trailing={{ kind: 'chevron' }}
               onClick={(event) => {
                 openedFrom.current = event.currentTarget;
