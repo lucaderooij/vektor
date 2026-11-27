@@ -112,7 +112,7 @@ Items 2–12 are the former "Extra functionality", one feature each. They are or
 feature comes after the features it builds on (decided 2026-11-22).
 
 ### 2. Settings ✓
-A settings screen. Every choice is saved per user, so it carries over to accounts (item 12) later.
+A settings screen. Every choice is saved per user, so it carries over to accounts (item 13) later.
 - **Units:** metric or imperial (decided 2026-11-22). Weights are always stored in kg. Imperial
   shows and enters pounds: values are converted when shown and entered, and the steppers move in
   pound steps. Storage must keep enough precision that a weight typed in pounds shows the same
@@ -206,7 +206,7 @@ Start a workout from a routine:
 - the active exercise shows its planned sets, pre-filled from the plan and last time (item 4),
   and adjustable with buttons.
 
-**Drawings** of exercises come from the knowledge base (item 13). Until then the screen shows
+**Drawings** of exercises come from the knowledge base (item 12). Until then the screen shows
 none.
 
 Design: `docs/superpowers/specs/2026-11-24-future-6-planned-workouts-design.md`. Plan:
@@ -346,7 +346,7 @@ Badges build on totals (item 8) and PRs (item 9).
 
 The owner chose badges that don't need to know which exercise is which (2026-11-26): workouts, volume,
 time, records beaten, and per exercise "stronger than the first time". Badges of named lifts wait for
-the knowledge base (item 13).
+the knowledge base (item 12).
 
 Design: `docs/superpowers/specs/2026-11-26-future-10-badges-design.md`. Plan:
 `docs/superpowers/plans/2026-11-26-future-10-badges.md`.
@@ -433,6 +433,16 @@ Done when:
       reminder moved above the history and checked again: passed (2026-11-27).
 
 #### 11b. Charts
+Built in two steps, each with its own check in "Vektor test" (the owner, 2026-11-27): **11b-1**, the
+exercise load (bodyweight and the share) and the records' 1RM using it, and **11b-2**, the charts.
+
+11b-1 design: `docs/superpowers/specs/2026-11-27-future-11b1-exercise-load-design.md`. Plan:
+`docs/superpowers/plans/2026-11-27-future-11b1-exercise-load.md`. Decided 2026-11-27: the share is the
+user's, saved per user and exercise apart from the exercise (the knowledge base will make exercises
+read-only knowledge for every user); it is edited in a list in the body profile and in the exercise
+itself, both the same value. In 11b-2 the effort measure is RIR first (the owner), RPE only when chosen
+in Settings.
+
 Approved by the owner on 2026-11-26:
 - A chart plots up to 3 data sets (the owner); each is an exercise and a measure.
 - **Measures:** estimated 1RM (the default; Brzycki, sets of up to 10 reps, as the records), heaviest
@@ -479,30 +489,40 @@ Approved by the owner on 2026-11-26:
 - Drawn as SVG with Visx (the owner), so the charts take the design tokens and pass the accessibility
   checks. The tapped point's date and value are in a fixed line above the chart, not a floating box.
 
-### 12. Accounts
-Multiple users, email + password login, persistent login. Still reachable only over Tailscale
-until the owner says otherwise. Signing out must clear the device's saved data and outbox
-(IndexedDB database `vektor`, from offline saving). Every table already has `user_id`, and
-settings and favourites are per user, so nothing before this item waits for it. Public access
-(item 15) needs it.
+#### 11c. Volume and badges with bodyweight
+After 11b-2 (the owner, 2026-11-27). Volume, and the badges that build on it, count share × bodyweight
++ added weight for Bodyweight exercises, as the 1RM does from 11b-1; logged sets stay the added weight.
+To settle in its design: a source for counting body mass in volume (McBride et al. 2009, cited now, is
+reps × external load); a set without a weigh-in within 30 days; past volumes changing with a share or a
+weigh-in added later; and what happens to a badge tier already earned whose date moves or that is no
+longer reached. "Stronger" badges of bodyweight exercises may count the load instead of reps.
 
-### 13. Knowledge base
+### 12. Knowledge base
 Exercise library with filtering and sorting. Each exercise has: name and synonyms; primary and
 secondary muscle groups; equipment; form explanation; tips and warnings; variations (e.g. a
 resistance band for pull-ups); related alternatives for the same or similar muscles, which open
 that exercise; a drawing of each exercise, shown on the workout session screen (item 6). Every
 fact must come from reputable, scientific sources and carry a citation. It
 replaces the hand-added version 1 exercises, which may then be deleted. The owner starts using
-the app once this exists.
+the app once this exists. Before accounts (the owner, 2026-11-27). When a hand-added exercise
+is replaced by a library one, what is the user's own about it (its workouts, favourite and bodyweight
+share) moves to the library exercise.
 
-### 13b. Strength standards
+### 12b. Strength standards
 Compare the user's lifts with strength standards, using the body profile (item 11a) and the exercises'
-identity from the knowledge base (item 13), with cited sources. Asked for by the owner on 2026-11-26, for
+identity from the knowledge base (item 12), with cited sources. Asked for by the owner on 2026-11-26, for
 when the knowledge base supports it. Hidden while the sex is not stated.
+
+### 13. Accounts
+Multiple users, email + password login, persistent login. Still reachable only over Tailscale
+until the owner says otherwise. Signing out must clear the device's saved data and outbox
+(IndexedDB database `vektor`, from offline saving). Every table already has `user_id`, and
+settings and favourites are per user, so nothing before this item waits for it. After the knowledge base (the owner, 2026-11-27). Public access
+(item 15) needs it.
 
 ### 14. Badge designs
 Design the badges of item 10: a logo for every badge and each of its tiers, in place of the temporary
-placeholder (the owner, 2026-11-25). After the knowledge base (item 13).
+placeholder (the owner, 2026-11-25). After the knowledge base (item 12).
 
 ### 15. Public access
 Make the app publicly reachable on the owner's own domain (not via Cloudflare Tunnel). Separate

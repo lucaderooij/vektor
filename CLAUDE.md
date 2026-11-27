@@ -47,13 +47,17 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   2026-11-25). This holds for all future explanations.
 - The body profile's sex is female, male or not stated; anything that needs a sex is hidden while it is
   not stated (decided 2026-11-26).
+- The knowledge base's exercises are knowledge for every user and not editable. Anything about the
+  user's own body or use of an exercise (such as their bodyweight share) is saved per user and
+  exercise, apart from the exercise, so it survives the knowledge base (decided 2026-11-27).
 - Backups go to `D:\vektor-backup`.
 - Brand colours are purple and orange. The design is minimalistic, modern and high-end
   (restrained radii, hairlines, generous space; no hand-drawn or sketched elements). The visual
   world is a doujin event circle catalogue's structure rendered that way (decided 2026-11-22;
   see PRODUCT.md and DESIGN.md).
 - Future priority order: offline saving → extra functionality → knowledge base → badge designs
-  (decided 2026-11-25) → public access → improving backups.
+  (decided 2026-11-25) → accounts (after the knowledge base, decided 2026-11-27) → public access →
+  improving backups.
 - When the owner makes a decision that should apply going forward, add it to this file.
 
 ## Conventions
