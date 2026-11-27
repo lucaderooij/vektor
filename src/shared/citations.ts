@@ -136,4 +136,74 @@ export const CITATIONS: Citation[] = [
       },
     ],
   },
+  {
+    id: 'wurm-2010',
+    cite: { en: 'Wurm et al. (2010)', nl: 'Wurm e.a. (2010)' },
+    reference:
+      'Wurm B, VanderZanden TL, Spadavecchia M, Durocher J, Bickham C, Petushek EJ, Ebben WP. Kinetic analysis of several variations of push-ups. 28th International Conference on Biomechanics in Sports (2010), ISBS Proceedings Archive. https://ojs.ub.uni-konstanz.de/cpa/article/view/4457',
+    doi: null,
+    doiNote:
+      'Conference proceedings without a DOI. The same data appeared as Ebben et al. 2011 (J Strength Cond Res 25(10):2891–2894), whose full text could not be read; this full text was.',
+    supports:
+      'The share of body mass on the hands in push-ups (peak force on a force platform as a coefficient of body mass, Table 1): regular 0.64, feet raised 30.48 cm 0.70 and 60.96 cm 0.74, hands raised 30.48 cm 0.55 and 60.96 cm 0.41, bent knee 0.49.',
+    usedIn: ['Bodyweight share (study values for push-ups)'],
+    checks: [
+      {
+        on: '2026-11-27',
+        verdict: 'valid',
+        note: 'Full text read: Table 1 gives the coefficients above (23 recreationally fit young adults). No DOI, so not in Crossref. Gouvali & Boudolos 2005 (J Strength Cond Res 19(1):146–151) found 66 % regular and 53 % bent knee, close to these. The values are peak forces in a 2 s push-up; a scale in the start position reads a little lower, so the dialog calls measuring the most accurate.',
+      },
+    ],
+  },
+  {
+    id: 'sanchez-moreno-2017',
+    cite: { en: 'Sánchez-Moreno et al. (2017)', nl: 'Sánchez-Moreno e.a. (2017)' },
+    reference:
+      'Sánchez-Moreno M, Rodríguez-Rosell D, Pareja-Blanco F, Mora-Custodio R, González-Badillo JJ. Movement velocity as indicator of relative intensity and level of effort attained during the set in pull-up exercise. International Journal of Sports Physiology and Performance 12(10):1378–1384, 2017.',
+    doi: '10.1123/ijspp.2016-0791',
+    supports:
+      'A pull-up lifts the whole body: its load is body mass + added weight (Methods, 1RM test).',
+    usedIn: ['Bodyweight share (study value for pull-ups)'],
+    checks: [
+      {
+        on: '2026-11-27',
+        verdict: 'valid',
+        note: 'No Crossref notice. Full text read (accepted manuscript): "PU maximal strength (1RM) was calculated as the sum of the maximum weight lifted and the subject’s BM". Pronated grip only, so it gives no value for chin-ups, which get none.',
+      },
+    ],
+  },
+  {
+    id: 'helms-2014',
+    cite: { en: 'Helms et al. (2014)', nl: 'Helms e.a. (2014)' },
+    reference:
+      'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. Journal of the International Society of Sports Nutrition 11:20, 2014.',
+    doi: '10.1186/1550-2783-11-20',
+    supports:
+      'Losing weight at about 0.5–1 % of bodyweight a week; with the gaining rate, why a weigh-in up to 30 days from a workout is at most about 2–4 % off.',
+    usedIn: ['Bodyweight share and records (which weigh-in a workout uses)'],
+    checks: [
+      {
+        on: '2026-11-27',
+        verdict: 'valid',
+        note: 'No Crossref notice. Full text read: the abstract recommends "bodyweight losses of approximately 0.5 to 1%/wk", and so does "Caloric intake for competition". A 2020 update by the same group (Roberts et al., J Hum Kinet 71) exists; the range is used here only as the usual pace of change.',
+      },
+    ],
+  },
+  {
+    id: 'iraki-2019',
+    cite: { en: 'Iraki et al. (2019)', nl: 'Iraki e.a. (2019)' },
+    reference:
+      'Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports 7(7):154, 2019.',
+    doi: '10.3390/sports7070154',
+    supports:
+      'Gaining weight at about 0.25–0.5 % of bodyweight a week; with the losing rate, why a weigh-in up to 30 days from a workout is at most about 2–4 % off.',
+    usedIn: ['Bodyweight share and records (which weigh-in a workout uses)'],
+    checks: [
+      {
+        on: '2026-11-27',
+        verdict: 'valid',
+        note: 'No Crossref notice. Full text read: the abstract, section 2 and Table 1 give ~0.25–0.5 % of bodyweight a week (advanced: ~0.25 %). One sentence in section 2 says kg a week; the rest and the table say %, which is used.',
+      },
+    ],
+  },
 ];

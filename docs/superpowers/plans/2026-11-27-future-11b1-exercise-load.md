@@ -26,9 +26,9 @@ Vitest, Playwright.
   after; on a tie the earlier one (my call). None: no 1RM from that workout's sets of the exercise.
 - Sets over 10 reps give no 1RM (`ESTIMATE_MAX_REPS`). Heaviest set, the bodyweight-reps record, volume
   and badges keep using the added weight.
-- Study values (only those confirmed in Task 1): push-up regular 64, feet raised 30 cm 70, 60 cm 74,
-  hands raised 30 cm 55, knees 49 (Ebben et al. 2011); pull-up and chin-up 100 (Sánchez-Moreno et al.
-  2017). Dips: none.
+- Study values (confirmed in Task 1): push-up regular 64, feet raised 30 cm 70, 60 cm 74, hands raised
+  30 cm 55, 60 cm 41, knees 49 (Wurm et al. 2010, Ebben's group; Table 1); pull-up 100 (Sánchez-Moreno
+  et al. 2017, pronated grip). Chin-ups and dips: none.
 - Calculated = round(measured regular push-up share × variant ÷ 64), clamped 1–100.
 - Measured = round(scale reading ÷ latest weigh-in × 100); refused outside 1–100. The reading in kg or
   lb by the setting, stored nowhere (only the share is).
@@ -79,8 +79,8 @@ Before any figure is shown (the owner's rule). This decides which study rows exi
 - `exerciseLoadSchema`: `{ kind: 'weights' } | { kind: 'bodyweight', sharePct: number /* int 1–100 */,
   origin: 'study' | 'calculated' | 'measured' | 'typed', studyRow: StudyRowId | null }`;
   `type ExerciseLoad`; `WEIGHTS: ExerciseLoad`.
-- `type StudyRowId = 'pushUp' | 'pushUpFeet30' | 'pushUpFeet60' | 'pushUpHands30' | 'pushUpKnees' |
-  'pullUp' | 'chinUp'`; `STUDY_SHARES: Record<StudyRowId, { pct: number; citation: string }>`.
+- `type StudyRowId = 'pushUp' | 'pushUpFeet30' | 'pushUpFeet60' | 'pushUpHands30' | 'pushUpHands60' |
+  'pushUpKnees' | 'pullUp'`; `STUDY_SHARES: Record<StudyRowId, { pct: number; citation: string }>`.
 - `MAX_WEIGH_IN_DAYS = 30`; `weighInFor(entries: BodyEntry[], day: string): BodyEntry | null`.
 - `calculatedShare(regularPct: number, row: StudyRowId): number | null` (null for non-push-up rows).
 - `measuredShare(readingKg: number, weighInKg: number): number | null`.

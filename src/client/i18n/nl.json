@@ -69,7 +69,7 @@
     "oneRepMax": "Geschatte 1RM",
     "oneRepMaxShort": "Gesch. 1RM",
     "oneRepMaxNote": "Het meeste dat je waarschijnlijk één keer kunt tillen, geschat op je beste set van 1 tot 10 herhalingen: gewicht ÷ (1,0278 − 0,0278 × herhalingen). De formule is voor sets tot falen; na een set met herhalingen over is de schatting te laag. Oefeningen die je ook met alleen lichaamsgewicht doet hebben er geen, omdat hun hele belasting niet bekend is.",
-    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds e.a. (2006), J Strength Cond Res 20(3):584–592.",
+    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds e.a. (2006), J Strength Cond Res 20(3):584–592; Helms e.a. (2014), J Int Soc Sports Nutr 11:20; Iraki e.a. (2019), Sports 7(7):154.",
     "bodyweight": "Lichaamsgewicht",
     "dateBodyweight": "{{date}} · lichaamsgewicht",
     "reps_one": "herh.",
@@ -442,5 +442,9 @@
     "everyDays_one": "elke dag",
     "everyDays_other": "elke {{count}} dagen",
     "everyWeekday": "elke {{day}}"
+  },
+  "load": {
+    "studySource": "Wurm e.a. (2010), ISBS Proceedings Archive 28; Sánchez-Moreno e.a. (2017), Int J Sports Physiol Perform 12(10):1378–1384.",
+    "weighInSource": "Helms e.a. (2014), J Int Soc Sports Nutr 11:20; Iraki e.a. (2019), Sports 7(7):154."
   }
 }
