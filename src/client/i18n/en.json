@@ -491,6 +491,8 @@
     "emptyBody": "Add an exercise you do with your bodyweight, like push-ups or pull-ups, and the share of your bodyweight it moves. Its estimated 1RM then counts it.",
     "add": "Add exercise",
     "choose": "Choose an exercise",
-    "chooseNone": "Every exercise is a bodyweight exercise already."
+    "chooseNone": "Every exercise is a bodyweight exercise already.",
+    "underWeighIn": "The reading is too small: less than 1 % of your latest weigh-in.",
+    "chooseEmpty": "No exercises yet: add them on the Exercises tab."
   }
 }

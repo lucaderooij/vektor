@@ -90,6 +90,7 @@ describe('measuredShare', () => {
   it('refuses a share under 1 % or over 100 %', () => {
     expect(measuredShare(0.3, 80)).toBeNull();
     expect(measuredShare(81, 80)).toBeNull();
+    expect(measuredShare(80.3, 80)).toBeNull();
   });
 });
 

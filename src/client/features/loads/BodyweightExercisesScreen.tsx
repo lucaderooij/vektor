@@ -95,7 +95,9 @@ export function BodyweightExercisesScreen() {
           setChoosing(false);
         }}
         title={t('load.choose')}
-        {...(others.length === 0 ? { description: t('load.chooseNone') } : {})}
+        {...(others.length === 0
+          ? { description: t(all.length === 0 ? 'load.chooseEmpty' : 'load.chooseNone') }
+          : {})}
         returnFocusRef={addButton}
         actions={
           <Button

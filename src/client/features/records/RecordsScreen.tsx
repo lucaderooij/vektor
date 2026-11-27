@@ -63,6 +63,7 @@ function Row({ exercise, records, onStar }: RowProps) {
     figure: setFigure(bodyweight, weightUnit, t),
     date: recordDate(bodyweight, i18n.language),
   };
+  const showCells = heaviest !== null || oneRepMax !== null || reps === null;
   const said = [...cells, ...(reps ? [{ title: t('records.bodyweight'), ...reps }] : [])]
     .filter(({ figure }) => figure !== null)
     .map(({ title, figure, date }) => `${title}: ${spoken(figure)}, ${date ?? ''}.`);
@@ -74,14 +75,14 @@ function Row({ exercise, records, onStar }: RowProps) {
           {exercise.name}
           {said.length > 0 && <span className="sr-only">: {said.join(' ')}</span>}
         </span>
-        {/* Only done with bodyweight, that is the record. */}
-        {(heaviest !== null || reps === null) &&
+        {/* Only done with bodyweight, that is the record; a Bodyweight exercise has its 1RM too. */}
+        {showCells &&
           cells.map(({ title, figure, date }) => <Cell key={title} figure={figure} note={date} />)}
         {reps !== null && (
           <Cell
             figure={reps.figure}
             note={t('records.dateBodyweight', { date: reps.date })}
-            className={`col-span-2 ${heaviest === null ? '' : 'mt-2'}`}
+            className={`col-span-2 ${showCells ? 'mt-2' : ''}`}
           />
         )}
       </div>

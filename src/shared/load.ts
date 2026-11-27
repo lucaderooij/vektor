@@ -108,10 +108,11 @@ export function calculatedShare(regularPct: number, row: StudyRowId): number | n
   return clampShare((regularPct * STUDY_SHARES[row].pct) / STUDY_SHARES.pushUp.pct);
 }
 
-/** The scale's reading as a whole percentage of the weigh-in; null outside 1–100. */
+/** The scale's reading as a whole percentage of the weigh-in; null above the weigh-in or under 1 %. */
 export function measuredShare(readingKg: number, weighInKg: number): number | null {
+  if (readingKg > weighInKg) return null;
   const pct = Math.round((readingKg / weighInKg) * 100);
-  return pct >= 1 && pct <= 100 ? pct : null;
+  return pct >= 1 ? pct : null;
 }
 
 /** What a set moved: the added weight, plus the share of the weigh-in for Bodyweight; null unknown. */

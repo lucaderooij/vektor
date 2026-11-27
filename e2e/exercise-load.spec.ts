@@ -165,6 +165,14 @@ test('measuring needs a weigh-in and a reading no more than it; calculated follo
   await expect(open.getByRole('button', { name: 'Save' })).toBeDisabled();
   await open.getByRole('textbox', { name: 'Scale reading (kg)' }).fill('48');
   await open.getByRole('textbox', { name: 'Scale reading (kg)' }).blur();
+  await open.getByRole('textbox', { name: 'Scale reading (kg)' }).fill('0.3');
+  await open.getByRole('textbox', { name: 'Scale reading (kg)' }).blur();
+  await expect(
+    open.getByText('The reading is too small: less than 1 % of your latest weigh-in.'),
+  ).toBeVisible();
+  await expect(open.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await open.getByRole('textbox', { name: 'Scale reading (kg)' }).fill('48');
+  await open.getByRole('textbox', { name: 'Scale reading (kg)' }).blur();
   await expect(open.getByText('60 % of your bodyweight')).toBeVisible();
   await open.getByRole('button', { name: 'Save' }).click();
   await expect
@@ -224,7 +232,7 @@ test("a Bodyweight exercise's 1RM counts the weigh-in within 30 days, also one a
   await addEntry(request, { kind: 'weight', measuredOn: daysAgo(15), value: 80 });
   await page.reload();
   // 80 kg × 8 → 80 ÷ (1.0278 − 0.0278 × 8) = 99.3 kg
-  await expect(records).toContainText('99.3');
+  await expect(records.getByText('99.3', { exact: true })).toBeVisible();
 });
 
 test('a share set with the server unreachable shows at once and syncs later', async ({
@@ -254,6 +262,17 @@ test('a share set with the server unreachable shows at once and syncs later', as
   serverDown = false;
   await announceOnline(page);
   await expect.poll(async () => (await loadOf(request, pushUp.id))?.sharePct).toBe(64);
+});
+
+test('with no exercises at all, the chooser says where to add them', async ({ page }) => {
+  await page.route('**/api/exercises', (route) => route.fulfill({ json: { exercises: [] } }));
+  await page.goto('/settings/bodyweight-exercises');
+  await page.getByRole('button', { name: 'Add exercise' }).click();
+  await expect(
+    dialog(page, 'Choose an exercise').getByText(
+      'No exercises yet: add them on the Exercises tab.',
+    ),
+  ).toBeVisible();
 });
 
 for (const theme of ['dark', 'light'] as const) {

@@ -14,6 +14,7 @@ import {
   type StudyRowId,
 } from '../../../shared/load.ts';
 import { fromKg, toKg, type WeightUnit } from '../../../shared/units.ts';
+import { errorMessageKey } from '../../api/request.ts';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { InfoButton } from '../../components/InfoButton.tsx';
@@ -126,9 +127,11 @@ export function ShareDialog({ exercise, startBodyweight = false, returnFocusRef,
       ? null
       : weighIn === null
         ? t('load.needsWeighIn')
-        : share === null
+        : toKg(reading, weightUnit) > weighIn.value
           ? t('load.overWeighIn')
-          : null;
+          : share === null
+            ? t('load.underWeighIn')
+            : null;
 
   return (
     <Dialog
@@ -224,6 +227,11 @@ export function ShareDialog({ exercise, startBodyweight = false, returnFocusRef,
           >
             {problem ?? (share === null ? '' : t('load.result', { pct: share }))}
           </p>
+          {setLoad.error && (
+            <p role="alert" className="text-[13px] text-danger">
+              {t(errorMessageKey(setLoad.error))}
+            </p>
+          )}
         </div>
       )}
     </Dialog>

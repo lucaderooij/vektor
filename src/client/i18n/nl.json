@@ -491,6 +491,8 @@
     "emptyBody": "Voeg een oefening toe die je met je lichaamsgewicht doet, zoals opdrukken of optrekken, en het deel van je lichaamsgewicht dat ze beweegt. Haar geschatte 1RM telt het dan mee.",
     "add": "Oefening toevoegen",
     "choose": "Kies een oefening",
-    "chooseNone": "Elke oefening is al een lichaamsgewichtoefening."
+    "chooseNone": "Elke oefening is al een lichaamsgewichtoefening.",
+    "underWeighIn": "De waarde is te klein: minder dan 1 % van je laatste weging.",
+    "chooseEmpty": "Nog geen oefeningen: voeg ze toe bij Oefeningen."
   }
 }
