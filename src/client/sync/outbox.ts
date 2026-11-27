@@ -13,7 +13,8 @@ export interface OutboxSnapshot {
 const usesExercise = (op: Op) =>
   op.type === 'addWorkoutExercise' ||
   op.type === 'addRoutineExercise' ||
-  op.type === 'setFavourite';
+  op.type === 'setFavourite' ||
+  op.type === 'setLoad';
 
 /**
  * The changes made on this device, persisted one record per op. Every change is written to

@@ -181,6 +181,13 @@ describe('Outbox', () => {
     ]);
   });
 
+  it('replaceExerciseId rewrites pending setLoad ops too', async () => {
+    const outbox = new Outbox(memoryOpStore());
+    await outbox.enqueue({ type: 'setLoad', exerciseId: EX_OLD, load: { kind: 'weights' } });
+    await outbox.replaceExerciseId(EX_OLD, EX_NEW);
+    expect(outbox.snapshot().ops).toMatchObject([{ type: 'setLoad', exerciseId: EX_NEW }]);
+  });
+
   it('snapshot keeps its identity when nothing changed', async () => {
     const outbox = new Outbox(memoryOpStore());
     await outbox.enqueue(start);
