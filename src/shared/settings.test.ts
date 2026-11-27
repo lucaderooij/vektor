@@ -42,6 +42,24 @@ describe('the body profile', () => {
     expect(settings.bodyFatReminder).toEqual({ on: false, days: 30 });
     expect(settings.weightReminderSkippedOn).toBeNull();
     expect(settings.bodyFatReminderSkippedOn).toBeNull();
+    expect(settings.weightReminderMoment).toBe('open');
+    expect(settings.bodyFatReminderMoment).toBe('open');
+    expect(settings.weightReminderWeekday).toBeNull();
+    expect(settings.bodyFatReminderWeekday).toBeNull();
+  });
+
+  it('keeps the moment and weekday when the interval changes', () => {
+    const chosen = {
+      ...DEFAULT_SETTINGS,
+      weightReminderMoment: 'workoutEnd',
+      weightReminderWeekday: 1,
+    } as const;
+    const changed = applySettingsPatch(chosen, { weightReminder: { on: true, days: 14 } });
+    expect(changed.weightReminderMoment).toBe('workoutEnd');
+    expect(changed.weightReminderWeekday).toBe(1);
+    expect(
+      applySettingsPatch(chosen, { weightReminderWeekday: null }).weightReminderWeekday,
+    ).toBeNull();
   });
 
   it('is cleared by null and kept when left out', () => {
@@ -61,6 +79,10 @@ describe('the body profile', () => {
     { weightReminder: { on: true, days: 0 } },
     { bodyFatReminder: { on: true, days: 91 } },
     { weightReminder: { on: true, days: 1.5 } },
+    { weightReminderMoment: 'evening' },
+    { weightReminderWeekday: 0 },
+    { bodyFatReminderWeekday: 8 },
+    { weightReminderWeekday: 1.5 },
   ])("can't be %j", (patch) => {
     expect(settingsPatchSchema.safeParse(patch).success).toBe(false);
   });
@@ -73,6 +95,12 @@ describe('the body profile', () => {
     { weightReminder: { on: true, days: 90 } },
     { weightReminderSkippedOn: '2026-11-26' },
     { bodyFatReminderSkippedOn: null },
+    { weightReminderMoment: 'morning' },
+    { bodyFatReminderMoment: 'workoutStart' },
+    { weightReminderMoment: 'workoutEnd' },
+    { weightReminderWeekday: 1 },
+    { bodyFatReminderWeekday: 7 },
+    { weightReminderWeekday: null },
   ])('can be %j', (patch) => {
     expect(settingsPatchSchema.parse(patch)).toEqual(patch);
   });

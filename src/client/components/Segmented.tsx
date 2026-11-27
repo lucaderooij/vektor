@@ -12,6 +12,8 @@ export interface SegmentedProps<T extends string> {
   wrap?: boolean;
   /** What explains the choice: an InfoButton. */
   info?: ReactNode;
+  /** Inside a section that already has its hairline and heading: neither again (the legend stays for screen readers). */
+  flush?: boolean;
 }
 
 /**
@@ -27,11 +29,12 @@ export function Segmented<T extends string>({
   onChange,
   wrap = false,
   info,
+  flush = false,
 }: SegmentedProps<T>) {
   return (
-    <fieldset className="border-t border-line px-5 pt-4 pb-8">
+    <fieldset className={flush ? 'px-5 pb-5' : 'border-t border-line px-5 pt-4 pb-8'}>
       {/* Floated, the legend is inside the padding like any other label. */}
-      <legend className="label float-left pb-3">{legend}</legend>
+      <legend className={flush ? 'sr-only' : 'label float-left pb-3'}>{legend}</legend>
       {info !== undefined && <span className="float-left flex h-4 items-center">{info}</span>}
       <div
         className={`clear-both flex gap-1 rounded-md border border-line p-1 ${wrap ? 'flex-wrap' : ''}`}

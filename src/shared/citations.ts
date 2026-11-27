@@ -119,4 +119,21 @@ export const CITATIONS: Citation[] = [
       },
     ],
   },
+  {
+    id: 'sawka-2007',
+    cite: { en: 'Sawka et al. (2007)', nl: 'Sawka e.a. (2007)' },
+    reference:
+      'American College of Sports Medicine; Sawka MN, Burke LM, Eichner ER, Maughan RJ, Montain SJ, Stachenfeld NS. American College of Sports Medicine position stand. Exercise and fluid replacement. Medicine & Science in Sports & Exercise 39(2):377–390, 2007.',
+    doi: '10.1249/mss.0b013e31802ca597',
+    supports:
+      'Right after exercise body weight is lower by the sweat lost: sweat rates are estimated by weighing before and after exercise.',
+    usedIn: ['Weight page (reminder on finishing a workout)'],
+    checks: [
+      {
+        on: '2026-11-27',
+        verdict: 'valid',
+        note: 'No Crossref notice. The abstract states that individual sweat rates can be estimated by measuring body weight before and after exercise; still the ACSM’s position stand on fluid replacement, and Sawka, Cheuvront & Kenefick 2015 (Sports Med 45 Suppl 1) keep the method.',
+      },
+    ],
+  },
 ];

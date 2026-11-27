@@ -26,6 +26,10 @@ function toSettings(row: SettingsRow): Settings {
     bodyFatReminder: { on: row.bodyFatReminderOn, days: row.bodyFatReminderDays },
     weightReminderSkippedOn: row.weightReminderSkippedOn,
     bodyFatReminderSkippedOn: row.bodyFatReminderSkippedOn,
+    weightReminderMoment: row.weightReminderMoment,
+    bodyFatReminderMoment: row.bodyFatReminderMoment,
+    weightReminderWeekday: row.weightReminderWeekday,
+    bodyFatReminderWeekday: row.bodyFatReminderWeekday,
   };
 }
 

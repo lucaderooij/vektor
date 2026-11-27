@@ -1,7 +1,8 @@
 import { ChevronRight } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BodyEntry, BodyKind } from '../../../shared/body.ts';
+import { ActionBar } from '../../components/ActionBar.tsx';
 import { BackLink } from '../../components/BackLink.tsx';
 import { Button } from '../../components/Button.tsx';
 import { ScreenHeader } from '../../shell/AppShell.tsx';
@@ -17,7 +18,14 @@ const TEXT = {
   bodyFat: { title: 'body.bodyFat', add: 'body.addBodyFat', empty: 'body.emptyBodyFat' },
 } as const;
 
-/** A kind's entries, newest first, with adding, its reminder, and changing or deleting one. */
+/** Entries shown before "Show all": about a month of weekly weigh-ins. */
+const FIRST = 5;
+
+/**
+ * A kind's reminder on top, then its entries, newest first (the first five, the rest behind a
+ * button), and adding one from the bar at the bottom, like starting a workout on Home (the owner,
+ * 2026-11-27).
+ */
 export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
   const { t, i18n } = useTranslation();
   const today = useToday();
@@ -27,6 +35,8 @@ export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
   const opener = useRef<HTMLElement | null>(null);
   const text = TEXT[kind];
   const mine = (data ?? []).filter((e) => e.kind === kind).reverse();
+  const [all, setAll] = useState(false);
+  const listId = useId();
 
   const openWith = (editing: BodyEntry | null, from: HTMLElement) => {
     opener.current = from;
@@ -37,17 +47,6 @@ export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
     <>
       <BackLink to="/settings" label={t('body.back')} />
       <ScreenHeader title={t(text.title)} />
-      <div className="px-5 pb-8">
-        <Button
-          variant="primary"
-          block
-          onClick={(event) => {
-            openWith(null, event.currentTarget);
-          }}
-        >
-          {t(text.add)}
-        </Button>
-      </div>
 
       <ReminderControls kind={kind} />
 
@@ -64,8 +63,8 @@ export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
             {t(text.empty)}
           </p>
         ) : (
-          <ul>
-            {mine.map((entry) => (
+          <ul id={listId}>
+            {(all ? mine : mine.slice(0, FIRST)).map((entry) => (
               <li key={entry.id} className="border-t border-line">
                 <button
                   type="button"
@@ -91,7 +90,33 @@ export function BodyEntriesScreen({ kind }: { kind: BodyKind }) {
             ))}
           </ul>
         )}
+        {!isError && mine.length > FIRST && (
+          <div className="px-5 pt-2 pb-8">
+            <Button
+              block
+              aria-expanded={all}
+              aria-controls={listId}
+              onClick={() => {
+                setAll((was) => !was);
+              }}
+            >
+              {all ? t('body.showFewer') : t('body.showAll', { count: mine.length })}
+            </Button>
+          </div>
+        )}
       </section>
+
+      <ActionBar>
+        <Button
+          variant="primary"
+          block
+          onClick={(event) => {
+            openWith(null, event.currentTarget);
+          }}
+        >
+          {t(text.add)}
+        </Button>
+      </ActionBar>
 
       {open && data && (
         <EntryDialog

@@ -424,6 +424,23 @@
     "reminderBoth": "Tijd om te wegen",
     "addEntry": "Meting toevoegen",
     "skip": "Overslaan",
-    "loadFailed": "Je metingen konden niet worden geladen."
+    "loadFailed": "Je metingen konden niet worden geladen.",
+    "askWhen": "Vragen bij",
+    "momentOpen": "Het openen van de app",
+    "momentMorning": "Het openen in de ochtend (voor 12:00)",
+    "momentWorkoutStart": "Het starten van een training",
+    "momentWorkoutEnd": "Het afronden van een training",
+    "repeat": "Herhalen",
+    "repeatDays": "Om de zoveel dagen",
+    "repeatWeekly": "Elke week",
+    "weekday": "Dag",
+    "afterWorkoutTitle": "Wegen na een training",
+    "afterWorkoutNote": "Vlak na het trainen weeg je minder, door het zweet dat je kwijt bent: wegen voor en na het sporten is hoe zweetverlies gemeten wordt. Een weging dan kan dus lager uitvallen dan op andere momenten van de dag.",
+    "afterWorkoutSource": "Sawka e.a. (2007), Med Sci Sports Exerc 39(2):377–390.",
+    "showAll": "Alles tonen ({{count}})",
+    "showFewer": "Minder tonen",
+    "everyDays_one": "elke dag",
+    "everyDays_other": "elke {{count}} dagen",
+    "everyWeekday": "elke {{day}}"
   }
 }

@@ -5,6 +5,7 @@ import {
   dialog,
   entries,
   expectAccessible,
+  openReminder,
   resetBody,
   serverSettings,
 } from './body.ts';
@@ -59,6 +60,72 @@ test('a weigh-in starts today at 75 kg, the next at the latest, and shows', asyn
   await expect(
     page.getByRole('region', { name: 'Body profile' }).getByRole('link', { name: /^Weight/ }),
   ).toContainText('80.4 kg');
+});
+
+test('the reminder is on top, then the history, its newest five first; add is in the bar at the bottom', async ({
+  page,
+  request,
+}) => {
+  for (let n = 0; n < 7; n++) {
+    await addEntry(request, { kind: 'weight', measuredOn: daysAgo(n * 7), value: 80 + n });
+  }
+  await page.goto('/settings/weight');
+  const rows = history(page).getByRole('listitem');
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first()).toContainText('80 kg');
+  await expect(rows.last()).toContainText('84 kg');
+
+  const more = page.getByRole('button', { name: 'Show all (7)' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(rows).toHaveCount(7);
+  const fewer = page.getByRole('button', { name: 'Show fewer' });
+  await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+  await fewer.click();
+  await expect(rows).toHaveCount(5);
+
+  // The reminder comes before the history (the owner, 2026-11-27); the button stays in reach at the bottom.
+  const historyBox = await history(page).boundingBox();
+  const reminderBox = await page.getByRole('button', { name: /^Reminder/ }).boundingBox();
+  expect(historyBox && reminderBox && reminderBox.y < historyBox.y).toBe(true);
+  const add = page.getByRole('button', { name: 'Add weigh-in' });
+  const addBox = await add.boundingBox();
+  const viewport = page.viewportSize();
+  expect(addBox && viewport && addBox.y + addBox.height).toBeGreaterThan(
+    (viewport?.height ?? 0) - 200,
+  );
+  expect(await add.evaluate((el) => getComputedStyle(el.closest('.fixed') ?? el).position)).toBe(
+    'fixed',
+  );
+});
+
+test('the reminder is a closed row with a summary, opened to change it', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/settings/weight');
+  const row = page.getByRole('button', { name: /^Reminder/ });
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+  await expect(row).toContainText('Off');
+  await expect(page.getByRole('group', { name: 'Reminder' })).toBeHidden();
+
+  await row.click();
+  await page.getByRole('group', { name: 'Reminder' }).getByText('On', { exact: true }).click();
+  await expect(row).toContainText('Opening the app · every 7 days');
+  await page.getByRole('combobox', { name: 'Repeat' }).selectOption('weekly');
+  await page.getByRole('combobox', { name: 'Day' }).selectOption({ label: 'Monday' });
+  await expect(row).toContainText('Opening the app · every Monday');
+  await expect.poll(async () => (await serverSettings(request)).weightReminderWeekday).toBe(1);
+
+  await row.click();
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('combobox', { name: 'Repeat' })).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Reminder/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(page.getByRole('button', { name: /^Reminder/ })).toContainText('every Monday');
 });
 
 test('a weigh-in is changed, and deleted after confirming', async ({ page, request }) => {
@@ -133,7 +200,7 @@ test('a weight typed in pounds shows the same again; body fat is in %', async ({
 
 test('a reminder is turned on, every 1 to 90 days, and saved', async ({ page, request }) => {
   await page.goto('/settings/body-fat');
-  const reminder = page.getByRole('group', { name: 'Reminder' });
+  const reminder = await openReminder(page);
   await reminder.getByText('On', { exact: true }).click();
   const every = page.getByRole('textbox', { name: 'Remind every (days)' });
   await expect(every).toHaveValue('30');
@@ -150,6 +217,49 @@ test('a reminder is turned on, every 1 to 90 days, and saved', async ({ page, re
   await expect
     .poll(async () => (await serverSettings(request)).bodyFatReminder)
     .toEqual({ on: false, days: 90 });
+});
+
+test('a reminder asks at a chosen moment, every N days or weekly on a day', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/settings/weight');
+  await (await openReminder(page)).getByText('On', { exact: true }).click();
+  const ask = page.getByRole('combobox', { name: 'Ask when' });
+  await expect(ask).toHaveValue('open');
+  await expect(page.getByRole('button', { name: /^About/ })).toHaveCount(0);
+  await ask.selectOption({ label: 'Finishing a workout' });
+  await expect
+    .poll(async () => (await serverSettings(request)).weightReminderMoment)
+    .toBe('workoutEnd');
+
+  // Right after training a weigh-in reads lower: explained behind the i, with its source.
+  await page.getByRole('button', { name: 'About Weighing after a workout' }).click();
+  await expect(dialog(page, 'Weighing after a workout')).toContainText('Sawka et al. (2007)');
+  await page.keyboard.press('Escape');
+
+  const repeat = page.getByRole('combobox', { name: 'Repeat' });
+  await expect(repeat).toHaveValue('days');
+  await repeat.selectOption({ label: 'Every week' });
+  await expect(page.getByRole('textbox', { name: 'Remind every (days)' })).toBeHidden();
+  const day = page.getByRole('combobox', { name: 'Day' });
+  await day.selectOption({ label: 'Monday' });
+  await expect
+    .poll(async () => {
+      const s = await serverSettings(request);
+      return [s.weightReminderWeekday, s.weightReminder];
+    })
+    .toEqual([1, { on: true, days: 7 }]);
+
+  await repeat.selectOption({ label: 'Every number of days' });
+  await expect(page.getByRole('textbox', { name: 'Remind every (days)' })).toBeVisible();
+  await expect.poll(async () => (await serverSettings(request)).weightReminderWeekday).toBeNull();
+
+  // Body fat has no i: the sweat lost changes a weigh-in.
+  await page.goto('/settings/body-fat');
+  await (await openReminder(page)).getByText('On', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Ask when' }).selectOption('workoutEnd');
+  await expect(page.getByRole('button', { name: /^About/ })).toHaveCount(0);
 });
 
 test('a weigh-in added with the server unreachable survives reopening and syncs', async ({
@@ -219,6 +329,7 @@ for (const theme of ['dark', 'light'] as const) {
         theme,
         language: 'nl',
         weightReminder: { on: true, days: 7 },
+        weightReminderMoment: 'workoutEnd',
         // Skipped today: these are the page's checks, not the pop-up's.
         weightReminderSkippedOn: daysAgo(0),
       },
@@ -227,6 +338,7 @@ for (const theme of ['dark', 'light'] as const) {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('/settings/weight');
     await expect(page.getByRole('heading', { level: 1, name: 'Gewicht' })).toBeVisible();
+    await openReminder(page, 'Herinnering');
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,

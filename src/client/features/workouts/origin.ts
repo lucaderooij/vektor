@@ -7,6 +7,10 @@ declare module '@tanstack/react-router' {
     openedFrom?: 'home' | 'history';
     /** Home was come to by ending the workout in progress. */
     endedWorkout?: true;
+    /** …by finishing it (not discarding it): a reminder can ask then (Future 11a-2). */
+    finishedWorkout?: true;
+    /** The workout screen was opened by starting a workout, not by resuming one. */
+    startedWorkout?: true;
   }
 }
 

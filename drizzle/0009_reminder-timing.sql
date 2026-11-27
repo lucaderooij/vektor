@@ -1,0 +1,6 @@
+ALTER TABLE "user_settings" ADD COLUMN "weight_reminder_moment" text DEFAULT 'open' NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD COLUMN "weight_reminder_weekday" smallint;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD COLUMN "body_fat_reminder_moment" text DEFAULT 'open' NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD COLUMN "body_fat_reminder_weekday" smallint;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_reminder_moment_valid" CHECK ("user_settings"."weight_reminder_moment" in ('open', 'morning', 'workoutStart', 'workoutEnd') and "user_settings"."body_fat_reminder_moment" in ('open', 'morning', 'workoutStart', 'workoutEnd'));--> statement-breakpoint
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_reminder_weekday_valid" CHECK (("user_settings"."weight_reminder_weekday" is null or "user_settings"."weight_reminder_weekday" between 1 and 7) and ("user_settings"."body_fat_reminder_weekday" is null or "user_settings"."body_fat_reminder_weekday" between 1 and 7));

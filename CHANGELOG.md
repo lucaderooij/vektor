@@ -2,6 +2,46 @@
 
 One entry per completed step, newest first.
 
+## Future 11a-2 — When a reminder asks, and the body pages' layout (2026-11-27)
+
+**What changed**
+- **"Ask when"** for each reminder (weight, body fat): opening the app (as before, the default),
+  opening it in the morning (before 12:00), starting a workout (as the started workout opens; not on
+  resuming), or finishing a workout (on Home after Finish; not after Discard).
+- **"Repeat"**: every 1–90 days (as before), or every week on a day you choose. Weekly asks from that
+  day on, until an entry or a Skip.
+- An **i** beside "Ask when", for weight with "Finishing a workout": right after training you weigh
+  less by the sweat you lost (Sawka et al. 2007, ACSM position stand; in the citation register).
+- **The Weight and Body fat pages:** the reminder at the top as a closed row with a summary ("Finishing
+  a workout · every Monday", or "Off"), opened only to change it; the history below it, the newest five
+  and the rest behind "Show all"; the add button at the bottom, like "Start workout" on Home.
+- The server keeps the new choices in your settings (an additive change).
+
+**How to see it**
+- In the app: Settings → Weight (or Body fat) → Reminder.
+
+**How it was tested**
+- Unit tests for the weekly rule and which moment asks; API tests for the settings.
+- End-to-end on iPhone, Android and desktop: each moment (and not resuming or discarding), the morning
+  by the clock, weekly with Skip, the controls and the i, the layout, Dutch, axe in both themes, 320 px.
+- All local tests pass (Windows): 956 unit and API tests, 729 end-to-end (6 skipped: each is for other
+  devices than the one it skips).
+
+**Calls I made (tell me if you want them different)**
+- Switching to "Every week" starts at today's weekday.
+- The history shows five entries before "Show all"; the reminder row always starts closed.
+- Reloading the app on the workout screen, or on Home right after finishing, can ask a reminder closed
+  without Skip again, like reopening the app.
+- Body fat has no i: sweat changes a weigh-in, not a body fat estimate.
+
+**What needs attention**
+- Your checks in "Vektor test" passed (2026-11-27): the timings, the layout, and the reminder moved
+  above the history.
+- A test of a double tap on Finish failed once on the iPhone in a full side-by-side run and passed in
+  every rerun (288 runs of it at once included): a busy machine, not reproduced.
+- The CI runner, and once Docker on this PC, couldn't look up Docker Hub or npm for a while; two
+  Validate attempts of 11a failed on that alone.
+
 ## Future 11a — Body profile (2026-11-26)
 
 **What changed**

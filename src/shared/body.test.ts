@@ -58,6 +58,47 @@ describe('isReminderDue', () => {
   });
 });
 
+describe('isReminderDue, weekly', () => {
+  // 2026-11-23 and 2026-11-30 are Mondays.
+  const monday = (extra: Partial<Settings> = {}) => on({ weightReminderWeekday: 1, ...extra });
+
+  it('is due with no entry yet, whatever the day', () => {
+    expect(isReminderDue('weight', monday(), [], '2026-11-26')).toBe(true);
+  });
+
+  it('after an entry on the weekday, is due from the next one', () => {
+    const entries = [entry('weight', '2026-11-23')];
+    expect(isReminderDue('weight', monday(), entries, '2026-11-23')).toBe(false);
+    expect(isReminderDue('weight', monday(), entries, '2026-11-29')).toBe(false);
+    expect(isReminderDue('weight', monday(), entries, '2026-11-30')).toBe(true);
+    expect(isReminderDue('weight', monday(), entries, '2026-12-02')).toBe(true);
+  });
+
+  it('after an entry the day before the weekday, is due on it', () => {
+    const entries = [entry('weight', '2026-11-29')];
+    expect(isReminderDue('weight', monday(), entries, '2026-11-30')).toBe(true);
+  });
+
+  it('skipped on the weekday, waits until the next one', () => {
+    const skipped = monday({ weightReminderSkippedOn: '2026-11-30' });
+    expect(isReminderDue('weight', skipped, [], '2026-12-01')).toBe(false);
+    expect(isReminderDue('weight', skipped, [], '2026-12-06')).toBe(false);
+    expect(isReminderDue('weight', skipped, [], '2026-12-07')).toBe(true);
+  });
+
+  it('ignores the interval', () => {
+    const entries = [entry('weight', '2026-11-23')];
+    const often = monday({ weightReminder: { on: true, days: 1 } });
+    expect(isReminderDue('weight', often, entries, '2026-11-25')).toBe(false);
+  });
+
+  it('is never due while off', () => {
+    expect(
+      isReminderDue('weight', { ...DEFAULT_SETTINGS, weightReminderWeekday: 1 }, [], '2026-11-30'),
+    ).toBe(false);
+  });
+});
+
 describe('latestEntry', () => {
   it('is the newest of its kind, whatever the order', () => {
     const newest = entry('weight', '2026-11-20', 81);
