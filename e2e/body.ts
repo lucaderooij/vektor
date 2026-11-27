@@ -71,3 +71,10 @@ export function daysAgo(n: number): string {
 }
 
 export const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
+
+/** Opens the page's collapsed reminder row, and returns its On/Off choice. */
+export async function openReminder(page: Page, name = 'Reminder') {
+  const row = page.getByRole('button', { name: new RegExp(`^${name}`) });
+  if ((await row.getAttribute('aria-expanded')) === 'false') await row.click();
+  return page.getByRole('group', { name });
+}

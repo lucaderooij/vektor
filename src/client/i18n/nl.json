@@ -436,6 +436,11 @@
     "weekday": "Dag",
     "afterWorkoutTitle": "Wegen na een training",
     "afterWorkoutNote": "Vlak na het trainen weeg je minder, door het zweet dat je kwijt bent: wegen voor en na het sporten is hoe zweetverlies gemeten wordt. Een weging dan kan dus lager uitvallen dan op andere momenten van de dag.",
-    "afterWorkoutSource": "Sawka e.a. (2007), Med Sci Sports Exerc 39(2):377–390."
+    "afterWorkoutSource": "Sawka e.a. (2007), Med Sci Sports Exerc 39(2):377–390.",
+    "showAll": "Alles tonen ({{count}})",
+    "showFewer": "Minder tonen",
+    "everyDays_one": "elke dag",
+    "everyDays_other": "elke {{count}} dagen",
+    "everyWeekday": "elke {{day}}"
   }
 }

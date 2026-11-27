@@ -436,6 +436,11 @@
     "weekday": "Day",
     "afterWorkoutTitle": "Weighing after a workout",
     "afterWorkoutNote": "Right after training you weigh less, by the sweat you lost: weighing before and after exercise is how sweat loss is measured. So a weigh-in then can read lower than at other times of day.",
-    "afterWorkoutSource": "Sawka et al. (2007), Med Sci Sports Exerc 39(2):377–390."
+    "afterWorkoutSource": "Sawka et al. (2007), Med Sci Sports Exerc 39(2):377–390.",
+    "showAll": "Show all ({{count}})",
+    "showFewer": "Show fewer",
+    "everyDays_one": "every day",
+    "everyDays_other": "every {{count}} days",
+    "everyWeekday": "every {{day}}"
   }
 }

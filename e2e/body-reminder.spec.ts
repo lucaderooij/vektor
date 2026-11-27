@@ -5,6 +5,7 @@ import {
   dialog,
   entries,
   expectAccessible,
+  openReminder,
   resetBody,
   serverSettings,
 } from './body.ts';
@@ -110,7 +111,7 @@ test('a reminder turned on while the app is open asks the next time it is opened
 }) => {
   await page.goto('/settings/weight');
   await page.waitForLoadState('networkidle');
-  await page.getByRole('group', { name: 'Reminder' }).getByText('On', { exact: true }).click();
+  await (await openReminder(page)).getByText('On', { exact: true }).click();
   await expect.poll(async () => (await serverSettings(request)).weightReminder.on).toBe(true);
   await page.getByRole('button', { name: 'Add weigh-in' }).click();
   await expect(dialog(page, 'Add weigh-in')).toBeVisible();
