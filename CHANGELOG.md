@@ -2,6 +2,51 @@
 
 One entry per completed step, newest first.
 
+## Future 11a — Body profile (2026-11-26)
+
+**What changed**
+- **Settings → Body profile**, at the top: height (cm, or feet and inches with imperial), birth date
+  (shows your age), weight and body fat, and sex (female, male or not stated). Every field may stay
+  empty.
+- **Weight and Body fat pages:** add an entry (it starts at today, at your latest value), change or
+  delete it (deleting asks first). One entry per day: adding on a day that has one replaces it, and
+  says so.
+- **Reminders** per kind, on or off, every 1–90 days (weekly for weight and monthly for body fat to
+  start; off until you turn them on). When one is due, a pop-up in the middle of the screen asks for it
+  as you open the app, never during a workout, with "Add entry" and "Skip" (waits a whole interval, on
+  every device).
+- Saved offline like workouts: an entry made with the server unreachable syncs later.
+- The server keeps the entries in a new table and the profile in your settings; both stay on your
+  server.
+
+**How to see it**
+- In the app: Settings → Body profile. Turn a reminder on on the Weight page, then close and reopen the
+  app.
+
+**How it was tested**
+- Unit and API tests for the fields, ranges, entries, reminders being due, units and the offline
+  queue.
+- End-to-end on iPhone, Android and desktop: the section, both pages, pounds, offline, a deleted entry,
+  the pop-up (due, Skip, closed, during a workout, both kinds), Dutch, axe in both themes, 320 px.
+- All local tests pass (Windows): 933 unit and API tests, 705 end-to-end (6 skipped: each is for other
+  devices than the one it skips).
+
+**Calls I made (tell me if you want them different)**
+- Reminders start off. Weight is entered to 0.1 kg (0.2 lb), body fat to 0.5 %.
+- Without an entry, a new one starts at 75 kg (165 lb) and 20 %.
+- The pop-up is decided once each time the app is opened or comes back to the front: a reminder turned
+  on, or becoming due, while you use the app waits for the next time.
+- Sex has no i yet: nothing uses it.
+
+**Decided on the way (2026-11-26)**
+- Entries don't expire (option B): they stay in the history and charts. A workout's figure from
+  bodyweight (Future 11b) uses the weigh-in closest to it, at most 30 days away.
+
+**What needs attention**
+- Your check in "Vektor test" on the iPhone passed (2026-11-26).
+- Small gap: a height above 8 ft 2 in (250 cm) greys out Save without saying why.
+- A badges end-to-end test could leave History before it had loaded; it now waits for it.
+
 ## Citation register and yearly check (2026-11-26)
 
 **What changed**

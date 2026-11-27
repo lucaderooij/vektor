@@ -50,12 +50,10 @@ describe('/api/settings', () => {
     await call('PATCH', '/api/settings', { theme: 'light', language: 'nl' });
 
     expect(await settings(await call('GET', '/api/settings'))).toEqual({
+      ...DEFAULT_SETTINGS,
       weightUnit: 'lb',
-      effortUnit: 'rir',
       theme: 'light',
       language: 'nl',
-      timezone: null,
-      totalsPeriod: 'all',
     });
   });
 
@@ -117,5 +115,47 @@ describe('/api/settings', () => {
     await expect(
       db.execute(`insert into user_settings (user_id, timezone) values ('${OWNER_USER_ID}', '')`),
     ).rejects.toThrow();
+  });
+});
+
+describe('/api/settings: the body profile', () => {
+  it('saves every field and reads it back', async () => {
+    const patch = {
+      sex: 'female',
+      heightCm: 180.34,
+      birthDate: '1995-03-04',
+      weightReminder: { on: true, days: 7 },
+      bodyFatReminder: { on: true, days: 30 },
+      weightReminderSkippedOn: '2026-11-24',
+      bodyFatReminderSkippedOn: '2026-11-20',
+    } as const;
+    expect((await call('PATCH', '/api/settings', patch)).status).toBe(200);
+    expect(await settings(await call('GET', '/api/settings'))).toEqual({
+      ...DEFAULT_SETTINGS,
+      ...patch,
+    });
+  });
+
+  it('clears height and birth date with null, and keeps them in other changes', async () => {
+    await call('PATCH', '/api/settings', { heightCm: 182, birthDate: '1995-03-04' });
+    await call('PATCH', '/api/settings', { theme: 'light' });
+    expect(await settings(await call('GET', '/api/settings'))).toMatchObject({
+      heightCm: 182,
+      birthDate: '1995-03-04',
+    });
+
+    await call('PATCH', '/api/settings', { heightCm: null, birthDate: null });
+    expect(await settings(await call('GET', '/api/settings'))).toMatchObject({
+      heightCm: null,
+      birthDate: null,
+    });
+  });
+
+  it('is empty for settings saved before it existed', async () => {
+    await db.insert(userSettings).values({ userId: OWNER_USER_ID, weightUnit: 'lb' });
+    expect(await settings(await call('GET', '/api/settings'))).toEqual({
+      ...DEFAULT_SETTINGS,
+      weightUnit: 'lb',
+    });
   });
 });

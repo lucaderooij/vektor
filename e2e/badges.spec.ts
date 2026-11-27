@@ -256,6 +256,8 @@ test('a badge follows a workout finished and deleted with the server unreachable
   await app.getByRole('button', { name: 'Delete workout' }).click();
   await app.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(app).toHaveURL(/\/history$/);
+  // The address changes before the navigation is done: a jump away now could be interrupted by it.
+  await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
   await app.goto('/badges');
   await expect(toEarn(app).filter({ hasText: bench.name })).toContainText('80 of 88 kg');
 

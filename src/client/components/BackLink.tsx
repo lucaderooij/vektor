@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 import type { MouseEventHandler } from 'react';
 
 interface BackLinkProps {
-  to: '/' | '/history' | '/progress' | '/routines';
+  to: '/' | '/history' | '/progress' | '/routines' | '/settings';
   label: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }

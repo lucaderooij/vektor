@@ -113,6 +113,16 @@ export function toRequest(op: Op): Request {
       return { method: 'PATCH', path: '/settings', body: op.patch };
     case 'setTimezone':
       return { method: 'PATCH', path: '/settings', body: { timezone: op.timezone } };
+    case 'addBodyEntry':
+      return {
+        method: 'POST',
+        path: '/body-entries',
+        body: { id: op.entryId, kind: op.kind, measuredOn: op.measuredOn, value: op.value },
+      };
+    case 'updateBodyEntry':
+      return { method: 'PATCH', path: `/body-entries/${op.entryId}`, body: op.patch };
+    case 'deleteBodyEntry':
+      return { method: 'DELETE', path: `/body-entries/${op.entryId}` };
   }
 }
 
@@ -122,6 +132,7 @@ const DELETES = new Set<Op['type']>([
   'deleteSet',
   'deleteRoutine',
   'removeRoutineExercise',
+  'deleteBodyEntry',
 ]);
 
 /** After this many 5xx answers to one op it is set aside, so it can't block every later op. */

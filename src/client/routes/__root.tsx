@@ -1,5 +1,6 @@
 import { Link, Outlet, createRootRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { BodyReminder } from '../features/body/BodyReminder.tsx';
 import { SettingsEffects } from '../features/settings/SettingsEffects.tsx';
 import { TimezoneSync } from '../features/settings/TimezoneSync.tsx';
 import { AppShell, ScreenHeader } from '../shell/AppShell.tsx';
@@ -15,6 +16,7 @@ function RootLayout() {
       <SettingsEffects />
       <TimezoneSync />
       <Outlet />
+      <BodyReminder />
     </AppShell>
   );
 }

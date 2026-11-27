@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromKg, KG_PER_LB, toKg } from './units.ts';
+import { cmToFeetInches, feetInchesToCm, fromKg, KG_PER_LB, toKg } from './units.ts';
 
 const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -33,5 +33,23 @@ describe('weight units', () => {
 
   it('the largest imperial value fits the kg limit', () => {
     expect(toKg(2204, 'lb')).toBeLessThanOrEqual(999.75);
+  });
+});
+
+describe('heights in feet and inches', () => {
+  it('shows every whole inch from 3 ft 4 in to 8 ft 2 in the same again', () => {
+    for (let total = 40; total <= 98; total++) {
+      const feet = Math.floor(total / 12);
+      const inches = total % 12;
+      expect(cmToFeetInches(feetInchesToCm(feet, inches))).toEqual({ feet, inches });
+    }
+  });
+
+  it('carries 12 inches to a foot', () => {
+    expect(cmToFeetInches(182)).toEqual({ feet: 6, inches: 0 });
+  });
+
+  it('keeps cm to 2 decimals', () => {
+    expect(feetInchesToCm(5, 11)).toBe(180.34);
   });
 });

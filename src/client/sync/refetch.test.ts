@@ -26,7 +26,7 @@ function setup(
   answers: { active?: () => Promise<unknown>; routines?: () => Promise<unknown> } = {},
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const asked = { active: 0, routines: 0 };
+  const asked = { active: 0, routines: 0, bodyEntries: 0 };
   const refetch = createRefetch(client, {
     workouts: {
       queryKey: ACTIVE,
@@ -40,6 +40,13 @@ function setup(
       queryFn: () => {
         asked.routines++;
         return (answers.routines ?? (() => Promise.resolve([{ id: R }])))();
+      },
+    },
+    bodyEntries: {
+      queryKey: ['body-entries'],
+      queryFn: () => {
+        asked.bodyEntries++;
+        return Promise.resolve([]);
       },
     },
   });
@@ -64,12 +71,20 @@ afterEach(() => {
 });
 
 describe('createRefetch', () => {
+  it('loads the body entries for a change of one', async () => {
+    const { asked, refetch } = setup();
+    expect(
+      await refetch({ type: 'deleteBodyEntry', entryId: '00000000-0000-4000-8000-0000000000e1' }),
+    ).toBe(true);
+    expect(asked).toEqual({ active: 0, routines: 0, bodyEntries: 1 });
+  });
+
   it("loads the server's copy of what the changes are in, when the device has none", async () => {
     const { client, asked, refetch } = setup();
 
     expect(await refetch(startWorkout)).toBe(true);
     expect(client.getQueryData(ACTIVE)).toEqual({ id: W });
-    expect(asked).toEqual({ active: 1, routines: 0 });
+    expect(asked).toEqual({ active: 1, routines: 0, bodyEntries: 0 });
 
     expect(await refetch(createRoutine)).toBe(true);
     expect(client.getQueryData(['routines'])).toEqual([{ id: R }]);
@@ -78,7 +93,7 @@ describe('createRefetch', () => {
   it('loads nothing it has no change for', async () => {
     const { asked, refetch } = setup();
     expect(await refetch(updateSettings)).toBe(true);
-    expect(asked).toEqual({ active: 0, routines: 0 });
+    expect(asked).toEqual({ active: 0, routines: 0, bodyEntries: 0 });
   });
 
   it("isn't done while that copy can't be loaded", async () => {

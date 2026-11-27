@@ -5,12 +5,22 @@ interface DateFieldProps {
   /** "YYYY-MM-DD"; empty while what is entered isn't a date. */
   value: string;
   onChange: (value: string) => void;
+  /** "YYYY-MM-DD"; the defaults suit workout dates. */
+  min?: string;
+  max?: string;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
 }
 
 /** A labelled date, entered with the device's own picker: as tall as a text field. */
-export function DateField({ label, value, onChange, ...invalid }: DateFieldProps) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  min = '2000-01-01',
+  max = '2100-12-31',
+  ...invalid
+}: DateFieldProps) {
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
@@ -21,8 +31,8 @@ export function DateField({ label, value, onChange, ...invalid }: DateFieldProps
         id={id}
         type="date"
         required
-        min="2000-01-01"
-        max="2100-12-31"
+        min={min}
+        max={max}
         value={value}
         onChange={(event) => {
           onChange(event.currentTarget.value);

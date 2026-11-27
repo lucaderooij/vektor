@@ -9,6 +9,7 @@ import { userSettings } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 
 type SettingsRow = typeof userSettings.$inferSelect;
+type SettingsValues = Omit<typeof userSettings.$inferInsert, 'userId'>;
 
 function toSettings(row: SettingsRow): Settings {
   return {
@@ -18,6 +19,28 @@ function toSettings(row: SettingsRow): Settings {
     language: row.language,
     timezone: row.timezone,
     totalsPeriod: row.totalsPeriod,
+    sex: row.sex,
+    heightCm: row.heightCm === null ? null : Number(row.heightCm),
+    birthDate: row.birthDate,
+    weightReminder: { on: row.weightReminderOn, days: row.weightReminderDays },
+    bodyFatReminder: { on: row.bodyFatReminderOn, days: row.bodyFatReminderDays },
+    weightReminderSkippedOn: row.weightReminderSkippedOn,
+    bodyFatReminderSkippedOn: row.bodyFatReminderSkippedOn,
+  };
+}
+
+/** The columns a change sets; those it leaves out stay. */
+function toValues(patch: SettingsPatch | Settings): SettingsValues {
+  const { heightCm, weightReminder, bodyFatReminder, ...plain } = patch;
+  return {
+    ...plain,
+    ...(heightCm === undefined ? {} : { heightCm: heightCm === null ? null : String(heightCm) }),
+    ...(weightReminder === undefined
+      ? {}
+      : { weightReminderOn: weightReminder.on, weightReminderDays: weightReminder.days }),
+    ...(bodyFatReminder === undefined
+      ? {}
+      : { bodyFatReminderOn: bodyFatReminder.on, bodyFatReminderDays: bodyFatReminder.days }),
   };
 }
 
@@ -33,10 +56,14 @@ export async function updateSettings(
   userId: string,
   patch: SettingsPatch,
 ): Promise<Settings> {
+  const all = applySettingsPatch(DEFAULT_SETTINGS, patch);
   const [row] = await db
     .insert(userSettings)
-    .values({ userId, ...applySettingsPatch(DEFAULT_SETTINGS, patch) })
-    .onConflictDoUpdate({ target: userSettings.userId, set: { ...patch, updatedAt: new Date() } })
+    .values({ userId, ...toValues(all) })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { ...toValues(patch), updatedAt: new Date() },
+    })
     .returning();
   if (!row) throw new Error('Saving settings returned no row.');
   return toSettings(row);
