@@ -68,7 +68,7 @@
     "heaviest": "Heaviest set",
     "oneRepMax": "Estimated 1RM",
     "oneRepMaxShort": "Est. 1RM",
-    "oneRepMaxNote": "The most you could probably lift once, estimated from your best set of 1 to 10 reps: weight ÷ (1.0278 − 0.0278 × reps). The formula is for sets to failure; after a set with reps left the estimate is too low. Exercises you also do with bodyweight alone have none, because their whole load isn't known.",
+    "oneRepMaxNote": "The most you could probably lift once, estimated from your best set of 1 to 10 reps: weight ÷ (1.0278 − 0.0278 × reps). The formula is for sets to failure; after a set with reps left the estimate is too low. Exercises you also do with bodyweight alone have none, because their whole load isn't known, unless you set them to Bodyweight with your share: then every set counts your share of the weigh-in closest to the workout (within 30 days, so at most about 2–4 % off) plus the added weight.",
     "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds et al. (2006), J Strength Cond Res 20(3):584–592; Helms et al. (2014), J Int Soc Sports Nutr 11:20; Iraki et al. (2019), Sports 7(7):154.",
     "bodyweight": "Bodyweight",
     "dateBodyweight": "{{date}} · bodyweight",
