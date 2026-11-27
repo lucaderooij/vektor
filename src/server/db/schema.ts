@@ -16,7 +16,10 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { SHARE_ORIGINS, STUDY_ROWS } from '../../shared/load.ts';
 import { REMINDER_MOMENTS } from '../../shared/settings.ts';
+
+const listed = (values: readonly string[]) => sql.raw(values.map((v) => `'${v}'`).join(', '));
 
 // Design spec, section 7. IDs are client-generated UUIDs (idempotent creates, later offline
 // sync); every table has created_at and updated_at. Child rows carry user_id too, and composite
@@ -71,6 +74,35 @@ export const favouriteExercises = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.exerciseId] }),
     index('favourite_exercises_exercise_idx').on(t.exerciseId),
+  ],
+);
+
+// The user's own load of an exercise (Future 11b-1): only Bodyweight has a row, with the share of
+// bodyweight it moves. Apart from the exercise: the knowledge base will make exercises the same for
+// every user, and the share stays the user's.
+export const exerciseLoads = pgTable(
+  'exercise_loads',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    exerciseId: uuid('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
+    sharePct: smallint('share_pct').notNull(),
+    origin: text('origin', { enum: SHARE_ORIGINS }).notNull(),
+    studyRow: text('study_row', { enum: STUDY_ROWS }),
+    ...timestamps,
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.exerciseId] }),
+    index('exercise_loads_exercise_idx').on(t.exerciseId),
+    check('exercise_loads_share_valid', sql`${t.sharePct} between 1 and 100`),
+    check('exercise_loads_origin_valid', sql`${t.origin} in (${listed(SHARE_ORIGINS)})`),
+    check(
+      'exercise_loads_study_row_valid',
+      sql`${t.studyRow} is null or ${t.studyRow} in (${listed(STUDY_ROWS)})`,
+    ),
   ],
 );
 

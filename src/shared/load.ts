@@ -8,7 +8,7 @@ import type { BodyEntry } from './body.ts';
  */
 
 /** The rows of the cited tables the user can pick a starting share from. */
-export const studyRowSchema = z.enum([
+export const STUDY_ROWS = [
   'pushUp',
   'pushUpFeet30',
   'pushUpFeet60',
@@ -16,7 +16,9 @@ export const studyRowSchema = z.enum([
   'pushUpHands60',
   'pushUpKnees',
   'pullUp',
-]);
+] as const;
+
+export const studyRowSchema = z.enum(STUDY_ROWS);
 
 export type StudyRowId = z.infer<typeof studyRowSchema>;
 
@@ -44,7 +46,9 @@ const PUSH_UP_ROWS = new Set<StudyRowId>([
   'pushUpKnees',
 ]);
 
-export const shareOriginSchema = z.enum(['study', 'calculated', 'measured', 'typed']);
+export const SHARE_ORIGINS = ['study', 'calculated', 'measured', 'typed'] as const;
+
+export const shareOriginSchema = z.enum(SHARE_ORIGINS);
 
 export type ShareOrigin = z.infer<typeof shareOriginSchema>;
 

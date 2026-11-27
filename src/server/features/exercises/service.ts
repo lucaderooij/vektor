@@ -4,7 +4,8 @@ import {
   type CreateExercise,
   type Exercise,
 } from '../../../shared/exercises.ts';
-import { exercises, favouriteExercises } from '../../db/schema.ts';
+import { WEIGHTS } from '../../../shared/load.ts';
+import { exerciseLoads, exercises, favouriteExercises } from '../../db/schema.ts';
 import type { Db } from '../../db/types.ts';
 import {
   ApiProblem,
@@ -54,17 +55,30 @@ async function assertNameFree(db: Db, userId: string, name: string, exceptId?: s
 
 export async function listExercises(db: Db, userId: string): Promise<Exercise[]> {
   const rows = await db
-    .select({ exercise: exercises, favouriteOf: favouriteExercises.userId })
+    .select({ exercise: exercises, favouriteOf: favouriteExercises.userId, load: exerciseLoads })
     .from(exercises)
     .leftJoin(
       favouriteExercises,
       and(eq(favouriteExercises.exerciseId, exercises.id), eq(favouriteExercises.userId, userId)),
     )
+    .leftJoin(
+      exerciseLoads,
+      and(eq(exerciseLoads.exerciseId, exercises.id), eq(exerciseLoads.userId, userId)),
+    )
     .where(and(eq(exercises.userId, userId), isNull(exercises.archivedAt)))
     .orderBy(asc(sql`lower(${exercises.name})`), asc(exercises.name));
-  return rows.map(({ exercise, favouriteOf }) => ({
+  return rows.map(({ exercise, favouriteOf, load }) => ({
     ...toExercise(exercise),
     favourite: favouriteOf !== null,
+    load:
+      load === null
+        ? WEIGHTS
+        : {
+            kind: 'bodyweight' as const,
+            sharePct: load.sharePct,
+            origin: load.origin,
+            studyRow: load.studyRow,
+          },
   }));
 }
 
