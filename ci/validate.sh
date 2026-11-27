@@ -105,7 +105,8 @@ if [[ "$(uname -s)" == Linux ]]; then
 else
   limit 15m npx playwright install chromium webkit
 fi
-limit 30m env E2E_DATABASE_URL="$(db_url 127.0.0.1 vektor_e2e)" npm run test:e2e
+# 28.8 minutes for 735 tests on 2026-11-27; 40 leaves room under the central job's 60.
+limit 40m env E2E_DATABASE_URL="$(db_url 127.0.0.1 vektor_e2e)" npm run test:e2e
 
 step 'Build the app image'
 limit 20m docker build "${build_net[@]}" -t "$app_image" .
