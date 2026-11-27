@@ -6,6 +6,7 @@ import {
   exerciseSchema,
   type Exercise,
 } from '../../../shared/exercises.ts';
+import type { ExerciseLoad } from '../../../shared/load.ts';
 import { ApiRequestError, apiRequest } from '../../api/request.ts';
 import { overlayExercises } from '../../sync/overlay.ts';
 import { useOutbox } from '../../sync/useOutbox.ts';
@@ -51,6 +52,14 @@ export function useCreateExercise() {
 export function useSetFavourite() {
   return useQueuedAction((change: { exerciseId: string; favourite: boolean }) => ({
     ops: [{ type: 'setFavourite', ...change }],
+    result: undefined,
+  }));
+}
+
+/** Sets the user's load of an exercise (Future 11b-1); saved offline like a favourite. */
+export function useSetLoad() {
+  return useQueuedAction((change: { exerciseId: string; load: ExerciseLoad }) => ({
+    ops: [{ type: 'setLoad', ...change }],
     result: undefined,
   }));
 }

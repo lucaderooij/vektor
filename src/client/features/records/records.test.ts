@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { BodyEntry } from '../../../shared/body.ts';
+import { WEIGHTS, type ExerciseLoad } from '../../../shared/load.ts';
 import type { Lift, WorkoutRow } from '../../../shared/workouts.ts';
 import { recordsOf } from './records.ts';
 
@@ -145,5 +147,73 @@ describe('recordsOf', () => {
 
     expect(recordsOf([old, workout(2, [BENCH, [80, 5]])])).toBeUndefined();
     expect(recordsOf(undefined)).toBeUndefined();
+  });
+});
+
+describe('recordsOf with Bodyweight exercises (Future 11b-1)', () => {
+  const weighIn = (measuredOn: string, value: number): BodyEntry => ({
+    id: crypto.randomUUID(),
+    kind: 'weight',
+    measuredOn,
+    value,
+    updatedAt: '2026-11-01T10:00:00.000Z',
+  });
+  const share = (sharePct: number): ExerciseLoad => ({
+    kind: 'bodyweight',
+    sharePct,
+    origin: 'typed',
+    studyRow: null,
+  });
+  const context = (sharePct: number, ...weighIns: BodyEntry[]) => ({
+    loads: new Map([[PULL_UP, share(sharePct)]]),
+    weighIns,
+  });
+
+  it('estimates from share × the weigh-in + the added weight, with the weigh-in it used', () => {
+    const rows = [workout(20, [PULL_UP, [0, 8], [10, 5]])];
+    const records = recordsOf(rows, context(100, weighIn('2026-11-10', 80)))?.get(PULL_UP);
+
+    // 80 kg × 8 → 99.3; 90 kg × 5 → 101.3 (Brzycki).
+    expect(records?.oneRepMax).toMatchObject({
+      weightKg: 10,
+      reps: 5,
+      loadKg: 90,
+      weighIn: { measuredOn: '2026-11-10', kg: 80 },
+    });
+    expect(records?.oneRepMax?.estimateKg).toBeCloseTo(101.26, 2);
+    expect(records?.heaviest).toMatchObject({ weightKg: 10, reps: 5 });
+    expect(records?.bodyweight).toMatchObject({ weightKg: 0, reps: 8 });
+  });
+
+  it('gives no estimate from a workout without a weigh-in within 30 days, until one is added', () => {
+    const rows = [workout(20, [PULL_UP, [0, 8]])];
+    expect(recordsOf(rows, context(100, weighIn('2026-10-20', 80)))?.get(PULL_UP)?.oneRepMax).toBe(
+      null,
+    );
+    expect(
+      recordsOf(rows, context(100, weighIn('2026-10-20', 80), weighIn('2026-12-19', 81)))?.get(
+        PULL_UP,
+      )?.oneRepMax,
+    ).toMatchObject({ weighIn: { measuredOn: '2026-12-19', kg: 81 } });
+  });
+
+  it('gives none from a set over 10 reps', () => {
+    const rows = [workout(20, [PULL_UP, [0, 11]])];
+    expect(recordsOf(rows, context(100, weighIn('2026-11-20', 80)))?.get(PULL_UP)?.oneRepMax).toBe(
+      null,
+    );
+  });
+
+  it('counts the share of the bodyweight in every workout', () => {
+    const rows = [workout(20, [PULL_UP, [0, 5]])];
+    const records = recordsOf(rows, context(50, weighIn('2026-11-20', 80)))?.get(PULL_UP);
+    expect(records?.oneRepMax?.loadKg).toBe(40);
+    expect(records?.oneRepMax?.estimateKg).toBeCloseTo(45.0, 1);
+  });
+
+  it('keeps an exercise set back to Weights as before: none with bodyweight alone', () => {
+    const rows = [workout(20, [PULL_UP, [0, 8], [10, 5]])];
+    const weights = { loads: new Map([[PULL_UP, WEIGHTS]]), weighIns: [weighIn('2026-11-20', 80)] };
+    expect(recordsOf(rows, weights)?.get(PULL_UP)?.oneRepMax).toBe(null);
   });
 });

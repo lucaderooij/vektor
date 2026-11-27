@@ -68,8 +68,8 @@
     "heaviest": "Heaviest set",
     "oneRepMax": "Estimated 1RM",
     "oneRepMaxShort": "Est. 1RM",
-    "oneRepMaxNote": "The most you could probably lift once, estimated from your best set of 1 to 10 reps: weight ÷ (1.0278 − 0.0278 × reps). The formula is for sets to failure; after a set with reps left the estimate is too low. Exercises you also do with bodyweight alone have none, because their whole load isn't known.",
-    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds et al. (2006), J Strength Cond Res 20(3):584–592.",
+    "oneRepMaxNote": "The most you could probably lift once, estimated from your best set of 1 to 10 reps: weight ÷ (1.0278 − 0.0278 × reps). The formula is for sets to failure; after a set with reps left the estimate is too low. Exercises you also do with bodyweight alone have none, because their whole load isn't known, unless you set them to Bodyweight with your share: then every set counts your share of the weigh-in closest to the workout (within 30 days, so at most about 2–4 % off) plus the added weight.",
+    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds et al. (2006), J Strength Cond Res 20(3):584–592; Helms et al. (2014), J Int Soc Sports Nutr 11:20; Iraki et al. (2019), Sports 7(7):154.",
     "bodyweight": "Bodyweight",
     "dateBodyweight": "{{date}} · bodyweight",
     "reps_one": "rep",
@@ -442,5 +442,57 @@
     "everyDays_one": "every day",
     "everyDays_other": "every {{count}} days",
     "everyWeekday": "every {{day}}"
+  },
+  "load": {
+    "title": "Load",
+    "weights": "Weights",
+    "bodyweight": "Bodyweight",
+    "summary": "Bodyweight · {{pct}} % · {{origin}}",
+    "origin": {
+      "study": "study",
+      "calculated": "calculated",
+      "measured": "measured",
+      "typed": "typed"
+    },
+    "row": {
+      "pushUp": "Push-up",
+      "pushUpFeet30": "Push-up, feet raised 30 cm",
+      "pushUpFeet60": "Push-up, feet raised 60 cm",
+      "pushUpHands30": "Push-up, hands raised 30 cm",
+      "pushUpHands60": "Push-up, hands raised 60 cm",
+      "pushUpKnees": "Push-up on the knees",
+      "pullUp": "Pull-up"
+    },
+    "rowOption": "{{name}} · {{pct}} %",
+    "studyRow": "Like in the study",
+    "noRow": "None of these",
+    "from": "Share from",
+    "fromOption": {
+      "study": "The study",
+      "calculated": "Calculated from your push-up",
+      "measured": "Measure it",
+      "typed": "Type it"
+    },
+    "reading": "Scale reading ({{unit}})",
+    "readingOf": "Hands on the scale in the start position. Your latest weigh-in: {{value}}",
+    "needsWeighIn": "Add a weigh-in first: the reading is divided by your latest one.",
+    "overWeighIn": "The reading can’t be more than your latest weigh-in.",
+    "share": "Share (%)",
+    "result": "{{pct}} % of your bodyweight",
+    "infoTitle": "Bodyweight share",
+    "infoBody": "The part of your bodyweight the exercise moves: load = share × bodyweight + added weight. The study’s values are averages of the peak force on the hands during the push-up (and the whole body for a pull-up). Measuring is the most accurate: put your hands on a bathroom scale in the start position; the reading ÷ your latest weigh-in is your share. Calculated scales your measured regular push-up by the study’s values for the variant: our estimate. One share counts for all the exercise’s workouts; a variant, like push-ups on the knees, is its own exercise. Each workout uses the weigh-in closest to its day, at most 30 days before or after: weight changes at most about 0.5–1 % a week when losing and 0.25–0.5 % when gaining, so it is at most about 2–4 % off.",
+    "studySource": "Wurm et al. (2010), ISBS Proceedings Archive 28; Sánchez-Moreno et al. (2017), Int J Sports Physiol Perform 12(10):1378–1384.",
+    "weighInSource": "Helms et al. (2014), J Int Soc Sports Nutr 11:20; Iraki et al. (2019), Sports 7(7):154.",
+    "section": "Bodyweight exercises",
+    "count_one": "{{count}} exercise",
+    "count_other": "{{count}} exercises",
+    "none": "None",
+    "emptyTitle": "No bodyweight exercises yet",
+    "emptyBody": "Add an exercise you do with your bodyweight, like push-ups or pull-ups, and the share of your bodyweight it moves. Its estimated 1RM then counts it.",
+    "add": "Add exercise",
+    "choose": "Choose an exercise",
+    "chooseNone": "Every exercise is a bodyweight exercise already.",
+    "underWeighIn": "The reading is too small: less than 1 % of your latest weigh-in.",
+    "chooseEmpty": "No exercises yet: add them on the Exercises tab."
   }
 }

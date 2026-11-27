@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { bodyKindSchema, updateBodyEntrySchema } from '../../shared/body.ts';
+import { exerciseLoadSchema } from '../../shared/load.ts';
 import { plannedSetsSchema, updateRoutineSchema } from '../../shared/routines.ts';
 import { rirSchema } from '../../shared/set-values.ts';
 import { settingsPatchSchema } from '../../shared/settings.ts';
@@ -81,6 +82,8 @@ export const opBodySchema = z.discriminatedUnion('type', [
   }),
   /** An exercise becomes a favourite, or no longer is one (Future 9). */
   z.object({ type: z.literal('setFavourite'), exerciseId: id, favourite: z.boolean() }),
+  /** The user's load of an exercise: Weights, or Bodyweight with their share (Future 11b-1). */
+  z.object({ type: z.literal('setLoad'), exerciseId: id, load: exerciseLoadSchema }),
   z.object({ type: z.literal('updateSettings'), patch: settingsPatchSchema }),
   /** The device timezone, saved automatically (Future 3). Quiet: see `isQuiet`. */
   z.object({ type: z.literal('setTimezone'), timezone: timezoneSchema }),

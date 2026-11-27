@@ -1,5 +1,6 @@
 import type { BodyEntry } from '../../shared/body.ts';
 import type { Exercise } from '../../shared/exercises.ts';
+import type { ExerciseLoad } from '../../shared/load.ts';
 import { applyOrder } from '../../shared/order.ts';
 import type { Routine, RoutineExercise } from '../../shared/routines.ts';
 import { NO_SCHEDULE } from '../../shared/schedule.ts';
@@ -118,6 +119,7 @@ function applyOp(w: WorkoutDetail | null | undefined, op: Op): WorkoutDetail | n
       );
     case 'createExercise':
     case 'setFavourite':
+    case 'setLoad':
     case 'createRoutine':
     case 'updateRoutine':
     case 'deleteRoutine':
@@ -337,13 +339,15 @@ function compareNames(a: { name: string }, b: { name: string }): number {
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
 
-/** The exercise list with exercises created and favourites changed on this device. */
+/** The exercise list with exercises created, and favourites and loads changed, on this device. */
 export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exercise[] | undefined {
   if (list === undefined) return undefined;
   const added: Exercise[] = [];
   const favourites = new Map<string, boolean>();
+  const loads = new Map<string, ExerciseLoad>();
   for (const op of live(ops)) {
     if (op.type === 'setFavourite') favourites.set(op.exerciseId, op.favourite);
+    if (op.type === 'setLoad') loads.set(op.exerciseId, op.load);
     if (op.type !== 'createExercise') continue;
     if (list.some((e) => e.id === op.exerciseId) || added.some((e) => e.id === op.exerciseId)) {
       continue;
@@ -352,10 +356,16 @@ export function overlayExercises(list: Exercise[] | undefined, ops: Op[]): Exerc
     added.push({ id: op.exerciseId, name: op.name, createdAt: at, updatedAt: at });
   }
   const all = added.length === 0 ? list : [...list, ...added].sort(compareNames);
-  if (favourites.size === 0) return all;
+  if (favourites.size === 0 && loads.size === 0) return all;
   return all.map((e) => {
     const favourite = favourites.get(e.id);
-    return favourite === undefined ? e : { ...e, favourite };
+    const load = loads.get(e.id);
+    if (favourite === undefined && load === undefined) return e;
+    return {
+      ...e,
+      ...(favourite === undefined ? {} : { favourite }),
+      ...(load === undefined ? {} : { load }),
+    };
   });
 }
 

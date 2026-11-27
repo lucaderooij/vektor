@@ -418,6 +418,28 @@ describe('overlayExercises', () => {
     expect(list[0]?.favourite).toBe(true);
   });
 
+  it('sets the load changed here, the last one per exercise, over the server list', () => {
+    const pushUp = {
+      kind: 'bodyweight',
+      sharePct: 64,
+      origin: 'study',
+      studyRow: 'pushUp',
+    } as const;
+    const measured = { ...pushUp, sharePct: 61, origin: 'measured' } as const;
+    const list = [{ ...exercise(EX1, 'Bench'), load: pushUp }, exercise(EX2, 'Push-up')];
+    const changes = ops(
+      { type: 'setLoad', exerciseId: EX2, load: pushUp },
+      { type: 'setLoad', exerciseId: EX2, load: measured },
+      { type: 'setLoad', exerciseId: EX1, load: { kind: 'weights' } },
+    );
+
+    expect(overlayExercises(list, changes)?.map((e) => [e.name, e.load])).toEqual([
+      ['Bench', { kind: 'weights' }],
+      ['Push-up', measured],
+    ]);
+    expect(list[0]?.load).toBe(pushUp);
+  });
+
   it('leaves a favourite as the server has it when the change was refused', () => {
     const list = [{ ...exercise(EX1, 'Bench'), favourite: false }];
     const refused = ops({ type: 'setFavourite', exerciseId: EX1, favourite: true }).map(

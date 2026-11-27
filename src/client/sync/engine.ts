@@ -49,6 +49,8 @@ export function toRequest(op: Op): Request {
         method: op.favourite ? 'PUT' : 'DELETE',
         path: `/exercises/${op.exerciseId}/favourite`,
       };
+    case 'setLoad':
+      return { method: 'PUT', path: `/exercises/${op.exerciseId}/load`, body: op.load };
     case 'addWorkoutExercise':
       return {
         method: 'POST',

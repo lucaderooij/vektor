@@ -71,6 +71,13 @@
       "when": 1795734739789,
       "tag": "0009_reminder-timing",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795746862118,
+      "tag": "0010_exercise-load",
+      "breakpoints": true
     }
   ]
 }

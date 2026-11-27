@@ -2,6 +2,53 @@
 
 One entry per completed step, newest first.
 
+## Future 11b-1 — Bodyweight exercises and your share (2026-11-27)
+
+**What changed**
+- **Bodyweight exercises** in Settings → Body profile: a page with every exercise you do with your
+  bodyweight, each with your share and where it came from ("Push-up · 61 % · measured"), and "Add
+  exercise" in the bar at the bottom.
+- **The share dialog:** Weights or Bodyweight; optionally the matching exercise from the study; and the
+  share from the study, calculated from your measured regular push-up, measured with your hands on a
+  bathroom scale (reading ÷ latest weigh-in), or typed. An i explains it, with the sources.
+- **Exercises:** a bodyweight exercise shows its share under its name, and its edit dialog has a Load
+  row that opens the same dialog: one value in both places.
+- **Records:** a bodyweight exercise's estimated 1RM counts your share × the weigh-in closest to the
+  workout (within 30 days) + the added weight. Without such a weigh-in that workout gives none; a
+  weigh-in added on a past date fills it. The heaviest set, volume and badges stay on the added weight
+  (volume and badges with bodyweight: item 11c).
+- Saved offline and synced like favourites. On the server: a table of your loads (an additive change).
+- Four sources checked against the full papers and registered: Wurm et al. 2010 (push-up shares),
+  Sánchez-Moreno et al. 2017 (pull-up load = bodyweight + added), Helms et al. 2014 and Iraki et al.
+  2019 (rates of weight change, for the 30 days).
+- Plan: the knowledge base now comes before accounts; 11c (volume and badges with bodyweight) is planned.
+- CI: lint runs in two passes (`src/client`, then the rest), the same files as before: one pass of the
+  whole repository ran out of memory on the runner (about 1 GB of heap in its 2 GB container).
+- CI: the end-to-end step may take 40 minutes instead of 30 (it took 28.8 for 11a-2; the job's limit
+  is 60).
+
+**How to see it**
+- Settings → Body profile → Bodyweight exercises; or Exercises → an exercise → Load.
+
+**How it was tested**
+- Unit tests for the study table, the shares, the weigh-in rule, the records and the sync; API tests for
+  the new endpoint and table.
+- End-to-end on iPhone, Android and desktop: both places one value, measuring and calculated, the
+  records' 1RM with a weigh-in added on a past date, offline saving, Dutch, axe in both themes, 320 px.
+- All local tests pass (Windows): 994 unit and API tests; end-to-end 746 passed, 6 skipped, 1 failed:
+  the 11a-2 reminder-stepper test on Android, untouched here, passed 36/36 when run again.
+- A fresh reviewer read the whole branch; its critical finding (a bodyweight-only exercise's 1RM was
+  hidden on Records) and three important ones were fixed with tests.
+
+**Calls I made (tell me if you want them different)**
+- Push-up values cite Wurm et al. 2010 (full text read; no DOI) rather than Ebben et al. 2011 (the same
+  data; full text unavailable). Hands raised 60 cm (41 %) is offered too. Chin-ups get no study value.
+- A calculated share is saved as it is; measuring your push-up again doesn't update the variants.
+- "Add exercise" lists your existing exercises; new ones are made on the Exercises tab.
+
+**What needs attention**
+- Your check in "Vektor test" passed (2026-11-27).
+
 ## Future 11a-2 — When a reminder asks, and the body pages' layout (2026-11-27)
 
 **What changed**

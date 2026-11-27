@@ -136,6 +136,22 @@ describe('syncOnce', () => {
     expect(bodies).toEqual([undefined, undefined]);
   });
 
+  it('puts an exercise load with its body', async () => {
+    const { outbox, deps, sent, bodies } = setup();
+    const load = { kind: 'bodyweight', sharePct: 64, origin: 'study', studyRow: 'pushUp' } as const;
+    await outbox.enqueue({ type: 'setLoad', exerciseId: EX, load });
+    await syncOnce(deps);
+    expect(sent).toEqual([`PUT /exercises/${EX}/load`]);
+    expect(bodies).toEqual([load]);
+  });
+
+  it('reports a load for an exercise deleted on another device, not re-created', async () => {
+    const { outbox, deps } = setup(() => ({ kind: 'refused', status: 404, code: 'not_found' }));
+    await outbox.enqueue({ type: 'setLoad', exerciseId: EX, load: { kind: 'weights' } });
+    await syncOnce(deps);
+    expect(outbox.snapshot()).toMatchObject({ pending: 0, rejected: 1 });
+  });
+
   it('reports a favourite the server refuses: three were chosen on another device', async () => {
     const { outbox, deps } = setup(() => ({
       kind: 'refused',

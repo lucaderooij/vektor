@@ -68,8 +68,8 @@
     "heaviest": "Zwaarste set",
     "oneRepMax": "Geschatte 1RM",
     "oneRepMaxShort": "Gesch. 1RM",
-    "oneRepMaxNote": "Het meeste dat je waarschijnlijk één keer kunt tillen, geschat op je beste set van 1 tot 10 herhalingen: gewicht ÷ (1,0278 − 0,0278 × herhalingen). De formule is voor sets tot falen; na een set met herhalingen over is de schatting te laag. Oefeningen die je ook met alleen lichaamsgewicht doet hebben er geen, omdat hun hele belasting niet bekend is.",
-    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds e.a. (2006), J Strength Cond Res 20(3):584–592.",
+    "oneRepMaxNote": "Het meeste dat je waarschijnlijk één keer kunt tillen, geschat op je beste set van 1 tot 10 herhalingen: gewicht ÷ (1,0278 − 0,0278 × herhalingen). De formule is voor sets tot falen; na een set met herhalingen over is de schatting te laag. Oefeningen die je ook met alleen lichaamsgewicht doet hebben er geen, omdat hun hele belasting niet bekend is, tenzij je ze op Lichaamsgewicht met je aandeel zet: dan telt elke set je aandeel van de weging die het dichtst bij de training ligt (binnen 30 dagen, dus hooguit ongeveer 2–4 % ernaast) plus het extra gewicht.",
+    "oneRepMaxSource": "Brzycki (1993), J Phys Educ Recreat Dance 64(1):88–90; Reynolds e.a. (2006), J Strength Cond Res 20(3):584–592; Helms e.a. (2014), J Int Soc Sports Nutr 11:20; Iraki e.a. (2019), Sports 7(7):154.",
     "bodyweight": "Lichaamsgewicht",
     "dateBodyweight": "{{date}} · lichaamsgewicht",
     "reps_one": "herh.",
@@ -442,5 +442,57 @@
     "everyDays_one": "elke dag",
     "everyDays_other": "elke {{count}} dagen",
     "everyWeekday": "elke {{day}}"
+  },
+  "load": {
+    "title": "Belasting",
+    "weights": "Gewichten",
+    "bodyweight": "Lichaamsgewicht",
+    "summary": "Lichaamsgewicht · {{pct}} % · {{origin}}",
+    "origin": {
+      "study": "onderzoek",
+      "calculated": "berekend",
+      "measured": "gemeten",
+      "typed": "ingetypt"
+    },
+    "row": {
+      "pushUp": "Opdrukken",
+      "pushUpFeet30": "Opdrukken, voeten 30 cm hoger",
+      "pushUpFeet60": "Opdrukken, voeten 60 cm hoger",
+      "pushUpHands30": "Opdrukken, handen 30 cm hoger",
+      "pushUpHands60": "Opdrukken, handen 60 cm hoger",
+      "pushUpKnees": "Opdrukken op de knieën",
+      "pullUp": "Optrekken"
+    },
+    "rowOption": "{{name}} · {{pct}} %",
+    "studyRow": "Zoals in het onderzoek",
+    "noRow": "Geen hiervan",
+    "from": "Aandeel uit",
+    "fromOption": {
+      "study": "Het onderzoek",
+      "calculated": "Berekend uit je opdrukken",
+      "measured": "Meten",
+      "typed": "Intypen"
+    },
+    "reading": "Weegschaal ({{unit}})",
+    "readingOf": "Handen op de weegschaal in de beginhouding. Je laatste weging: {{value}}",
+    "needsWeighIn": "Voeg eerst een weging toe: de waarde wordt gedeeld door je laatste.",
+    "overWeighIn": "De waarde kan niet meer zijn dan je laatste weging.",
+    "share": "Aandeel (%)",
+    "result": "{{pct}} % van je lichaamsgewicht",
+    "infoTitle": "Aandeel lichaamsgewicht",
+    "infoBody": "Het deel van je lichaamsgewicht dat de oefening beweegt: belasting = aandeel × lichaamsgewicht + extra gewicht. De waarden uit het onderzoek zijn gemiddelden van de piekkracht op de handen tijdens het opdrukken (en het hele lichaam bij optrekken). Meten is het nauwkeurigst: zet je handen in de beginhouding op een weegschaal; de waarde ÷ je laatste weging is je aandeel. Berekend schaalt je gemeten gewone opdrukken met de waarden uit het onderzoek voor de variant: onze schatting. Eén aandeel telt voor alle trainingen van de oefening; een variant, zoals opdrukken op de knieën, is een eigen oefening. Elke training gebruikt de weging die het dichtst bij de dag ligt, hooguit 30 dagen ervoor of erna: gewicht verandert hooguit ongeveer 0,5–1 % per week bij afvallen en 0,25–0,5 % bij aankomen, dus het scheelt hooguit ongeveer 2–4 %.",
+    "studySource": "Wurm e.a. (2010), ISBS Proceedings Archive 28; Sánchez-Moreno e.a. (2017), Int J Sports Physiol Perform 12(10):1378–1384.",
+    "weighInSource": "Helms e.a. (2014), J Int Soc Sports Nutr 11:20; Iraki e.a. (2019), Sports 7(7):154.",
+    "section": "Lichaamsgewichtoefeningen",
+    "count_one": "{{count}} oefening",
+    "count_other": "{{count}} oefeningen",
+    "none": "Geen",
+    "emptyTitle": "Nog geen lichaamsgewichtoefeningen",
+    "emptyBody": "Voeg een oefening toe die je met je lichaamsgewicht doet, zoals opdrukken of optrekken, en het deel van je lichaamsgewicht dat ze beweegt. Haar geschatte 1RM telt het dan mee.",
+    "add": "Oefening toevoegen",
+    "choose": "Kies een oefening",
+    "chooseNone": "Elke oefening is al een lichaamsgewichtoefening.",
+    "underWeighIn": "De waarde is te klein: minder dan 1 % van je laatste weging.",
+    "chooseEmpty": "Nog geen oefeningen: voeg ze toe bij Oefeningen."
   }
 }
