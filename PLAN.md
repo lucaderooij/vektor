@@ -428,8 +428,9 @@ Done when:
 - [x] The four moments and weekly, end-to-end on iPhone, Android and desktop viewports; the settings
       kept by devices with a copy from before them.
 - [x] The owner checks the timings in "Vektor test" on the iPhone: passed (2026-11-27).
-- [ ] The pages' layout; units, English and Dutch; axe in both themes; 320 px.
-- [ ] The owner checks the layout in "Vektor test" on the iPhone.
+- [x] The pages' layout; units, English and Dutch; axe in both themes; 320 px.
+- [x] The owner checks the layout in "Vektor test" on the iPhone: passed (2026-11-27), then the
+      reminder moved above the history and checked again: passed (2026-11-27).
 
 #### 11b. Charts
 Approved by the owner on 2026-11-26:
