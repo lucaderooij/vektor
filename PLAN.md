@@ -410,6 +410,26 @@ Done when:
 - [x] Units, English and Dutch; axe in both themes; the screens fit 320 px.
 - [x] The owner checks it in "Vektor test" on the iPhone: passed (2026-11-26).
 
+#### 11a-2. When a reminder asks, and the pages' layout
+Design: `docs/superpowers/specs/2026-11-27-future-11a2-reminder-timing-design.md`. Plan:
+`docs/superpowers/plans/2026-11-27-future-11a2-reminder-timing.md`.
+
+Approved by the owner on 2026-11-27: each kind's reminder asks when the app is opened (the default), when
+it is opened in the morning (before 12:00), as a started workout opens, or on Home after finishing one;
+every 1–90 days or every week on a weekday. Skip waits a whole interval; a moment that doesn't come
+leaves the reminder due. Weighing right after a workout reads lower (behind an i, Sawka et al. 2007).
+
+The Weight and Body fat pages (the owner, 2026-11-27): the add button at the bottom, like "Start
+workout" on Home; the history at the top, its newest entries first and the rest behind a button; the
+reminder a collapsed row with a summary, opened only to change it.
+
+Done when:
+- [x] The four moments and weekly, end-to-end on iPhone, Android and desktop viewports; the settings
+      kept by devices with a copy from before them.
+- [x] The owner checks the timings in "Vektor test" on the iPhone: passed (2026-11-27).
+- [ ] The pages' layout; units, English and Dutch; axe in both themes; 320 px.
+- [ ] The owner checks the layout in "Vektor test" on the iPhone.
+
 #### 11b. Charts
 Approved by the owner on 2026-11-26:
 - A chart plots up to 3 data sets (the owner); each is an exercise and a measure.
