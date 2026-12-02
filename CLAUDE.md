@@ -78,7 +78,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - `npm test` — unit and API tests (Vitest, PGlite)
 - `npm run test:e2e` — Playwright end-to-end tests
 - `npm run lint` · `npm run typecheck` · `npm run format:check` · `npm run build`
-- `bash ci/validate.sh` — the full validation the CI runner runs
+- `bash ci/validate.sh` — the full validation (the checks themselves)
+- `bash scripts/validate.sh [ref]` — Claude validates a pushed commit on this PC and records the pass
 - `bash scripts/deploy.sh` — deploy production (`--check`, `--rollback`); it refuses anything but a
   validated, clean `main`
 - `bash scripts/preview.sh` — the test version ("Vektor test"), from what is checked out
@@ -93,8 +94,8 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
   `.impeccable/design-full.md`. Change the design record there and in the map together.
 - **Change flow:** one branch per step → build and the full local tests → self-review the diff →
   push → **visible change: "Vektor test" and the owner's check** (next point) → record the passed
-  check in PLAN.md and CHANGELOG.md on the same branch → `gh workflow run validate.yml --ref
-  <branch>` → pull request with the change log and validation result → squash-merge into `main`
+  check in PLAN.md and CHANGELOG.md on the same branch → `bash scripts/validate.sh` on the
+  pushed branch → pull request with the change log and validation result → squash-merge into `main`
   when validation passes → deploy. The owner does not review or approve steps, apart from
   that check.
 - **Vektor test first (decided 2026-11-24):** every change the owner can see or use goes to the test
@@ -108,11 +109,10 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - **Deploying (decided 2026-11-23):** the owner gave a standing yes: deploy every validated, merged
   change with `scripts/deploy.sh` without asking again, and report it. A change of only documents is
   merged but not deployed: the app would be the same, and `--rollback` would no longer return to the
-  version before it. Validated means: `main` has exactly the files of a commit that passed Validate
-  (the merged branch); don't wait for the run on `main`, but watch it, and when it fails tell the
-  owner and roll back. Still ask first when a change could lose data or couldn't be rolled back.
+  version before it. Validated means: `main` has exactly the files of a commit that passed
+  `scripts/validate.sh` (the merged branch). Still ask first when a change could lose data or couldn't be rolled back.
 - **Locally the end-to-end tests run the three devices side by side** on new databases (4.5 minutes
-  for 306 tests on 2026-11-24); CI runs them one after another.
+  for 306 tests on 2026-11-24); validation runs them one after another.
 - **After each step:** tick it in PLAN.md, add a change log to `CHANGELOG.md` and send it to the
   owner (what changed, how to see it, what needs attention), then continue with the next step.
 - **Stop and ask only when** the owner must act (e.g. Tailscale admin, a check on the real
@@ -121,20 +121,19 @@ Android/Chromium, desktop) · ESLint + Prettier · Docker Compose (`app`, `db`, 
 - Never skip, weaken or bypass validation or security checks, and never claim success when a
   check fails.
 
-## CI
+## Validation (decided 2026-12-02)
 
-Central Alpacode runner `[self-hosted, Linux, X64, alpacode-central]` via the reusable workflow
-pinned in `.github/workflows/validate.yml`. It runs only on `push` to `main` and on
-`workflow_dispatch` by the owner. `ci/validate.sh` holds the real checks and must remove any
-containers it starts. Every long step runs under a time limit and each run first removes
-`vektor-ci-*` leftovers of an earlier run (helpers in `ci/lib.sh`, checked by `ci/lib-check.sh`);
-a new long step gets a limit too. The image's build step also ends itself (15 min, in the
-`Dockerfile`), and a run stops at once when an earlier run's build is still running in the CI
-daemon; then the owner restarts the daemon (`alpacode-ci-docker-1`), and the runner if it stopped
-with it. Never modify the central infrastructure. `npm run lint` lints in two passes (`src/client`, then the
-rest): the runner's container has 2 GB, Node's heap about 1 GB, and a single typed-lint pass of the whole
-repository outgrew it on 2026-11-27. Together the two passes lint exactly what `eslint .` does; keep it so. The org is on GitHub Free, so
-branch protection isn't available for private repos: keeping `main` validated is our rule.
+The repository is `lucaderooij/vektor` (private, moved from the Alpacode-projects org on 2026-12-02).
+There is no CI runner: Claude validates. `scripts/validate.sh` runs `ci/validate.sh` in a clean,
+temporary worktree of a pushed commit; a pass is recorded in `.git/vektor-validated` (which
+`scripts/deploy.sh` checks) and as a "Validate" commit status on GitHub. Never record a pass by hand.
+`ci/validate.sh` holds the real checks and must remove any containers it starts. Every long step runs
+under a time limit and each run first removes `vektor-ci-*` leftovers of an earlier run (helpers in
+`ci/lib.sh`, checked by `ci/lib-check.sh`); a new long step gets a limit too. The image's build step
+also ends itself (15 min, in the `Dockerfile`). `npm run lint` lints in two passes (`src/client`, then
+the rest), which kept it inside a 2 GB runner on 2026-11-27; together the two passes lint exactly what
+`eslint .` does; keep it so. Branch protection isn't available for private repos on GitHub Free:
+keeping `main` validated is our rule.
 
 ## Local environment
 

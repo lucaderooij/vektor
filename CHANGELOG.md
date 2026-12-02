@@ -2,6 +2,20 @@
 
 One entry per completed step, newest first.
 
+## Repository and validation move (2026-12-02)
+
+**What changed**
+- The repository moved from the Alpacode-projects org to `lucaderooij/vektor` (private). GitHub
+  redirects the old address; local clones were pointed at the new one.
+- Validation no longer runs on the Alpacode CI runner (it serves only that org). Claude runs it on the
+  PC: `bash scripts/validate.sh` checks out the pushed commit in a clean worktree, runs the same
+  `ci/validate.sh`, and on a pass records it for `scripts/deploy.sh` and as a "Validate" status on the
+  pull request. `.github/workflows/validate.yml` is removed.
+
+**How to see it:** the "Validate" check on this pull request. Nothing in the app changed.
+
+**Needs attention:** none.
+
 ## Future 11b-1 — Bodyweight exercises and your share (2026-11-27)
 
 **What changed**
