@@ -49,7 +49,8 @@ public internet access, own domain.
   separate decision.
 - **Tailscale state today:** the PC runs Tailscale; the tailnet has **HTTPS certificates not yet
   enabled** and no serve config. The owner's phone already has Tailscale.
-- **Validation:** the central Alpacode runner (`[self-hosted, Linux, X64, alpacode-central]`),
+- **Validation (until 2026-12-02; since then Claude runs `scripts/validate.sh` locally and the repo is
+  `lucaderooij/vektor`, see CLAUDE.md):** the central Alpacode runner (`[self-hosted, Linux, X64, alpacode-central]`),
   via the reusable workflow pinned at
   `Alpacode-projects/ci-infrastructure/.github/workflows/validate.yml@6a3cedc22d62b122e3a38545b1f91271614033cf`.
   It accepts only `push` and `workflow_dispatch` events by the owner, on private Alpacode-projects
